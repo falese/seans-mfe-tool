@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One contract, any framework</title>
+<meta name="claude:search" content="An interactive explainer of how one micro-frontend platform composes React, Angular, Solid, Qwik and Rust-compiled-to-WebAssembly features into one console. Pick a framework and the diagram lights up the path it takes from its own build tool, through a shared contract, into a shell that never learns which framework built it. Also called a plug-and-socket architecture diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--mute:light-dark(#3d5a66,#9fc3d0);--card:light-dark(#ffffff,#0b3242);--line:light-dark(#a9cdd9,#1f4d5e);--pink:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+h2{font-size:clamp(26px,3.2vw,38px);margin-bottom:14px;max-width:24ch}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);margin-top:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:1000px){.hero{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.picker button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.picker button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.picker button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+.dia{overflow-x:auto}.dia svg{min-width:640px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.lbl{fill:currentColor;font:700 17px "Space Grotesk",sans-serif}
+.sub{fill:var(--mute);font:14px Inter,sans-serif}
+.chip{fill:none;stroke:var(--line)}
+.chipt{fill:currentColor;font:13px Inter,sans-serif}
+.wire{stroke:var(--line);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.wire.on{stroke:var(--pink);stroke-width:4;stroke-dasharray:none}
+.plug.on .box{stroke:var(--pink);stroke-width:3}
+.plug.on .lbl{fill:var(--pink)}
+.arr{stroke:currentColor;stroke-width:2;fill:none}
+.slot{fill:none;stroke:var(--mute);stroke-dasharray:3 4}
+.slot.on{stroke:var(--pink);stroke-width:2.5;stroke-dasharray:none}
+.panel{background:var(--card);border-radius:14px;padding:22px}
+.panel dl{margin:0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px 14px}
+.panel dt{color:var(--mute);font-size:14px}
+.panel dd{margin:0;font-weight:600}
+.panel .note{margin-top:16px;font-size:15px;color:var(--mute)}
+.ink{background:var(--ink);color:var(--bg)}
+.ink .lede,.ink p.m{color:light-dark(#9fc3d0,#3d5a66)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:22px}
+.grid div{border-top:3px solid currentColor;padding-top:12px}
+.grid p{font-size:15px}
+.bars{margin-top:24px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center}
+.bar span{font-size:15px}
+.bar i{display:block;height:30px;border-radius:4px;background:var(--line);position:relative}
+.bar i b{position:absolute;left:8px;top:4px;font:700 14px Inter,sans-serif;font-style:normal;white-space:nowrap}
+.bar.core i{background:var(--ink)}.bar.core i b{color:var(--bg)}
+.bar.on i{background:var(--pink)}.bar.on i b{color:#fff}
+.steps{counter-reset:s;display:grid;gap:12px;margin-top:20px;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font:700 18px "Space Grotesk",sans-serif}
+.fleet{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin-top:22px}
+.fleet div{background:var(--card);color:var(--ink);border-radius:10px;padding:12px 14px;border:2px solid transparent}
+.fleet div.on{border-color:var(--pink)}
+.fleet b{display:block;font-size:15px}
+.fleet small{color:var(--mute);font-size:13px}
+.big{font:700 clamp(40px,6vw,72px)/1 "Space Grotesk",sans-serif;color:var(--pink)}
+.two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.foot{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <h1>Any framework plugs into one console</h1>
+  <p class="lede">Seans-mfe-tool composes features built in React, Angular, Solid, Qwik and Rust into one shell. The shell never learns which one built what it is showing. Pick a framework to see the path it takes.</p>
+  <div class="picker" role="group" aria-label="Framework" id="picker"></div>
+  <div class="hero">
+    <figure>
+      <div class="dia"><svg viewBox="0 0 960 560" role="img" aria-label="Every framework connects to the same contract, and the shell talks only to the contract" id="dia">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect class="box" x="20" y="14" width="920" height="128" rx="12"/>
+        <text class="lbl" x="40" y="42">The shell — Meridian console</text>
+        <text class="sub" x="40" y="62">Knows rules, slots and one way to mount. Not frameworks.</text>
+        <rect class="slot" id="s-main" x="40" y="78" width="520" height="50" rx="6"/><text class="sub" x="56" y="108">main slot</text>
+        <rect class="slot" id="s-status" x="576" y="78" width="344" height="50" rx="6"/><text class="sub" x="592" y="108">status slot</text>
+        <path class="arr" d="M480 196V150" marker-end="url(#ah)"/><text class="sub" x="492" y="180">places into slots</text>
+        <rect class="box" x="20" y="200" width="920" height="64" rx="12"/>
+        <text class="lbl" x="40" y="228">Control plane rules</text>
+        <text class="sub" x="40" y="250" id="rule">when meridian.open.operators → OperatorDirectory into main</text>
+        <path class="arr" d="M480 300V272" marker-end="url(#ah)"/><text class="sub" x="492" y="292">mounts through</text>
+        <rect class="box" x="20" y="304" width="920" height="96" rx="12"/>
+        <text class="lbl" x="40" y="332">The contract — every MFE answers the same 10 capabilities</text>
+        <g id="chips"></g>
+        <g id="wires"></g>
+        <g id="plugs"></g>
+      </svg></div>
+      <figcaption>Five plugs, one socket. A lane differs only below the contract line; everything above it is shared.</figcaption>
+    </figure>
+    <aside class="panel" aria-live="polite">
+      <h3 id="p-name"></h3>
+      <dl id="p-list"></dl>
+      <p class="note" id="p-note"></p>
+    </aside>
+  </div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap">
+  <h2>What every framework shares, without writing it again</h2>
+  <p class="lede">One manifest describes an MFE: its capabilities, its data sources, the shells it works in. From it, every framework gets the same platform:</p>
+  <div class="grid">
+    <div><h3>The lifecycle</h3><p class="m">Load, render, refresh, health and six more capabilities, with retries, timeouts and typed errors. Written once, in the shared runtime core.</p></div>
+    <div><h3>Data through a BFF</h3><p class="m">The manifest's OpenAPI sources become a GraphQL backend-for-frontend. The component calls one query; the BFF cleans up each API's dialect.</p></div>
+    <div><h3>Composition by rules</h3><p class="m">A rule says which capability goes into which slot when. The shell follows rules; it does not import features.</p></div>
+    <div><h3>Generated tests</h3><p class="m">test:generate records the MFE running and writes its tests: each capability alone, browser journeys with pixel baselines, and the BFF contract.</p></div>
+    <div><h3>Gates</h3><p class="m">mfe:validate and the fleet checks hold manifest, packages and generated code in agreement, in every lane.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+  <div>
+    <h2>A framework costs one small adapter</h2>
+    <p>The shared core is 1,576 lines of runtime. A framework adds one class that answers a single question: how do I put this component into that element, and take it out again. Everything else is the shared core.</p>
+    <div class="bars" id="bars"></div>
+    <p class="foot" style="margin-top:12px">Lines of TypeScript in packages/runtime/src. Rust has no class here: its remote entry is generated beside its crate.</p>
+  </div>
+  <div>
+    <h2>Adding Qwik took five pieces</h2>
+    <ol class="steps">
+      <li><p><b>A decision record</b> — ADR-132: build with Vite and Qwik's optimizer, render client-side only.</p></li>
+      <li><p><b>A runtime adapter</b> — QwikRemoteMFE, 169 lines, mounting through the MFE's own compiled host.</p></li>
+      <li><p><b>23 templates</b> — what a new Qwik MFE starts as: components, tests, Vite config, container.</p></li>
+      <li><p><b>A framework plugin</b> — @seans-mfe/framework-qwik, so build and dev commands know Vite.</p></li>
+      <li><p><b>Version pins</b> — Qwik, Vite, Vitest, jsdom, TypeScript, held in one table.</p></li>
+    </ol>
+    <p class="foot">No shell code and no control-plane code changed. Meridian took a new Qwik MFE by adding one rule.</p>
+  </div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap two">
+  <div>
+    <div class="big">12</div>
+    <h2>MFEs in one Meridian console, five ways to build them</h2>
+    <p class="m">Six React, three Angular, one Solid, one Qwik, and a Rust build compiled to WebAssembly beside its React twin. One of them, flappy, belongs to another project entirely and is placed when the crew goes off shift.</p>
+  </div>
+  <div>
+    <h3>Beyond the browser</h3>
+    <p class="m">The same manifest can also emit a Swift package and a Rust crate. A second build is just another target of the same framework plugin, so a feature can ship to the web and to native from one description.</p>
+    <h3 style="margin-top:18px">Beyond one delivery mechanism</h3>
+    <p class="m">The shell mounts by content type: a Module Federation container, plain HTML or JSON. Federation is how a feature is delivered, not what the platform is.</p>
+  </div>
+</div>
+<div class="wrap"><div class="fleet" id="fleet"></div></div>
+</section>
+
+<script>
+{
+const lanes = [
+  {id:'react', name:'React', build:'rspack', cls:'RemoteMFE', lines:157, tpl:20, render:'React DOM', adr:'ADR-034', in:['console','arrivals','concourse','crew-services','docking-simulation','flappy'], rule:'when meridian.open.arrivals → VesselRegistry into main', note:'The first lane. The console itself is a React MFE: a slot provider, not a host that imports features.'},
+  {id:'angular', name:'Angular', build:'webpack (Angular builders)', cls:'AngularRemoteMFE', lines:221, tpl:24, render:'Angular bootstrap', adr:'ADR-034', in:['docking-control','life-support','cargo-ops'], rule:'when meridian.open.docking → DockingBoard into main', note:'Angular brings its own zone and injector. The adapter starts one per mount and destroys it on unmount.'},
+  {id:'solid', name:'Solid', build:'rspack + Babel', cls:'SolidRemoteMFE', lines:197, tpl:19, render:'Solid compiled JSX', adr:'ADR-130', in:['ledger'], rule:'when meridian.open.ledger → TariffLedger into main', note:'Solid compiles JSX into DOM calls, so the lane adds a Babel transform. Props update in place through signals.'},
+  {id:'qwik', name:'Qwik', build:'Vite + optimizer', cls:'QwikRemoteMFE', lines:169, tpl:23, render:'the MFE’s own Qwik host', adr:'ADR-132', in:['operators'], rule:'when meridian.open.operators → OperatorDirectory into main', note:'Qwik splits components into lazy chunks at build time, so the runtime cannot render it. The MFE ships its own small host, and the adapter calls it.'},
+  {id:'rust', name:'Rust → WebAssembly', build:'cargo + wasm-bindgen', cls:'generated remote entry', lines:0, tpl:null, render:'compiled Rust', adr:'ADR-100', in:['crew-services (PayStatus)'], rule:'when meridian.open.crew → PayStatus (Rust build) into status', note:'Not a web framework at all. The same manifest emits a Rust crate; its browser build exposes the same container, and the shell mounts it the same way.'},
+];
+const caps = ['describe','load','render','refresh','emit','query','schema','authorizeAccess','health','updateControlPlaneState'];
+const fleet = [['console','react'],['docking-control','angular'],['life-support','angular'],['cargo-ops','angular'],['crew-services','react'],['crew-services (PayStatus)','rust'],['concourse','react'],['arrivals','react'],['docking-simulation','react'],['ledger','solid'],['operators','qwik'],['flappy','react']];
+const svgNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const n = document.createElementNS(svgNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text) n.textContent = text; return n; };
+
+const chips = document.getElementById('chips');
+caps.forEach((c, i) => {
+  const row = i < 5 ? 0 : 1, col = i % 5, x = 40 + col * 180, y = 344 + row * 28;
+  chips.append(el('rect', {class:'chip', x, y, width:170, height:22, rx:11}), el('text', {class:'chipt', x:x + 85, y:y + 15, 'text-anchor':'middle'}, c));
+});
+
+const wires = document.getElementById('wires'), plugs = document.getElementById('plugs');
+lanes.forEach((l, i) => {
+  const x = 20 + i * 188, cx = x + 86;
+  wires.append(el('path', {class:'wire', id:'w-' + l.id, d:`M${cx} 448V404`}));
+  const g = el('g', {class:'plug', id:'g-' + l.id});
+  g.append(el('rect', {class:'box', x, y:448, width:172, height:96, rx:12}));
+  g.append(el('text', {class:'lbl', x:x + 14, y:478}, l.id === 'rust' ? 'Rust → wasm' : l.name));
+  g.append(el('text', {class:'sub', x:x + 14, y:500}, l.build.split(' (')[0]));
+  g.append(el('text', {class:'sub', x:x + 14, y:522}, l.lines ? l.cls : 'generated entry'));
+  plugs.append(g);
+});
+
+const picker = document.getElementById('picker');
+picker.innerHTML = lanes.map((l) => `<button type="button" id="b-${l.id}" data-id="${l.id}">${l.name}</button>`).join('');
+
+const max = 1576;
+document.getElementById('bars').innerHTML =
+  `<div class="bar core"><span>Shared core</span><i style="width:100%"><b>1,576</b></i></div>` +
+  lanes.filter((l) => l.lines).map((l) => `<div class="bar" id="r-${l.id}"><span>${l.name} adapter</span><i style="width:${(l.lines / max * 100).toFixed(1)}%"><b>${l.lines}</b></i></div>`).join('');
+
+document.getElementById('fleet').innerHTML = fleet.map(([n, f]) => `<div data-f="${f}"><b>${n}</b><small>${lanes.find((l) => l.id === f).name}</small></div>`).join('');
+
+const show = (id) => {
+  const l = lanes.find((x) => x.id === id);
+  for (const x of lanes) {
+    const on = x.id === id;
+    document.getElementById('b-' + x.id).setAttribute('aria-pressed', String(on));
+    document.getElementById('w-' + x.id).classList.toggle('on', on);
+    document.getElementById('g-' + x.id).classList.toggle('on', on);
+    const r = document.getElementById('r-' + x.id); if (r) r.classList.toggle('on', on);
+  }
+  for (const d of document.querySelectorAll('#fleet div')) d.classList.toggle('on', d.dataset.f === id);
+  const intoStatus = /into status/.test(l.rule);
+  document.getElementById('s-main').classList.toggle('on', !intoStatus);
+  document.getElementById('s-status').classList.toggle('on', intoStatus);
+  document.getElementById('rule').textContent = l.rule;
+  document.getElementById('p-name').textContent = l.name;
+  const rows = [['Built by', l.build], ['Adapter', l.lines ? `${l.cls} · ${l.lines} lines` : l.cls], ['Starter templates', l.tpl ? String(l.tpl) : 'its own crate templates'], ['Who renders', l.render], ['Decision', l.adr], ['In Meridian', l.in.join(', ')]];
+  document.getElementById('p-list').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  document.getElementById('p-note').textContent = l.note;
+};
+picker.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.id); });
+picker.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const ids = lanes.map((l) => l.id), cur = ids.indexOf(document.querySelector('#picker [aria-pressed=true]').dataset.id);
+  const next = ids[(cur + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+  show(next); document.getElementById('b-' + next).focus();
+});
+show('qwik');
+}
+</script>
+</body>
+</html>
