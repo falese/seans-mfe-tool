@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halcyon bridge simulator</title>
+<meta name="claude:search" content="A real-time starship bridge simulator played in the browser. You command the frigate Halcyon against one hostile cruiser from four stations: helm, tactical, engineering and the bridge clock. Dark console panels with a round 2D tactical plot, power sliders and a ship's log. A tactics game in the vein of bridge simulators and space combat games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b14;--ink:#dbe6ff;--dim:#8396bd;--teal:#4fd1c5;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body>header{max-width:1500px;margin:0 auto;padding:20px 16px 4px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Chakra Petch",sans-serif;margin:0;letter-spacing:.02em}
+body>header p{margin:0;color:var(--dim);max-width:62ch}
+body>ol{max-width:1500px;margin:0 auto;padding:8px 16px 4px;list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--dim)}
+body>ol b{color:var(--ink);font-weight:600}
+body>ol li::before{content:counter(list-item) ".";color:var(--teal);margin-right:6px;font-weight:600}
+#bridge{max-width:1500px;margin:0 auto}
+#bridge:empty::before{content:"Starting the simulation…";display:block;padding:60px 16px;color:var(--dim);text-align:center}
+body>footer{max-width:1500px;margin:0 auto;padding:4px 16px 24px;font-size:13px;color:var(--dim)}
+@media(max-width:980px){[data-testid=bridge]{grid-template-columns:minmax(0,1fr)!important}[data-testid=bridge]>*{grid-column:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Halcyon</h1>
+  <p>One frigate, one hostile cruiser, and a reactor that can't feed everything at once. The engagement opens paused: you set the power split first.</p>
+</header>
+<ol>
+  <li><b>Engineering:</b> the default power split loses this fight. Pick a preset or drag the sliders, then order it.</li>
+  <li><b>Tactical:</b> click K-1 on the plot to lock it. Reinforce the facing you'll take fire on.</li>
+  <li><b>Helm:</b> close to under 8 km and keep K-1 inside the beam arc (the teal wedge).</li>
+  <li><b>Bridge:</b> resume the clock and fire beams whenever they're charged.</li>
+</ol>
+<div id="bridge"></div>
+<footer>The real Halcyon simulation, compiled to WebAssembly, running in your browser. Each station is the same component that runs as its own micro-frontend in the full build. New engagement restarts the fight.</footer>
+</body>
+</html>

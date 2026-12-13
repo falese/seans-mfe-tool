@@ -40,6 +40,22 @@ each fetch with `X-SMT-Query`, and the generated `.meshrc.yaml` doesn't cache
 requests that carry it. Otherwise the default five-minute cache would answer
 every refetch with the old result.
 
+## Play it without running anything
+
+`play/` builds a serverless Halcyon: the same simulation compiled to
+WebAssembly, and the same four station components in one page. A small
+in-page stand-in (`play/src/ship.ts`) replaces the BFF and the control plane.
+It answers queries from the simulation and, after each tick, re-runs every
+query whose manifest `refetchOn` names a changed slice, as ADR-132's runtime
+does. What it doesn't exercise is the composition: Module Federation, the
+registry and the daemon.
+
+```bash
+./play/build.sh     # needs the wasm32 target, wasm-bindgen 0.2.128, and the stations installed
+# dist/ is three static files; any static host serves it
+SERVERLESS=1 SHELL_URL=http://localhost:8090/ CHROMIUM_PATH=… node e2e/engagement.js
+```
+
 ## Run it
 
 ```bash

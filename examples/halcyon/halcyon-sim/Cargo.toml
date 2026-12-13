@@ -13,11 +13,18 @@ path = "src/lib.rs"
 [[bin]]
 name = "halcyon-sim"
 path = "src/main.rs"
+required-features = ["server"]
+
+[features]
+# The HTTP service. The browser build (wasm/) turns it off and gets the
+# simulation alone.
+default = ["server"]
+server = ["dep:axum", "dep:tokio", "dep:reqwest", "dep:tower-http"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-axum = "0.7"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net"] }
-reqwest = { version = "0.12", default-features = false, features = ["json"] }
-tower-http = { version = "0.5", features = ["cors"] }
+axum = { version = "0.7", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net"], optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["json"], optional = true }
+tower-http = { version = "0.5", features = ["cors"], optional = true }

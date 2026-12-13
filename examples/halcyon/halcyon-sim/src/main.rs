@@ -19,7 +19,7 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use halcyon_sim::{Allocation, Command, Domain, Facing, Sim, Snapshot};
+use halcyon_sim::{parse_order, Domain, Sim, Snapshot};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{sync::Arc, time::Duration};
@@ -204,33 +204,6 @@ async fn view(
 }
 
 #[derive(Deserialize)]
-struct Course {
-    heading: f64,
-    throttle: f64,
-}
-
-#[derive(Deserialize)]
-struct Target {
-    contact: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct Reinforce {
-    facing: Option<Facing>,
-}
-
-#[derive(Deserialize)]
-struct Overload {
-    on: bool,
-}
-
-#[derive(Deserialize)]
-struct Clock {
-    paused: Option<bool>,
-    speed: Option<u32>,
-}
-
-#[derive(Deserialize)]
 struct Reset {
     seed: Option<u64>,
 }
@@ -253,35 +226,7 @@ async fn order(
         return Json(json!({ "accepted": true, "applyAtTick": 0 }));
     }
 
-    let parsed: Result<Command, String> = match order.as_str() {
-        "allocation" => serde_json::from_value::<Allocation>(body)
-            .map(Command::SetAllocation)
-            .map_err(|e| e.to_string()),
-        "course" => serde_json::from_value::<Course>(body)
-            .map(|c| Command::SetCourse {
-                heading: c.heading,
-                throttle: c.throttle,
-            })
-            .map_err(|e| e.to_string()),
-        "target" => serde_json::from_value::<Target>(body)
-            .map(|t| Command::SetTarget { contact: t.contact })
-            .map_err(|e| e.to_string()),
-        "fire-beams" => Ok(Command::FireBeams),
-        "fire-torpedo" => Ok(Command::FireTorpedo),
-        "shield-reinforce" => serde_json::from_value::<Reinforce>(body)
-            .map(|r| Command::ReinforceShield { facing: r.facing })
-            .map_err(|e| e.to_string()),
-        "overload" => serde_json::from_value::<Overload>(body)
-            .map(|o| Command::SetOverload { on: o.on })
-            .map_err(|e| e.to_string()),
-        "clock" => serde_json::from_value::<Clock>(body)
-            .map(|c| Command::SetClock {
-                paused: c.paused,
-                speed: c.speed,
-            })
-            .map_err(|e| e.to_string()),
-        other => Err(format!("unknown order {other}")),
-    };
+    let parsed = parse_order(&order, body);
 
     match parsed {
         Err(e) => Json(json!({ "accepted": false, "reason": format!("Malformed order: {e}") })),

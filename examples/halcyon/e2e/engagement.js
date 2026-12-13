@@ -3,6 +3,7 @@
  *
  *   node e2e/engagement.js          # Battle stations, fore shield, close and fire — expect victory
  *   LAZY=1 node e2e/engagement.js   # leave engineering alone — expect defeat
+ *   SERVERLESS=1 SHELL_URL=http://localhost:8080/ node e2e/engagement.js   # the play/ build
  *
  * Set CHROMIUM_PATH if Playwright's own browser is missing (as check:rust-wasm does).
  * Needs the stack up (scripts/dev-up.sh, register.sh) and a fresh scenario
@@ -32,23 +33,26 @@ const shot = (n) => path.join(OUT, `${n}.png`);
   });
 
   await page.goto(SHELL);
-  await page.waitForSelector('[aria-label="daemon connected"]', { timeout: 20000 });
-  execSync(path.join(__dirname, '..', 'scripts', 'bridge.sh'));
+  // SERVERLESS=1: the play/ build, which mounts the bridge itself.
+  if (!process.env.SERVERLESS) {
+    await page.waitForSelector('[aria-label="daemon connected"]', { timeout: 20000 });
+    execSync(path.join(__dirname, '..', 'scripts', 'bridge.sh'));
+  }
   for (const id of ['bridge', 'helm', 'tactical', 'engineering']) await page.waitForSelector(`[data-testid="${id}"]`, { timeout: 20000 });
   await page.waitForFunction(() => /\d{3}/.test(document.querySelector('[data-testid="heading"]')?.textContent || ''), null, { timeout: 10000 });
   const before = { ...calls };
 
   // Captain's orders, all through the stations.
   const eng = page.locator('[data-testid="engineering"]');
-  if (!process.env.LAZY) await eng.getByText('Battle stations').click();
-  if (!process.env.LAZY) await eng.getByText('Order allocation').click();
+  if (!process.env.LAZY) await eng.getByRole('button', { name: 'Battle stations', exact: true }).click();
+  if (!process.env.LAZY) await eng.getByRole('button', { name: 'Order allocation', exact: true }).click();
   await page.waitForTimeout(300);
   console.log('engineering reply:', await eng.locator('[data-testid="reply"]').textContent());
   if (!process.env.LAZY) await page.locator('[data-testid="tactical"] button', { hasText: 'fore' }).click();
   await page.locator('[data-hit="K-1"]').click();
   await page.locator('[data-testid="helm"] button', { hasText: '100%' }).click();
-  await page.getByText('4×').click();
-  await page.getByText('Resume').click();
+  await page.getByRole('button', { name: '4×', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
 
   const t0 = Date.now();
   let fired = 0;
@@ -70,7 +74,7 @@ const shot = (n) => path.join(OUT, `${n}.png`);
       stopped = true;
     }
     if (state.ready && state.charge === '100%') {
-      await page.getByText('Fire beams').click();
+      await page.getByRole('button', { name: 'Fire beams', exact: true }).click();
       fired++;
     }
     if (!mid && fired >= 1) { mid = true; await page.screenshot({ path: shot('battle') }); console.log('mid-fight', state); }

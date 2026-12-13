@@ -952,6 +952,76 @@ impl Sim {
     }
 }
 
+// ── Orders as they arrive: a route name and a JSON body ────────────────────
+// One parser for the HTTP API (main.rs) and the browser build (wasm/).
+
+#[derive(Deserialize)]
+struct Course {
+    heading: f64,
+    throttle: f64,
+}
+
+#[derive(Deserialize)]
+struct Target {
+    contact: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Reinforce {
+    facing: Option<Facing>,
+}
+
+#[derive(Deserialize)]
+struct Overload {
+    on: bool,
+}
+
+#[derive(Deserialize)]
+struct Clock {
+    paused: Option<bool>,
+    speed: Option<u32>,
+}
+
+/// Parse an order from its route name (`allocation`, `fire-beams`, …) and
+/// JSON body. `reset` is not an order to the ship and is handled by the host.
+pub fn parse_order(order: &str, body: serde_json::Value) -> Result<Command, String> {
+    let body = if body.is_null() {
+        serde_json::json!({})
+    } else {
+        body
+    };
+    let err = |e: serde_json::Error| e.to_string();
+    match order {
+        "allocation" => serde_json::from_value::<Allocation>(body)
+            .map(Command::SetAllocation)
+            .map_err(err),
+        "course" => serde_json::from_value::<Course>(body)
+            .map(|c| Command::SetCourse {
+                heading: c.heading,
+                throttle: c.throttle,
+            })
+            .map_err(err),
+        "target" => serde_json::from_value::<Target>(body)
+            .map(|t| Command::SetTarget { contact: t.contact })
+            .map_err(err),
+        "fire-beams" => Ok(Command::FireBeams),
+        "fire-torpedo" => Ok(Command::FireTorpedo),
+        "shield-reinforce" => serde_json::from_value::<Reinforce>(body)
+            .map(|r| Command::ReinforceShield { facing: r.facing })
+            .map_err(err),
+        "overload" => serde_json::from_value::<Overload>(body)
+            .map(|o| Command::SetOverload { on: o.on })
+            .map_err(err),
+        "clock" => serde_json::from_value::<Clock>(body)
+            .map(|c| Command::SetClock {
+                paused: c.paused,
+                speed: c.speed,
+            })
+            .map_err(err),
+        other => Err(format!("unknown order {other}")),
+    }
+}
+
 // ── Geometry: degrees clockwise from north, kilometres ─────────────────────
 
 fn normalize(a: f64) -> f64 {
