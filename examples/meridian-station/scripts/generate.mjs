@@ -29,6 +29,7 @@ const MFES = [
   { name: 'meridian-concourse', framework: 'react', port: 5006 },
   { name: 'meridian-arrivals', framework: 'react', port: 5008 },
   { name: 'meridian-ledger', framework: 'solid', port: 5009 },
+  { name: 'meridian-operators', framework: 'qwik', port: 5010 },
 ];
 
 const args = new Set(process.argv.slice(2));

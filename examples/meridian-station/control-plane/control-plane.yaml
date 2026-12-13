@@ -10,6 +10,7 @@ mfes:
   - meridian-docking-simulation
   - meridian-arrivals
   - meridian-ledger
+  - meridian-operators
   # Not a meridian MFE: abc-kids' flappy, built and deployed by that project.
   # Meridian places it on a context change without owning or rebuilding it —
   # the platform's claim that a domain feature composes into any shell.
@@ -68,6 +69,11 @@ routes:
               emoji: 💳
               color: '#b8932f'
               blurb: Tariffs, receivables, standing
+            - id: operators
+              title: Operators
+              emoji: 🛰️
+              color: '#6b5bd6'
+              blurb: Fleets, capacity, who is alongside
   # Context change: the crew goes off shift, and the console's work area swaps
   # from station operations to another application's game.
   - when: meridian.off-shift
@@ -137,6 +143,14 @@ routes:
       - capability: TariffLedger
         into: meridian-console/main
       - capability: ReceivablesSummary
+        into: meridian-console/status
+  # The fleet's Qwik MFE (ADR-132): a fourth web framework, still the same
+  # rules and the same console slots.
+  - when: meridian.open.operators
+    place:
+      - capability: OperatorDirectory
+        into: meridian-console/main
+      - capability: OperatorFleet
         into: meridian-console/status
   - when: meridian.open.docking-simulation
     place:

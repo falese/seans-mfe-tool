@@ -1,0 +1,188 @@
+# Crawled from http://localhost:5180/ by seans-mfe-tool test:crawl (ADR-129 §9): 11 state(s), 27 interaction(s).
+# One journey per interaction, each replayable from the start. Edit freely: change what is filled,
+# remove what is not worth testing, rename journeys. test:generate records these and writes the tests.
+journeys:
+  - name: crawl-000
+    steps:
+      - goto: /
+  - name: crawl-001
+    steps:
+      - goto: /
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-002
+    steps:
+      - goto: /
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-003
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Helios Cargo Lines
+  - name: crawl-004
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Vulcan Bulk Haulage
+  - name: crawl-005
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Meridian Transit
+  - name: crawl-006
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Quickstep Couriers
+  - name: crawl-007
+    steps:
+      - goto: /
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-008
+    steps:
+      - goto: /
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-009
+    steps:
+      - goto: /
+      - click: role=tab[name="OperatorFleet"s]
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-010
+    steps:
+      - goto: /
+      - click: role=tab[name="OperatorFleet"s]
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-011
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Helios Cargo Lines
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-012
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Helios Cargo Lines
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-013
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Helios Cargo Lines
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: ALL
+  - name: crawl-014
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Vulcan Bulk Haulage
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-015
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Vulcan Bulk Haulage
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-016
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Meridian Transit
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-017
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Meridian Transit
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-018
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Quickstep Couriers
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-019
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Quickstep Couriers
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-020
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Helios Cargo Lines
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-021
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Helios Cargo Lines
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-022
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Vulcan Bulk Haulage
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-023
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Vulcan Bulk Haulage
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-024
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Meridian Transit
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-025
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Meridian Transit
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorFleet"s]
+  - name: crawl-026
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Quickstep Couriers
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorDirectory"s]
+  - name: crawl-027
+    steps:
+      - goto: /
+      - select:
+          selector: role=combobox[name="Operator"s]
+          value: Quickstep Couriers
+      - click: role=tab[name="OperatorDirectory"s]
+      - click: role=tab[name="OperatorFleet"s]

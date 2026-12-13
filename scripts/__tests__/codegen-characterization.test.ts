@@ -47,9 +47,10 @@ describe('codegen characterization', () => {
   });
 
   it('covers every manifest in the repository', () => {
-    // 23 MFEs across the two fleets (meridian-ledger, the Solid one, is the 23rd). A manifest silently
-    // dropping out of the walk would otherwise weaken the freeze without failing anything.
-    expect(snapshot).toHaveLength(23);
+    // 24 MFEs across the two fleets (meridian-ledger, the Solid one, is the 23rd; meridian-operators,
+    // the Qwik one, the 24th). A manifest silently dropping out of the walk would otherwise weaken
+    // the freeze without failing anything.
+    expect(snapshot).toHaveLength(24);
   });
 
   it('parses and generates every manifest without error', () => {
@@ -74,6 +75,14 @@ describe('codegen characterization', () => {
     // variant's templates would be outside the freeze.
     expect(snapshot.filter((e) => e.framework === 'solid').map((e) => e.manifestDir)).toEqual([
       'meridian-station/meridian-ledger',
+    ]);
+  });
+
+  it('freezes the Qwik lane too', () => {
+    // meridian-operators is the one Qwik MFE (ADR-132), and it has a BFF, so the
+    // qwik-vite variant's BFF-dependent template branches are frozen as well.
+    expect(snapshot.filter((e) => e.framework === 'qwik').map((e) => e.manifestDir)).toEqual([
+      'meridian-station/meridian-operators',
     ]);
   });
 

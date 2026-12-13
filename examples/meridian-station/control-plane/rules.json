@@ -103,6 +103,13 @@
                 "emoji": "💳",
                 "color": "#b8932f",
                 "blurb": "Tariffs, receivables, standing"
+              },
+              {
+                "id": "operators",
+                "title": "Operators",
+                "emoji": "🛰️",
+                "color": "#6b5bd6",
+                "blurb": "Fleets, capacity, who is alongside"
               }
             ]
           }
@@ -520,6 +527,48 @@
         },
         "resolve": {
           "capability": "ReceivablesSummary",
+          "props": {
+            "slot": "meridian-console/status"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "registration": {
+      "name": "meridian-operators",
+      "version": "1.0.0",
+      "type": "remote",
+      "baseUrl": "http://localhost:5010",
+      "capabilities": [
+        "load",
+        "render"
+      ],
+      "contentType": "module-federation",
+      "remoteEntryUrl": "http://localhost:5010/remoteEntry.js",
+      "moduleFederation": {
+        "scope": "meridian_operators",
+        "module": "./App"
+      }
+    },
+    "routes": [
+      {
+        "when": {
+          "stateKey": "meridian.open.operators"
+        },
+        "resolve": {
+          "capability": "OperatorDirectory",
+          "props": {
+            "slot": "meridian-console/main"
+          }
+        }
+      },
+      {
+        "when": {
+          "stateKey": "meridian.open.operators"
+        },
+        "resolve": {
+          "capability": "OperatorFleet",
           "props": {
             "slot": "meridian-console/status"
           }

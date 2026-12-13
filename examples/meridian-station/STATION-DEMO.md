@@ -49,6 +49,7 @@ rm -rf node_modules/@seans-mfe-tool/runtime
 cp -r ../../../dist/runtime node_modules/@seans-mfe-tool/runtime
 npx rspack build            # React and Solid MFEs (console, crew-services, concourse, arrivals, ledger, shell)
 npx ng build --configuration production   # Angular MFEs
+npx vite build              # Qwik MFE (operators)
 npx mesh build              # every MFE with a BFF: server.ts imports ./.mesh
 
 # 3. Boot everything (APIs seed themselves; logs land in /tmp/meridian-logs)
@@ -71,6 +72,7 @@ npx mesh build              # every MFE with a BFF: server.ts imports ./.mesh
 ./scripts/open.sh concourse      # MarketDirectory — three conventions, one screen
 ./scripts/open.sh arrivals       # VesselRegistry → main, PassengerManifest → status (tests generated, ADR-129)
 ./scripts/open.sh ledger         # TariffLedger → main, ReceivablesSummary → status (Solid, ADR-130)
+./scripts/open.sh operators      # OperatorDirectory → main, OperatorFleet → status (Qwik, ADR-132)
 ./scripts/dock.sh b3             # re-fire one keyed berth tile (ADR-069)
 ```
 

@@ -1,0 +1,266 @@
+{
+  "POST http://localhost:5010/graphql": {
+    "body": {
+      "data": {
+        "listDockings": [
+          {
+            "berthId": "b2",
+            "dockingId": 4019,
+            "statusCode": "DEPARTED",
+            "vesselRegistryNo": "VR-77045"
+          },
+          {
+            "berthId": "b4",
+            "dockingId": 4020,
+            "statusCode": "DEPARTED",
+            "vesselRegistryNo": "VR-55871"
+          },
+          {
+            "berthId": "b1",
+            "dockingId": 4021,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-88213"
+          },
+          {
+            "berthId": "b2",
+            "dockingId": 4022,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-49008"
+          },
+          {
+            "berthId": "b6",
+            "dockingId": 4023,
+            "statusCode": "DEPARTED",
+            "vesselRegistryNo": "VR-83555"
+          },
+          {
+            "berthId": "b4",
+            "dockingId": 4024,
+            "statusCode": "ABORTED",
+            "vesselRegistryNo": "VR-66320"
+          },
+          {
+            "berthId": "b3",
+            "dockingId": 4025,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-91102"
+          },
+          {
+            "berthId": "b4",
+            "dockingId": 4026,
+            "statusCode": "SCHEDULED",
+            "vesselRegistryNo": "VR-55871"
+          },
+          {
+            "berthId": "b5",
+            "dockingId": 4027,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-77045"
+          },
+          {
+            "berthId": "b6",
+            "dockingId": 4028,
+            "statusCode": "SCHEDULED",
+            "vesselRegistryNo": "VR-83555"
+          },
+          {
+            "berthId": "b1",
+            "dockingId": 4029,
+            "statusCode": "SCHEDULED",
+            "vesselRegistryNo": "VR-66320"
+          },
+          {
+            "berthId": "b6",
+            "dockingId": 4030,
+            "statusCode": "APPROACH",
+            "vesselRegistryNo": "VR-72410"
+          }
+        ],
+        "listVessels": [
+          {
+            "maxCapacityKg": 300000,
+            "operatorName": "Helios Cargo Lines",
+            "vesselName": "Aurora Freight Nine",
+            "vesselRegistryNo": "VR-88213"
+          },
+          {
+            "maxCapacityKg": 850000,
+            "operatorName": "Vulcan Bulk Haulage",
+            "vesselName": "Cinder Hauler",
+            "vesselRegistryNo": "VR-77045"
+          },
+          {
+            "maxCapacityKg": 60000,
+            "operatorName": "Meridian Transit",
+            "vesselName": "Starlark",
+            "vesselRegistryNo": "VR-91102"
+          },
+          {
+            "maxCapacityKg": 280000,
+            "operatorName": "Helios Cargo Lines",
+            "vesselName": "Pale Horizon",
+            "vesselRegistryNo": "VR-66320"
+          },
+          {
+            "maxCapacityKg": 90000,
+            "operatorName": "Quickstep Couriers",
+            "vesselName": "Kestrel Run",
+            "vesselRegistryNo": "VR-55871"
+          },
+          {
+            "maxCapacityKg": 880000,
+            "operatorName": "Vulcan Bulk Haulage",
+            "vesselName": "Iron Meridian",
+            "vesselRegistryNo": "VR-49008"
+          },
+          {
+            "maxCapacityKg": 85000,
+            "operatorName": "Quickstep Couriers",
+            "vesselName": "Nightjar",
+            "vesselRegistryNo": "VR-83555"
+          },
+          {
+            "maxCapacityKg": 65000,
+            "operatorName": "Meridian Transit",
+            "vesselName": "Solace",
+            "vesselRegistryNo": "VR-72410"
+          }
+        ]
+      }
+    },
+    "mimeType": "application/json",
+    "status": 200
+  },
+  "POST http://localhost:5010/graphql #2ac093fb": {
+    "body": {
+      "data": {
+        "listDockings": [
+          {
+            "berthId": "b2",
+            "dockingId": 4019,
+            "statusCode": "DEPARTED",
+            "vesselRegistryNo": "VR-77045"
+          },
+          {
+            "berthId": "b4",
+            "dockingId": 4020,
+            "statusCode": "DEPARTED",
+            "vesselRegistryNo": "VR-55871"
+          },
+          {
+            "berthId": "b1",
+            "dockingId": 4021,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-88213"
+          },
+          {
+            "berthId": "b2",
+            "dockingId": 4022,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-49008"
+          },
+          {
+            "berthId": "b6",
+            "dockingId": 4023,
+            "statusCode": "DEPARTED",
+            "vesselRegistryNo": "VR-83555"
+          },
+          {
+            "berthId": "b4",
+            "dockingId": 4024,
+            "statusCode": "ABORTED",
+            "vesselRegistryNo": "VR-66320"
+          },
+          {
+            "berthId": "b3",
+            "dockingId": 4025,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-91102"
+          },
+          {
+            "berthId": "b4",
+            "dockingId": 4026,
+            "statusCode": "SCHEDULED",
+            "vesselRegistryNo": "VR-55871"
+          },
+          {
+            "berthId": "b5",
+            "dockingId": 4027,
+            "statusCode": "DOCKED",
+            "vesselRegistryNo": "VR-77045"
+          },
+          {
+            "berthId": "b6",
+            "dockingId": 4028,
+            "statusCode": "SCHEDULED",
+            "vesselRegistryNo": "VR-83555"
+          },
+          {
+            "berthId": "b1",
+            "dockingId": 4029,
+            "statusCode": "SCHEDULED",
+            "vesselRegistryNo": "VR-66320"
+          },
+          {
+            "berthId": "b6",
+            "dockingId": 4030,
+            "statusCode": "APPROACH",
+            "vesselRegistryNo": "VR-72410"
+          }
+        ],
+        "listVessels": [
+          {
+            "maxCapacityKg": 300000,
+            "operatorName": "Helios Cargo Lines",
+            "vesselName": "Aurora Freight Nine",
+            "vesselRegistryNo": "VR-88213"
+          },
+          {
+            "maxCapacityKg": 850000,
+            "operatorName": "Vulcan Bulk Haulage",
+            "vesselName": "Cinder Hauler",
+            "vesselRegistryNo": "VR-77045"
+          },
+          {
+            "maxCapacityKg": 60000,
+            "operatorName": "Meridian Transit",
+            "vesselName": "Starlark",
+            "vesselRegistryNo": "VR-91102"
+          },
+          {
+            "maxCapacityKg": 280000,
+            "operatorName": "Helios Cargo Lines",
+            "vesselName": "Pale Horizon",
+            "vesselRegistryNo": "VR-66320"
+          },
+          {
+            "maxCapacityKg": 90000,
+            "operatorName": "Quickstep Couriers",
+            "vesselName": "Kestrel Run",
+            "vesselRegistryNo": "VR-55871"
+          },
+          {
+            "maxCapacityKg": 880000,
+            "operatorName": "Vulcan Bulk Haulage",
+            "vesselName": "Iron Meridian",
+            "vesselRegistryNo": "VR-49008"
+          },
+          {
+            "maxCapacityKg": 85000,
+            "operatorName": "Quickstep Couriers",
+            "vesselName": "Nightjar",
+            "vesselRegistryNo": "VR-83555"
+          },
+          {
+            "maxCapacityKg": 65000,
+            "operatorName": "Meridian Transit",
+            "vesselName": "Solace",
+            "vesselRegistryNo": "VR-72410"
+          }
+        ]
+      }
+    },
+    "mimeType": "application/json",
+    "status": 200
+  }
+}

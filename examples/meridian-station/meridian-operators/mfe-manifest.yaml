@@ -1,0 +1,81 @@
+name: meridian-operators
+version: 1.0.0
+type: remote
+language: typescript
+framework: qwik
+bundler: vite
+description: Meridian Station operator directory — each operator's registered fleet, its capacity, and where each vessel is berthed
+owner: meridian-station
+tags: [meridian, operators, harbormaster, qwik]
+category: operations
+
+# The shells this MFE works in, by control-plane namespace (ADR-107).
+hosts:
+  - id: meridian
+
+endpoint: http://localhost:5010
+remoteEntry: http://localhost:5010/remoteEntry.js
+discovery: http://localhost:5010/.well-known/mfe-manifest.yaml
+
+capabilities:
+  - OperatorDirectory:
+      type: domain
+      description: Every operator in the Harbormaster registry with its fleet — each vessel's capacity and latest docking — filterable by operator
+  - OperatorFleet:
+      type: domain
+      description: Compact fleet card for the console status rail — vessels and registered capacity per operator, how many are alongside
+
+  - Load:
+      type: platform
+      lifecycle:
+        before:
+          - onLoadBegin:
+              handler: onLoadBegin
+              description: Log load lifecycle entry
+        after:
+          - onLoadComplete:
+              handler: onLoadComplete
+              description: Log load success and available components
+        error:
+          - onLoadError:
+              handler: onLoadError
+              contained: true
+              description: Log load failure
+
+  - Render:
+      type: platform
+      lifecycle:
+        before:
+          - onRenderBegin:
+              handler: onRenderBegin
+              description: Log render lifecycle entry
+        after:
+          - onRenderComplete:
+              handler: onRenderComplete
+              description: Log render success
+        error:
+          - onRenderError:
+              handler: onRenderError
+              contained: true
+              description: Log render failure
+
+# Single-source BFF over Harbormaster, the fleet's first Qwik MFE (ADR-132).
+# Harbormaster answers with bare arrays, so nothing needs hoisting.
+data:
+  sources:
+    - name: Harbormaster
+      handler:
+        openapi:
+          source: ./specs/harbormaster.yaml
+          operationHeaders:
+            Authorization: 'Bearer {context.jwt}'
+            X-Request-ID: '{context.requestId}'
+  mockSwitch:
+    enabled: true
+  serve:
+    endpoint: /graphql
+    playground: true
+
+dependencies:
+  runtime:
+    "@builder.io/qwik": ~1.20.5

@@ -2966,5 +2966,162 @@
         "sha256": "2bee874f273e27f995bb86b03b1baccfb2e3d95896b9e6120c8b47822392ac5f"
       }
     ]
+  },
+  {
+    "manifestDir": "meridian-station/meridian-operators",
+    "framework": "qwik",
+    "bundler": "vite",
+    "preservedCapabilities": [
+      "OperatorDirectory",
+      "OperatorFleet"
+    ],
+    "fileCount": 29,
+    "files": [
+      {
+        "path": "<cwd>/__mocks__/fileMock.js",
+        "overwrite": false,
+        "sha256": "8bc4a42f32769be0684c6d94bb734c1c49a9d551a8e9ea39cd43f242814c4720"
+      },
+      {
+        "path": "<cwd>/.dockerignore",
+        "overwrite": true,
+        "sha256": "d7e2e98d41493b2c5b355d75b69b93f0ceb593208a578e0da2477acfd3751253"
+      },
+      {
+        "path": "<cwd>/.gitignore",
+        "overwrite": true,
+        "sha256": "132c50ea04330f1adf017827f21a5ab9e3b1bb9d5ca1e0472f896be6522d3537"
+      },
+      {
+        "path": "<cwd>/.meshrc.yaml",
+        "overwrite": true,
+        "sha256": "a49e638f29c36d3c3cd26dc1bb5d8f667957836f6d9564e4ac123d59e6a0d033"
+      },
+      {
+        "path": "<cwd>/docker-compose.yaml",
+        "overwrite": false,
+        "sha256": "7b991440e6ce787dfce9f8f46038a821d7838d2210562e456e0fae7e35c618a3"
+      },
+      {
+        "path": "<cwd>/Dockerfile",
+        "overwrite": false,
+        "sha256": "2d1d3026cece71b8aa0b2180c298eb872d23e1f71252cc2e95a600b93ee3b58b"
+      },
+      {
+        "path": "<cwd>/index.html",
+        "overwrite": false,
+        "sha256": "7a251d09929a794caae3e6fb865fe41be53082feccf02898e26a4f9c455a89d6"
+      },
+      {
+        "path": "<cwd>/package.json",
+        "overwrite": false,
+        "sha256": "a3fe88d4811faad9a84f947cf00bbf31c3551b3d1492df9f19f952835fd859ea"
+      },
+      {
+        "path": "<cwd>/public/favicon.ico",
+        "overwrite": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "<cwd>/public/remoteEntry.js",
+        "overwrite": true,
+        "sha256": "8f9df7787039b43547c4f1464f6a9792d15ba469d46132c2fb912a987b303af2"
+      },
+      {
+        "path": "<cwd>/README.md",
+        "overwrite": false,
+        "sha256": "054e118a6184babf32fce603071cc02764d4fe530ab01d51a327f411a7329d32"
+      },
+      {
+        "path": "<cwd>/server.ts",
+        "overwrite": true,
+        "sha256": "45c0e57b074bfa9415a7db271d74babb0b8dec6f2f49b5440b613e2d910fad91"
+      },
+      {
+        "path": "<cwd>/src/App.tsx",
+        "overwrite": false,
+        "sha256": "06404ff9003f560ab5932bef6ab5ecaf29cedd4b77b8cb8eb6e7844bb1fae5a0"
+      },
+      {
+        "path": "<cwd>/src/index.tsx",
+        "overwrite": false,
+        "sha256": "b67f05752985205dc58b0cdc225beb64275d23a2786daeb1158e74a048ed9eed"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/bootstrap.ts",
+        "overwrite": true,
+        "sha256": "6476cce00190aae1afc1cad94a2c788e750a20e901f72d53b960782f91ef277c"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/mfe.test.ts",
+        "overwrite": true,
+        "sha256": "0e8c42bb4f9202646c5610ac84b6dda8a71f8c684f9df67377ff8a7e3a8e9b1e"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/mfe.ts",
+        "overwrite": true,
+        "sha256": "bdc5364beb4591799e4a0298d4e923a9802a7b39c19623e72d076a12009d10d1"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/qwik-env.d.ts",
+        "overwrite": true,
+        "sha256": "cf89a16111fdaad45663eb62a2a8aef7f9dccb0746cc5aa56dd2f4df639aa77d"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/qwik-host.test.tsx",
+        "overwrite": true,
+        "sha256": "4e47feb306dbe1b3a4504bd1dd3ab15447c28bc9fb62d8a3459727df6f8e4168"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/qwik-host.tsx",
+        "overwrite": true,
+        "sha256": "4d6f95f90cace05185dcc62cb226c3369c5f21036f3796d81eadc0ea6a1d7fd8"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/types.ts",
+        "overwrite": true,
+        "sha256": "988bba8d8851b4d1d0e8f4b6ee675ec92ba138401db1e3cd114202b42c10e517"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/bff.test.ts",
+        "overwrite": true,
+        "sha256": "d5050d80913e7dd1177226b37fac29abda7e0a6c0c57acc43ebe6917f5cde540"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/bff.ts",
+        "overwrite": true,
+        "sha256": "ccb31730c33a5d165644eb4d8e72311e5ed9aa44b07b95c1de08b39ba7c7ba82"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/mesh-context.js",
+        "overwrite": true,
+        "sha256": "ed17f266824690c9b7efe4123ca4cece150b934947712cd7f1be5a20abf92802"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/mock-switch.js",
+        "overwrite": true,
+        "sha256": "f7f18b1dca25addbbdd97f92508300b948c7147dbf2e78304be4bfa50b29c338"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/mocks.json",
+        "overwrite": false,
+        "sha256": "5abeecdb84ddf4d9a1530339ac5e6dac1ec8cd53562ccd587440de87bb10333f"
+      },
+      {
+        "path": "<cwd>/src/remote.tsx",
+        "overwrite": true,
+        "sha256": "9f8ad230983cac5d03cf084a89826694655a157b9a931db47884e6d13af60ac3"
+      },
+      {
+        "path": "<cwd>/tsconfig.json",
+        "overwrite": false,
+        "sha256": "4dce992c27d8ba26b834398f49b6f353a398bcf47d6b321e7a5fef4f06ee302e"
+      },
+      {
+        "path": "<cwd>/vite.config.mts",
+        "overwrite": false,
+        "sha256": "a6196bc3d6a6d9996583176f574c2038daa9cc496b4f75dd87a22ed061966b62"
+      }
+    ]
   }
 ]

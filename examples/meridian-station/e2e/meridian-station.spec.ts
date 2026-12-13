@@ -80,6 +80,30 @@ test('ledger: a Solid MFE composed by the same rules into the same slots', async
   await expect(ledger.getByText('CHG-90301')).toHaveCount(0);
 });
 
+test('operators: a Qwik MFE composed by the same rules into the same slots', async ({ page }) => {
+  await page.getByText('Fleets, capacity, who is alongside').click();
+  // meridian-operators is Qwik (ADR-132), built by Vite and composed through
+  // the same container contract — the fourth web framework in one console.
+  const directory = page.locator('[data-smt-capability="OperatorDirectory"]');
+  const fleets = page.locator('[data-smt-capability="OperatorFleet"]');
+  await expect(directory.getByText('Operator Directory')).toBeVisible({ timeout: 30_000 });
+  // Live Harbormaster vessels and dockings through the MFE's own BFF: each
+  // vessel with its latest docking, a later docking replacing a departure.
+  const vulcan = directory.locator('section[data-operator="Vulcan Bulk Haulage"]');
+  await expect(vulcan.getByText('DOCKED · b5')).toBeVisible({ timeout: 15_000 });
+  await expect(vulcan.getByText('1,730 t registered')).toBeVisible();
+  await expect(fleets.getByText('8 vessels · 2,610 t · 4 alongside')).toBeVisible();
+  // A Qwik event through qwikloader, in the shell's page: the filter narrows.
+  await directory.getByLabel('Operator').selectOption('Quickstep Couriers');
+  await expect(directory.locator('section[data-operator]')).toHaveCount(1);
+  await expect(directory.getByText('Nightjar')).toBeVisible();
+  // Switching domains unmounts it from the slot; opening it again remounts it.
+  await page.getByText('Station Ledger').click();
+  await expect(directory).toHaveCount(0, { timeout: 30_000 });
+  await page.getByText('Fleets, capacity, who is alongside').click();
+  await expect(directory.locator('section[data-operator]')).toHaveCount(4, { timeout: 30_000 });
+});
+
 test('crew: roster joins StationOS identity with ledger payroll', async ({ page }) => {
   await page.getByText('Crew Services').click();
   await expect(page.getByText('Crew Roster')).toBeVisible({ timeout: 30_000 });

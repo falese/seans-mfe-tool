@@ -11,6 +11,7 @@
 #   crew-services       :5005   React  · station-os + ledger BFF (MCP-built)
 #   concourse           :5006   React  · all three sources (MCP-built)
 #   ledger              :5009   Solid  · stellar-ledger BFF (single source)
+#   operators           :5010   Qwik   · harbormaster BFF (single source)
 #   registry / daemon   :4500 / :4504
 #   harbormaster-api    :5101   sqlite   snake_case, bare arrays, X-Total-Count
 #   stellar-ledger-api  :5102   mongodb  camelCase, {result, meta}, cents
@@ -160,6 +161,16 @@ services:
       PORT: 5009
     ports:
       - "5009:5009"
+
+  meridian-operators:
+    build: ./meridian-operators
+    depends_on:
+      harbormaster-api:
+        condition: service_healthy
+    environment:
+      PORT: 5010
+    ports:
+      - "5010:5010"
   mongo:
     image: mongo:7
     # No host port on purpose: only the ledger API talks to it.
