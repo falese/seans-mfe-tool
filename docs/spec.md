@@ -370,6 +370,8 @@ _A decision has been written down but not agreed. Do not build against these._
 | [ADR-048](./architecture-decisions/ADR-048-dependency-update-and-vulnerability-response.md) | Dependency Update and Vulnerability Response Policy | Dependencies / security | Proposed |
 | [ADR-049](./architecture-decisions/ADR-049-release-versioning-and-publish-automation.md) | Release, Versioning, and Publish Automation | Release / packages | Proposed |
 | [ADR-090](./architecture-decisions/ADR-090-drift-auditor-typed-output.md) | The drift auditor emits a typed HardenedCheck or SemanticFinding — the same typed-artifact contract as generation, turned on governance | Kernel / drift-auditor | Proposed |
+| [ADR-132](./architecture-decisions/ADR-132-authoritative-rust-station-simulation.md) | A simulation fleet's state is owned by one deterministic Rust core run as an authoritative service; MFEs render snapshots and send commands, and run the core only to forecast | Examples / simulation / state ownership | Proposed |
+| [ADR-133](./architecture-decisions/ADR-133-live-state-through-bff-subscriptions.md) | Live domain state reaches an MFE as a manifest-declared GraphQL subscription on its own BFF, not through the control-plane channel; polling through query() is the sanctioned interim | BFF / delivery / subscriptions | Proposed |
 
 ### Deferred — postponed on purpose
 
