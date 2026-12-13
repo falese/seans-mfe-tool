@@ -73,7 +73,8 @@ export type ValidationRule =
   | 'native-views-legacy-file'
   | 'platform-migrations'
   | 'lifecycle-hook-handler-resolvable'
-  | 'hosts-declared';
+  | 'hosts-declared'
+  | 'bff-mesh-commonjs';
 
 /**
  * `error` fails validation; `warning` reports and does not.
@@ -235,6 +236,41 @@ export function validateMfeConsistency(input: MfeValidationInput): MfeValidation
         'Add a hosts: list naming each shell this MFE works in by its control-plane namespace ' +
         '(the `namespace:` in that project\'s control-plane.yaml), e.g.\n  hosts:\n    - id: abc\n    - id: meridian',
     });
+  }
+
+  // A BFF's tsconfig must not ask `mesh build` for ESM (ADR-132, ADR-082).
+  //
+  // `mesh build` reads the root tsconfig.json and, when `compilerOptions.module`
+  // starts "es", writes `.mesh/index.ts` as ESM with top-level await. The
+  // generated server is CommonJS and requires `./.mesh`, so the BFF cannot
+  // start. The tsconfig is developer-owned, so the template's fix cannot reach
+  // an MFE already generated. Not a PLATFORM_MIGRATIONS entry: the condition
+  // is "has a BFF AND this line", and a line matcher sees only the line.
+  if (manifest.data && sources) {
+    checked.push('bff-mesh-commonjs');
+    // collectSources scans the root tsconfig only; the guard keeps a pure
+    // caller from tripping the rule with a nested one.
+    const tsconfig = sources.find(
+      (f) => /(^|\/)tsconfig\.json$/.test(f.path.replace(/\\/g, '/')) && !/\/(src|swift|rust)\//.test(f.path.replace(/\\/g, '/')),
+    );
+    const lines = tsconfig?.text.split('\n') ?? [];
+    // The first `module` is compilerOptions'; a `ts-node` override comes after it.
+    const index = lines.findIndex((l) => /"module"\s*:/.test(l));
+    const value = index >= 0 ? /"module"\s*:\s*"([^"]*)"/.exec(lines[index])?.[1] : undefined;
+    if (tsconfig && value !== undefined && value.toLowerCase().startsWith('es')) {
+      issues.push({
+        rule: 'bff-mesh-commonjs',
+        location: `${tsconfig.path}:${index + 1}`,
+        message:
+          `tsconfig.json sets "module": "${value}", so \`mesh build\` writes the BFF's .mesh/ ` +
+          'artifacts as ESM with top-level await, and the CommonJS server cannot require them — ' +
+          'the BFF fails to start ("exports is not defined in ES module scope")',
+        fix:
+          'Set "module": "Preserve" in compilerOptions (TypeScript 5.4 or later; keep "moduleResolution": ' +
+          '"Bundler"), then rebuild with `rm -rf .mesh && npx mesh build`. If the app needs CommonJS, ' +
+          '"module": "commonjs" works too.',
+      });
+    }
   }
 
   // react/react-dom pinned to the platform version (React MFEs only, ADR-050/#293).

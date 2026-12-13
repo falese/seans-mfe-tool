@@ -155,6 +155,13 @@ export async function collectSources(dir: string): Promise<SourceFile[]> {
   if (await fs.pathExists(dockerfile)) {
     sources.push({ path: dockerfile, text: await fs.readFile(dockerfile, 'utf8') });
   }
+
+  // The root tsconfig.json is developer-owned too, and `mesh build` reads it
+  // to choose the BFF's module format (bff-mesh-commonjs, ADR-132).
+  const tsconfig = path.join(dir, 'tsconfig.json');
+  if (await fs.pathExists(tsconfig)) {
+    sources.push({ path: tsconfig, text: await fs.readFile(tsconfig, 'utf8') });
+  }
   return sources;
 }
 

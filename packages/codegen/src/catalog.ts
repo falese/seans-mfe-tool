@@ -86,11 +86,15 @@ export const DEPENDENCY_VERSIONS = {
   // needs Vite 8. The optimizer is a Vite plugin, so Vite builds the lane and
   // Vitest runs its tests; vite ^7 is what @builder.io/qwik 1.x declares
   // (>=5 <8). jsdom backs the Vitest environment the host tests need.
+  // TypeScript 5.4 is the floor for `"module": "Preserve"`, which the lane's
+  // tsconfig needs so `mesh build` emits CommonJS artifacts the server can
+  // require (an ES* module makes it emit ESM with top-level await).
   qwik: {
     qwik: '~1.20.5',
     vite: '^7.3.0',
     vitest: '^3.2.4',
     jsdom: '^26.1.0',
+    typescript: '^5.4.0',
   },
 
   // Babel toolchain — Solid's JSX is a compiler transform, not a runtime call,

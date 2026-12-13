@@ -119,6 +119,8 @@ describe('unified-generator qwik-vite variant (ADR-132)', () => {
     expect(pkg.dependencies['@builder.io/qwik']).toBe(DEPENDENCY_VERSIONS.qwik.qwik);
     expect(pkg.devDependencies.vite).toBe(DEPENDENCY_VERSIONS.qwik.vite);
     expect(pkg.devDependencies.vitest).toBe(DEPENDENCY_VERSIONS.qwik.vitest);
+    // The floor for the tsconfig's "module": "Preserve".
+    expect(pkg.devDependencies.typescript).toBe('^5.4.0');
     expect(pkg.devDependencies['@seans-mfe-tool/runtime']).toBe(DEPENDENCY_VERSIONS.runtime.package);
     expect(pkg.scripts.test).toBe('vitest run');
     expect(pkg.scripts.build).toContain('vite build');
@@ -154,6 +156,10 @@ describe('unified-generator qwik-vite variant (ADR-132)', () => {
       expect(tsconfig.compilerOptions.types).toContain('vitest/globals');
       // ts-node runs the BFF server as CommonJS whatever the app's resolution.
       expect(tsconfig['ts-node'].compilerOptions.module).toBe('commonjs');
+      // `mesh build` reads tsconfig.json: a `module` starting "es" makes it emit
+      // ESM artifacts (top-level await) that the CommonJS server cannot require.
+      expect(tsconfig.compilerOptions.module.toLowerCase().startsWith('es')).toBe(false);
+      expect(tsconfig.compilerOptions.module).toBe('Preserve');
     }
   });
 
@@ -171,6 +177,22 @@ describe('unified-generator qwik-vite variant (ADR-132)', () => {
     expect(conformance).toContain("import { vi, type MockInstance } from 'vitest';");
     expect(conformance).not.toMatch(/\bjest\b/);
     expect(get('src/features/Counter/Counter.test.tsx')!.content).toContain("from '@builder.io/qwik/testing'");
+  });
+
+  it('unmounts every capability the conformance test rendered before it empties the page', async () => {
+    // Emptying the page under a live Qwik mount leaves a resource that settles
+    // later re-rendering a detached tree; a shell unmounts first, so must the test.
+    const conformance = (await gen()).get('src/platform/base-mfe/mfe.test.ts')!.content;
+    const after = conformance.slice(conformance.indexOf('afterEach('));
+    expect(after.indexOf('mfe.unmount(id)')).toBeGreaterThan(-1);
+    expect(after.indexOf('mfe.unmount(id)')).toBeLessThan(after.indexOf("document.body.innerHTML = ''"));
+  });
+
+  it('runs the BFF contract tests against one graphql — the CommonJS entry Mesh requires', async () => {
+    const config = (await gen(withData)).get('vite.config.mts')!.content;
+    expect(config).toContain("alias: [{ find: /^graphql$/, replacement: 'graphql/index.js' }]");
+    // No BFF, no graphql to pin.
+    expect((await gen()).get('vite.config.mts')!.content).not.toContain('graphql');
   });
 
   it('tags the presentation handle as qwik', async () => {

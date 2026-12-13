@@ -73,10 +73,14 @@ function standIn(): unknown {
   });
 }
 
+/** Every container a test made, so afterEach can unmount what was rendered into it. */
+const containers: string[] = [];
+
 function container(id: string): string {
   const el = document.createElement('div');
   el.id = id;
   document.body.appendChild(el);
+  containers.push(id);
   return id;
 }
 
@@ -94,6 +98,9 @@ describe('<%= className %> — platform conformance', () => {
   });
   afterEach(() => {
     quiet.splice(0).forEach((s) => s.mockRestore());
+    // Unmount before emptying the page, as a shell does: a Qwik mount whose
+    // resource settles after its DOM is gone re-renders a detached tree.
+    for (const id of containers.splice(0)) mfe.unmount(id);
     document.body.innerHTML = '';
   });
 

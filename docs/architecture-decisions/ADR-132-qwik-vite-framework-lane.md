@@ -198,7 +198,16 @@ includes `qwik`.
   with Qwik's own `render()` against the same case data as the other lanes (ADR-129). The capture's
   clock is frozen as Vitest spells it: only `Date` is faked, because Qwik schedules rendering on
   timers and animation frames, and the wait polls against `performance.now()`. The BFF's contract
-  tests run under Vitest unchanged; `npm run test:contract` selects them with `SMT_CONTRACT=1`.
+  tests run under Vitest; `npm run test:contract` selects them with `SMT_CONTRACT=1`. A BFF MFE's
+  Vitest config pins bare `graphql` to its CommonJS entry: Vite resolves it through the `module`
+  field while Mesh's packages `require` it, and two copies fail every contract test ("from another
+  module or realm").
+- **The BFF stays CommonJS; the tsconfig says `"module": "Preserve"`.** `mesh build` reads the root
+  tsconfig and writes ESM artifacts with top-level await when `module` starts "es", which the
+  CommonJS server cannot require. `Preserve` (TypeScript 5.4, the lane's floor) describes a
+  bundler-owned module format and leaves Mesh on its CommonJS default. The tsconfig is
+  developer-owned, so `mfe:validate`'s `bff-mesh-commonjs` rule reports any MFE with a BFF whose
+  tsconfig would make Mesh emit ESM, in any lane.
 - **No server rendering or resumability.** Qwik's signature feature is resuming server-rendered HTML.
   A composed remote is mounted client-side into a shell-owned element, so the lane renders with
   `csr: true`. Lazy loading per `$` boundary still applies.

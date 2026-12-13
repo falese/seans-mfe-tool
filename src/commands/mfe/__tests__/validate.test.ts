@@ -183,6 +183,16 @@ describe('mfeValidateCommand', () => {
     });
   });
 
+  it('scans the root tsconfig.json, so bff-mesh-commonjs can name its line (ADR-132)', async () => {
+    await writeFixture(tmp, {
+      manifestLines: ['data:', '  sources:', '    - name: Api', '      handler:', '        openapi:', '          source: ./specs/api.yaml'],
+    });
+    // Without the tsconfig the same MFE is consistent, so the rejection below is this rule's.
+    await expect(mfeValidateCommand({ dir: tmp })).resolves.toBeDefined();
+    await fs.writeFile(path.join(tmp, 'tsconfig.json'), '{\n  "compilerOptions": {\n    "module": "ESNext"\n  }\n}\n');
+    await expect(mfeValidateCommand({ dir: tmp })).rejects.toMatchObject({ code: 'MFE_INCONSISTENT' });
+  });
+
   it('throws a typed error when the directory has no manifest', async () => {
     await expect(mfeValidateCommand({ dir: tmp })).rejects.toBeDefined();
   });

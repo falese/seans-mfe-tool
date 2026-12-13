@@ -78,5 +78,12 @@ export default defineConfig({
     // `npm run test:contract` sets SMT_CONTRACT: the BFF's contract tests call
     // real upstreams through Mesh, so they run on demand, not with `npm test`.
     include: process.env.SMT_CONTRACT ? ['src/**/contract/*.contract.ts'] : ['src/**/*.test.{ts,tsx}'],
+<%_ if (hasBff) { _%>
+    // One graphql. Vite resolves a bare `graphql` through its `module` field
+    // (index.mjs) while Mesh's CommonJS packages require index.js, and the
+    // contract tests then fail on "Cannot use GraphQLScalarType from another
+    // module or realm". Pin it to the CommonJS entry Mesh uses.
+    alias: [{ find: /^graphql$/, replacement: 'graphql/index.js' }],
+<%_ } _%>
   },
 });
