@@ -27,12 +27,14 @@ implemented-by:
   - packages/dsl/src/parser.ts
   - src/framework/loader.ts
   - src/codegen/templates/docker/nginx.mfe.conf
+  - src/testgen/emit.ts
 verified-by:
   - packages/runtime/src/__tests__/qwik-remote-mfe.test.ts
   - packages/runtime/src/__tests__/boundary.test.ts
   - packages/codegen/src/__tests__/qwik-variant.test.ts
   - src/framework/__tests__/qwik-vite-plugin.test.ts
   - src/commands/__tests__/remote-init-qwik.test.ts
+  - src/testgen/__tests__/generate.test.ts
   - check:template-typecheck
 tracked-by: []
 summary: >-
@@ -192,10 +194,11 @@ includes `qwik`.
 
 ## Boundaries
 
-- **No `test:generate` alone lane yet.** A Qwik MFE still gets journeys and contracts. Its
-  per-capability characterization tests need the capture's frozen clock ported from Jest's fake
-  timers to Vitest's, under Qwik's rAF scheduler. `test:generate` says so by name rather than
-  emitting a React test.
+- **`test:generate` has a Qwik lane, in Vitest.** A Qwik MFE's alone tests render each capability
+  with Qwik's own `render()` against the same case data as the other lanes (ADR-129). The capture's
+  clock is frozen as Vitest spells it: only `Date` is faked, because Qwik schedules rendering on
+  timers and animation frames, and the wait polls against `performance.now()`. The BFF's contract
+  tests run under Vitest unchanged; `npm run test:contract` selects them with `SMT_CONTRACT=1`.
 - **No server rendering or resumability.** Qwik's signature feature is resuming server-rendered HTML.
   A composed remote is mounted client-side into a shell-owned element, so the lane renders with
   `csr: true`. Lazy loading per `$` boundary still applies.

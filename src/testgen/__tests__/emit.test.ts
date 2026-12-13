@@ -3,7 +3,7 @@
  * escapes a template literal can silently eat (`\d` inside one is `d`) checked.
  */
 import * as ts from 'typescript';
-import { aloneTestSource, angularAloneTestSource, solidAloneTestSource, connectorTestSource, contractTestSource, journeySpecSource, playwrightConfigSource, SCHEMA_CHECK } from '../emit';
+import { aloneTestSource, angularAloneTestSource, solidAloneTestSource, qwikAloneTestSource, connectorTestSource, contractTestSource, journeySpecSource, playwrightConfigSource, SCHEMA_CHECK } from '../emit';
 import { RECORDED_NETWORK } from '../harness';
 import { consoleKey } from '../pack';
 
@@ -11,6 +11,7 @@ const files: Record<string, string> = {
   'alone.test.tsx': aloneTestSource('CargoManifest', 'http://localhost:5090'),
   'alone.angular.test.ts': angularAloneTestSource('CargoManifest', 'http://localhost:5180'),
   'alone.solid.test.tsx': solidAloneTestSource('CargoManifest', 'http://localhost:5280'),
+  'alone.qwik.test.tsx': qwikAloneTestSource('CargoManifest', 'http://localhost:5280'),
   'journeys.spec.ts': journeySpecSource('meridian-ops-cargo', 'http://localhost:5090'),
   'playwright.config.ts': playwrightConfigSource({ width: 1440, height: 900 }),
   'contract.test.ts': contractTestSource('meridian-ops-cargo'),
@@ -42,8 +43,22 @@ describe('generated sources', () => {
     expect(solid).not.toMatch(/from 'react'/);
   });
 
+  it('renders a Qwik capability with Qwik\'s own render(), under Vitest, with the capture\'s clock', () => {
+    const qwik = files['alone.qwik.test.tsx'];
+    expect(qwik.startsWith('// @vitest-environment jsdom\n')).toBe(true);
+    expect(qwik).toContain("import { render } from '@builder.io/qwik';");
+    expect(qwik).toContain("import { vi, type MockInstance } from 'vitest';");
+    expect(qwik).toContain('await render(container, <CargoManifest {...(c.props ?? {})} />)');
+    // Only Date is frozen: Qwik schedules on timers and animation frames, which must run.
+    expect(qwik).toContain("vi.useFakeTimers({ now: new Date(evidence.clock), toFake: ['Date'] })");
+    // The wait reads a clock the fake one does not stop.
+    expect(qwik).toContain('performance.now()');
+    expect(qwik).not.toMatch(/\bjest\b/);
+    expect(qwik).not.toMatch(/from 'react'/);
+  });
+
   it('reads its data with fs, so no MFE needs resolveJsonModule', () => {
-    for (const name of ['alone.test.tsx', 'alone.angular.test.ts', 'alone.solid.test.tsx', 'contract.test.ts', 'connector.contract.ts', 'spec.contract.ts']) expect(files[name]).not.toMatch(/^import \w+ from '[^']+\.json';/m);
+    for (const name of ['alone.test.tsx', 'alone.angular.test.ts', 'alone.solid.test.tsx', 'alone.qwik.test.tsx', 'contract.test.ts', 'connector.contract.ts', 'spec.contract.ts']) expect(files[name]).not.toMatch(/^import \w+ from '[^']+\.json';/m);
   });
 
   it('renders each case with the props it was recorded with, in both lanes', () => {

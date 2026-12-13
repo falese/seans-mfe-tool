@@ -156,6 +156,69 @@ ${ALONE_ASSERT}
 }
 
 /**
+ * The same setup for Vitest (ADR-132): `vi` for `jest`, and the frozen clock
+ * as Vitest spells it — only `Date` is faked, as `doNotFake` every timer says
+ * in Jest. Qwik schedules its rendering on timers and animation frames, so
+ * those must keep running.
+ */
+const ALONE_SETUP_VITEST = ALONE_SETUP.replace('jest.SpyInstance', 'MockInstance')
+  .replace('jest.useFakeTimers({ now: new Date(evidence.clock), doNotFake: [...TIMERS] })', "vi.useFakeTimers({ now: new Date(evidence.clock), toFake: ['Date'] })")
+  .replace('jest.spyOn', 'vi.spyOn')
+  .replace('jest.useRealTimers', 'vi.useRealTimers');
+
+/**
+ * Vitest, per capability: a Qwik component rendered alone in jsdom with Qwik's own render()
+ * (ADR-132) — the MFE's tests run in Vitest because Qwik's optimizer is a Vite plugin. The
+ * same data and assertions as the other lanes. There is no waitFor: the wait polls the page
+ * against performance.now(), which the frozen Date does not stop.
+ */
+export function qwikAloneTestSource(capability: string, app: string): string {
+  return `// @vitest-environment jsdom
+${aloneHeader(capability, app, "Qwik's render(), in Vitest")}
+import { render } from '@builder.io/qwik';
+import { vi, type MockInstance } from 'vitest';
+import { ${capability} } from './${capability}';
+import { installRecordedNetwork, missingText, type RecordedNetwork, type RecordedResponse } from '../../__smt__/recorded-network';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+${ALONE_DATA}
+${aloneEvidence(capability)}
+
+describe('${capability} — as captured', () => {
+${ALONE_SETUP_VITEST}
+
+  let unmount = (): void => undefined;
+
+  beforeEach(setUp);
+  afterEach(() => {
+    unmount();
+    tearDown();
+  });
+
+  // The budget sits inside the test's, so a failure says what was missing rather than timing out.
+  it.each(evidence.cases)('$step at $path', async (c) => {
+    window.history.pushState({}, '', c.path);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const mounted = await render(container, <${capability} {...(c.props ?? {})} />);
+    unmount = () => {
+      mounted.cleanup();
+      container.remove();
+    };
+    // Qwik renders on animation frames and loads its handlers lazily: poll until shown.
+    let missing = missingFrom(container.textContent ?? '', c);
+    for (const end = performance.now() + 10_000; missing.length > 0 && performance.now() < end; ) {
+      await new Promise((r) => setTimeout(r, 25));
+      missing = missingFrom(container.textContent ?? '', c);
+    }
+${ALONE_ASSERT}
+  }, 20_000);
+});
+`;
+}
+
+/**
  * Jest, per capability: an Angular standalone component rendered alone in jsdom by TestBed
  * (jest-preset-angular, as the MFE's own specs run), the network answered from the capture (§3).
  * The same data and the same assertions as the React lane.

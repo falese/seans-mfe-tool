@@ -122,6 +122,8 @@ describe('unified-generator qwik-vite variant (ADR-132)', () => {
     expect(pkg.devDependencies['@seans-mfe-tool/runtime']).toBe(DEPENDENCY_VERSIONS.runtime.package);
     expect(pkg.scripts.test).toBe('vitest run');
     expect(pkg.scripts.build).toContain('vite build');
+    const withBff = JSON.parse((await gen(withData)).get('package.json')!.content);
+    expect(withBff.scripts['test:contract']).toBe('mesh build && SMT_CONTRACT=1 vitest run');
     expect(pkg.jest).toBeUndefined();
   });
 

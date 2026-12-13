@@ -13,7 +13,7 @@
     "bff:dev": "ts-node server.ts",
     "build:server": "tsc server.ts --module commonjs --esModuleInterop --skipLibCheck --target ES2022 --moduleResolution node --outDir .",
     "mesh:validate": "mesh validate",
-    "test:contract": "mesh build && vitest run --dir contract",
+    "test:contract": "mesh build && SMT_CONTRACT=1 vitest run",
 <%_ } _%>
     "test": "vitest run",
     "lint": "eslint src --ext .ts,.tsx"

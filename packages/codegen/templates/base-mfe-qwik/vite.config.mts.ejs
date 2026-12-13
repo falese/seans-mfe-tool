@@ -75,6 +75,8 @@ export default defineConfig({
     // Qwik schedules DOM work on requestAnimationFrame, which jsdom only
     // provides when it pretends to be visual.
     environmentOptions: { jsdom: { pretendToBeVisual: true } },
-    include: ['src/**/*.test.{ts,tsx}'],
+    // `npm run test:contract` sets SMT_CONTRACT: the BFF's contract tests call
+    // real upstreams through Mesh, so they run on demand, not with `npm test`.
+    include: process.env.SMT_CONTRACT ? ['src/**/contract/*.contract.ts'] : ['src/**/*.test.{ts,tsx}'],
   },
 });
