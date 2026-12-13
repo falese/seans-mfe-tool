@@ -48,10 +48,12 @@ case only where the placement passes the props it was recorded with.
 Every tier is the same in both frameworks. Alone tests render the capability in jsdom with its
 framework's own test bed: React Testing Library for React (`<Cap>.characterization.test.tsx`),
 Angular's TestBed under the MFE's jest-preset-angular for Angular
-(`<Cap>.characterization.test.ts`, the standalone component, each prop by `setInput`). Both
-read the same case data, render with the props the state was recorded with, answer the network
+(`<Cap>.characterization.test.ts`, the standalone component, each prop by `setInput`), and
+Solid Testing Library for Solid (`<Cap>.characterization.test.tsx`, rendered as
+`render(() => <Cap {...props} />)` under the MFE's babel-preset-solid Jest config, ADR-130). All
+three read the same case data, render with the props the state was recorded with, answer the network
 from the same recording, and assert the same four things: the text, the calls behind it, no
-unexpected request, no new console error. A framework with neither lane says so in `TESTS.md`,
+unexpected request, no new console error. A framework with no lane says so in `TESTS.md`,
 and its journey spec and pack hold it.
 
 ## The journey file is the source

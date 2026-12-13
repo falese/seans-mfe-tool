@@ -5,7 +5,7 @@
  * the MFE:
  *
  *   src/features/<Cap>/<Cap>.characterization.test.tsx   each capability alone, in jsdom (§3) — React;
- *     (.test.ts for Angular, by TestBed)
+ *     (.test.ts for Angular, by TestBed; .test.tsx for Solid, by @solidjs/testing-library)
  *   src/features/<Cap>/__characterization__/<Cap>.json   its cases
  *   src/__smt__/recorded-network.ts, recorded.json        the harness and the capture's responses
  *   e2e/characterization.e2e.ts                          every journey: text, calls, console, pixels (§4)
@@ -31,7 +31,7 @@ import type { DSLManifest } from '@seans-mfe/dsl';
 import { bffOperations, readDecomposition, readSpecs, type Decomposition, type HoistRule, type OpenApiDocument } from '@seans-mfe/decompose';
 import { parseJourneys } from '../decompose/journeys';
 import { planContracts, upstreamRequests, type ContractPlan, type RecordedResponse } from './contract';
-import { aloneTestSource, angularAloneTestSource, connectorTestSource, contractTestSource, journeySpecSource, playwrightConfigSource, SCHEMA_CHECK } from './emit';
+import { aloneTestSource, angularAloneTestSource, solidAloneTestSource, connectorTestSource, contractTestSource, journeySpecSource, playwrightConfigSource, SCHEMA_CHECK } from './emit';
 import { GENERATED_MARK, RECORDED_NETWORK } from './harness';
 import { planTests, type Evidence, type EvidenceRequest, type EvidenceStep, type TestPlan, type TestTarget } from './plan';
 import { planPacks } from './pack';
@@ -204,9 +204,13 @@ export function manifestHoists(manifest: Manifest): Record<string, HoistRule[]> 
 
 /** What the planner needs to know about the MFE, from its manifest and, when there is one, the proposal. */
 /** The jsdom lane an MFE's web build renders a capability alone in, by `resolveWebTarget` (ADR-092 §4). */
-function aloneLane(manifest: Manifest): { name: string; lane: 'react' | 'angular' | null } {
+type AloneLane = 'react' | 'angular' | 'solid';
+const ALONE_LANES: readonly AloneLane[] = ['react', 'angular', 'solid'];
+
+function aloneLane(manifest: Manifest): { name: string; lane: AloneLane | null } {
   const { framework } = resolveWebTarget(manifest as unknown as DSLManifest);
-  return { name: framework, lane: framework === 'react' || framework === 'angular' ? framework : null };
+  const lane = ALONE_LANES.find((l) => l === framework) ?? null;
+  return { name: framework, lane };
 }
 
 export function testTarget(manifest: Manifest, doc?: Decomposition): TestTarget {
@@ -220,7 +224,7 @@ export function testTarget(manifest: Manifest, doc?: Decomposition): TestTarget 
   // Alone tests render a capability in jsdom with its framework's own test bed. A framework
   // with no lane yet is held by the browser tiers, which mount it through the platform (§13).
   const framework = aloneLane(manifest);
-  const otherFramework = framework.lane === null ? `no alone lane for ${framework.name} yet (React and Angular have one); its journey spec and its pack hold it, recorded through the capability host` : null;
+  const otherFramework = framework.lane === null ? `no alone lane for ${framework.name} yet (React, Angular and Solid have one); its journey spec and its pack hold it, recorded through the capability host` : null;
   const capabilities = own.map((name) => {
     const by = repeated.get(name);
     const notAlone = by ? `drawn by ${by} once per item, with props only it has; its journey checks cover it` : otherFramework;
@@ -397,7 +401,9 @@ export async function generateTests(opts: GenerateOptions): Promise<GeneratedMfe
     if (c.skipped) continue;
     const base = `src/features/${c.capability}`;
     await out.write(`${base}/__characterization__/${c.capability}.json`, json({ _comment: `${GENERATED_MARK}.`, app: plan.app, clock: plan.clock, cases: c.cases }));
-    if (aloneLane(manifest).lane === 'angular') await out.write(`${base}/${c.capability}.characterization.test.ts`, angularAloneTestSource(c.capability, plan.app));
+    const lane = aloneLane(manifest).lane;
+    if (lane === 'angular') await out.write(`${base}/${c.capability}.characterization.test.ts`, angularAloneTestSource(c.capability, plan.app));
+    else if (lane === 'solid') await out.write(`${base}/${c.capability}.characterization.test.tsx`, solidAloneTestSource(c.capability, plan.app));
     else await out.write(`${base}/${c.capability}.characterization.test.tsx`, aloneTestSource(c.capability, plan.app));
   }
 

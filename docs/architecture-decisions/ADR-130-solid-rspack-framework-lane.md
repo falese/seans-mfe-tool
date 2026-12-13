@@ -24,12 +24,14 @@ implemented-by:
   - packages/runtime/src/solid.ts
   - packages/dsl/src/parser.ts
   - src/framework/loader.ts
+  - src/testgen/emit.ts
 verified-by:
   - packages/runtime/src/__tests__/solid-remote-mfe.test.ts
   - packages/runtime/src/__tests__/boundary.test.ts
   - packages/codegen/src/__tests__/solid-variant.test.ts
   - src/framework/__tests__/solid-rspack-plugin.test.ts
   - src/commands/__tests__/remote-init-solid.test.ts
+  - src/testgen/__tests__/generate.test.ts
   - check:template-typecheck
 tracked-by: []
 summary: >-
@@ -146,11 +148,9 @@ neutral list, so an import creeping back fails a test.
 
 ## Boundaries
 
-- **Not every lane-specific tool has a Solid half yet.** `test:generate`'s jsdom "alone" lane is
-  React and Angular only and says so for Solid (ADR-129); a Solid MFE still gets its journey spec.
-  `decompose:*` targets React monoliths. No `examples/**` fleet MFE is Solid, so
-  `check:mfe-drift` and `check:mfe-consistency` see no Solid MFE; the template-typecheck gate's
-  `solid` lane is what scaffolds, installs and typechecks one.
+- **Not every lane-specific tool has a Solid half yet.** `decompose:*` targets React monoliths.
+  `test:generate` does have one: a Solid MFE's alone tests render each capability with
+  `@solidjs/testing-library` against the same case data as the React and Angular lanes (ADR-129).
 - **No Solid host-side sugar package.** React has `@seans-mfe/framework-react/runtime`
   (`useControlPlaneState`, `DeclaredSlot`); a Solid shell has the neutral LayoutManager, which is
   the only mounter anyway (ADR-108). The generated `src/slots.tsx` gives a Solid MFE its

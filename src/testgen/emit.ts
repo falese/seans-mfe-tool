@@ -111,6 +111,51 @@ ${ALONE_ASSERT}
 }
 
 /**
+ * Jest, per capability: a Solid component rendered alone in jsdom by @solidjs/testing-library,
+ * the network answered from the capture (§3, ADR-130). The same data and the same assertions as
+ * the React lane; Solid's render takes a thunk, because a Solid component runs once, inside the
+ * root the library creates. The generated MFE's jest config compiles it with babel-preset-solid
+ * and resolves solid-js to its browser build.
+ */
+export function solidAloneTestSource(capability: string, app: string): string {
+  return `${aloneHeader(capability, app, 'Solid Testing Library')}
+import { cleanup, render, waitFor } from '@solidjs/testing-library';
+import { ${capability} } from './${capability}';
+import { installRecordedNetwork, missingText, type RecordedNetwork, type RecordedResponse } from '../../__smt__/recorded-network';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+${ALONE_DATA}
+${aloneEvidence(capability)}
+
+describe('${capability} — as captured', () => {
+${ALONE_SETUP}
+
+  beforeEach(setUp);
+  afterEach(() => {
+    cleanup();
+    tearDown();
+  });
+
+  // waitFor's budget sits inside the test's, so a failure says what was missing rather than timing out.
+  it.each(evidence.cases)('$step at $path', async (c) => {
+    window.history.pushState({}, '', c.path);
+    const { container } = render(() => <${capability} {...(c.props ?? {})} />);
+    let missing: string[] = [];
+    await waitFor(
+      () => {
+        missing = missingFrom(container.textContent ?? '', c);
+        expect(missing).toEqual([]);
+      },
+      { timeout: 10_000 }
+    ).catch(() => undefined);
+${ALONE_ASSERT}
+  }, 20_000);
+});
+`;
+}
+
+/**
  * Jest, per capability: an Angular standalone component rendered alone in jsdom by TestBed
  * (jest-preset-angular, as the MFE's own specs run), the network answered from the capture (§3).
  * The same data and the same assertions as the React lane.
