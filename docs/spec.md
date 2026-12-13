@@ -370,6 +370,7 @@ _A decision has been written down but not agreed. Do not build against these._
 | [ADR-048](./architecture-decisions/ADR-048-dependency-update-and-vulnerability-response.md) | Dependency Update and Vulnerability Response Policy | Dependencies / security | Proposed |
 | [ADR-049](./architecture-decisions/ADR-049-release-versioning-and-publish-automation.md) | Release, Versioning, and Publish Automation | Release / packages | Proposed |
 | [ADR-090](./architecture-decisions/ADR-090-drift-auditor-typed-output.md) | The drift auditor emits a typed HardenedCheck or SemanticFinding — the same typed-artifact contract as generation, turned on governance | Kernel / drift-auditor | Proposed |
+| [ADR-132](./architecture-decisions/ADR-132-manifest-declared-refetch-on-control-plane-state.md) | A control-plane state key can make a mounted MFE refetch: the manifest names queries and the keys that make them stale, the shell routes the daemon's echo to the MFE, and the runtime re-runs the query | Runtime / control plane / data freshness | Proposed |
 
 ### Deferred — postponed on purpose
 

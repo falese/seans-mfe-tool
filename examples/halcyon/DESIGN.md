@@ -2,8 +2,10 @@
 
 > **Status:** draft for review. Nothing is built. *Halcyon* is the working
 > name of the ship and of the fleet (`halcyon-*`). This is an example app built
-> on the platform, not a change to the platform: it uses only what SMT ships
-> today, so it needs no ADR or PDR. The one exception is noted in §8.
+> on the platform, so the game itself needs no ADR or PDR. It depends on one
+> platform addition, which does have one:
+> [ADR-132](../../docs/architecture-decisions/ADR-132-manifest-declared-refetch-on-control-plane-state.md),
+> refetching a query when a control-plane state key changes (§8).
 >
 > **Original setting.** The genre is the bridge-crew starship sim. The
 > universe, ship classes, factions, names and interface style are all our own.
@@ -73,7 +75,8 @@ headroom returns.
 Real time with pause. **One tick is one second of ship time.** Combat is
 measured in seconds, not the minutes a station game would use. Speeds are
 pause, 1×, 2× and 4×. Commands from people and from AI officers alike apply at
-the next tick boundary. The UI polls at 2 Hz (§8).
+the next tick boundary. Nothing polls: after each tick the simulation signals
+which domains changed, and only the queries that show them refetch (§8).
 
 ## 5. The model layer: coder on the ship
 
@@ -144,6 +147,7 @@ composition rules:
 | `halcyon.alert.{level}` | The captain | At `battle`, places weapons and shield panels beside every console. At `abandon`, places the evacuation board |
 | `halcyon.hail.{contactId}` | Comms | Places the conversation panel over the plot |
 | `halcyon.deck.{deck}.breach` | The bridge, translating a simulation event | Places damage control into ops and engineering |
+| `halcyon.dirty.{domain}` | `halcyon-sim`, after each tick, one key for each domain that changed | Nothing: no composition rule matches it. MFEs whose queries list it in `refetchOn` refetch (§8) |
 
 ```yaml
 routes:
@@ -166,26 +170,27 @@ routes:
 
 Simulation data itself (positions, power, damage) is not control-plane state.
 It reaches each MFE through its own BFF (§8). The control plane carries
-*what's on screen and who holds it*, never the numbers.
+*what's on screen, who holds it, and what just changed*, never the numbers.
 
 ## 8. Backend
 
 ```text
- browser                                           server
+ browser                                              server
  ┌──────────────── shell (signed in) ────────────────┐
- │ bridge · helm · tactical · engineering(wasm) · …   │
- │  each MFE → its own BFF  (query 2 Hz, mutations) ──┼──► BFF (GraphQL Mesh)
- └────────────────────────────────────────────────────┘          │ REST + OpenAPI
-                                                         ┌────────▼────────┐
-                                                         │ halcyon-sim     │  Rust: physics, damage,
-                                                         │ (authoritative) │  seats, token check,
-                                                         └────────┬────────┘  oracle for model output
-                                                                  │ typed candidates
-                                                         ┌────────▼────────┐
-                                                         │ halcyon-mind    │  Node: plugin-coder
-                                                         │ officers · GM · │  prompt adaptors,
-                                                         │ NPCs · log      │  token budget
-                                                         └─────────────────┘
+ │ bridge · helm · tactical · engineering(wasm) · …  │  refetch, mutations
+ │ each MFE → its own BFF ───────────────────────────┼────────► BFF (GraphQL Mesh)
+ └───────────────────▲───────────────────────────────┘                 │ REST + OpenAPI
+                     │ ACTION_ECHO halcyon.dirty.{domain}              │
+               ┌─────┴─────┐       STATE_UPDATE after each tick ┌──────▼──────────┐
+               │  daemon   │◄───────────────────────────────────┤ halcyon-sim     │ Rust: physics,
+               └───────────┘                                    │ (authoritative) │ seats, token check,
+                                                                └──────▲──────────┘ oracle for models
+                                                                       │ typed candidates
+                                                                ┌──────┴──────────┐
+                                                                │ halcyon-mind    │ Node: plugin-coder
+                                                                │ officers · GM · │ adaptors, budget
+                                                                │ NPCs · log      │
+                                                                └─────────────────┘
 ```
 
 - **`halcyon-sim` (Rust).** Owns the tick, the seat table, the rule-based
@@ -197,17 +202,32 @@ It reaches each MFE through its own BFF (§8). The control plane carries
 - **`halcyon-mind` (Node).** Runs the four coder adaptors. It watches the
   simulation's event feed, decides when an officer or the game master should
   think, and posts the results to the simulation as candidates.
-- **Live updates by polling.** `query()` at 2 Hz through each BFF. That's
-  enough for one-second ticks, and the 2D views interpolate between snapshots.
-  **The one platform gap:** the BFFs can't push updates, because codegen has
-  no support for subscriptions. If polling turns out not to be enough, push
-  through the BFF would be a platform change, and that one would need an ADR.
+- **Live updates by refetch (ADR-132).** After each tick, `halcyon-sim` sends
+  one `halcyon.dirty.{domain}` state key per domain that changed, as a daemon
+  client. The daemon already broadcasts each one to every shell as an
+  `ACTION_ECHO`. The shell passes the key down each mounted MFE's channel, and
+  the runtime re-runs every named query whose `refetchOn` matches. Each MFE
+  declares its own dependencies:
+
+  ```yaml
+  # halcyon-tactical/mfe-manifest.yaml
+  data:
+    queries:
+      - name: contacts
+        refetchOn: [halcyon.dirty.contacts]
+      - name: shieldStatus
+        refetchOn: [halcyon.dirty.shields, halcyon.alert.*]
+  ```
+
+  So the control plane carries the signal and the BFF carries the data. A
+  quiet tick, with nothing changed, costs nothing; a burst at 4× collapses to
+  two fetches per query. The 2D views interpolate between snapshots.
 
 ## 9. 2D presentation
 
 - **Tactical plot:** top-down, with range rings, contacts with heading
   vectors, shield-facing arcs and weapon arcs. Canvas, interpolating between
-  2 Hz snapshots at 60 fps.
+  tick snapshots at 60 fps.
 - **Star map:** sector nodes, jump lanes and FTL charge.
 - **Deck plan:** a side view of the ship's decks, with fires, breaches, crew
   dots and repair teams moving between sections.
@@ -218,7 +238,7 @@ It reaches each MFE through its own BFF (§8). The control plane carries
 
 | Milestone | Scope | Exit criterion |
 |---|---|---|
-| **M0: one ship, one fight** | `halcyon-sim` with power, propulsion, shields, weapons and hull; bridge, helm, tactical, engineering; one scripted encounter; you hold every seat; polling | Win or lose a fight against one scripted ship, where the power you allocate decides it |
+| **M0: one ship, one fight** | `halcyon-sim` with power, propulsion, shields, weapons and hull; bridge, helm, tactical, engineering; one scripted encounter; you hold every seat; ADR-132's refetch path in the runtime | Win or lose a fight against one scripted ship, where the power you allocate decides it |
 | **M1: AI officers** | `halcyon-mind` with the `officer` adaptor; orders in plain language; officers in unheld seats; captain's log | Command the whole fight in plain language, without touching any station's console |
 | **M2: a living galaxy** | `game-master` and `npc-captain`; science, comms, ops; deck damage and crew | A generated encounter that can be solved by talking instead of fighting |
 | **M3: a human crew** | Sign-in, seat claims, per-seat composition, `AuthorizeAccess` gating; two people on one bridge | Two signed-in players at different stations, each composed differently, with officers filling the rest |
