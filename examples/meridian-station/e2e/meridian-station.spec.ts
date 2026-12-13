@@ -62,6 +62,24 @@ test('arrivals: vessels with their operator\'s standing, passengers by arrival',
   await expect(manifest.getByText('6 cleared · 1 flagged · 1 pending')).toBeVisible();
 });
 
+test('ledger: a Solid MFE composed by the same rules into the same slots', async ({ page }) => {
+  await page.getByText('Station Ledger').click();
+  // meridian-ledger is Solid (ADR-130); the rules and slots are the ones every
+  // React and Angular MFE here uses — the console never learns the difference.
+  const ledger = page.locator('[data-smt-capability="TariffLedger"]');
+  const receivables = page.locator('[data-smt-capability="ReceivablesSummary"]');
+  await expect(ledger.getByText('Tariff Ledger')).toBeVisible({ timeout: 30_000 });
+  await expect(receivables.getByText('Receivables')).toBeVisible({ timeout: 30_000 });
+  // Live StellarLedger charges through the MFE's own BFF, grouped by account.
+  await expect(ledger.locator('section', { hasText: 'Vulcan Bulk Haulage' }).getByText('CR 17,150.00 outstanding')).toBeVisible({ timeout: 15_000 });
+  await expect(receivables.getByText('CR 25,650.00')).toBeVisible();
+  await expect(receivables.getByText('Lagrange Coffee')).toBeVisible();
+  // Solid state survives in place: the status filter narrows the rows.
+  await ledger.getByLabel('Status').selectOption('DISPUTED');
+  await expect(ledger.getByText('CHG-90303')).toBeVisible();
+  await expect(ledger.getByText('CHG-90301')).toHaveCount(0);
+});
+
 test('crew: roster joins StationOS identity with ledger payroll', async ({ page }) => {
   await page.getByText('Crew Services').click();
   await expect(page.getByText('Crew Roster')).toBeVisible({ timeout: 30_000 });

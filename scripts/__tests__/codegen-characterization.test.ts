@@ -47,9 +47,9 @@ describe('codegen characterization', () => {
   });
 
   it('covers every manifest in the repository', () => {
-    // 22 MFEs across the two fleets (meridian-arrivals is the 22nd). A manifest silently dropping out of the
-    // walk would otherwise weaken the freeze without failing anything.
-    expect(snapshot).toHaveLength(22);
+    // 23 MFEs across the two fleets (meridian-ledger, the Solid one, is the 23rd). A manifest silently
+    // dropping out of the walk would otherwise weaken the freeze without failing anything.
+    expect(snapshot).toHaveLength(23);
   });
 
   it('parses and generates every manifest without error', () => {
@@ -65,8 +65,16 @@ describe('codegen characterization', () => {
       const frameworks = new Set(
         snapshot.filter((e) => e.manifestDir.startsWith(`${fleet}/`)).map((e) => e.framework),
       );
-      expect([...frameworks].sort()).toEqual(['angular', 'react']);
+      expect([...frameworks]).toEqual(expect.arrayContaining(['angular', 'react']));
     }
+  });
+
+  it('freezes the Solid lane too', () => {
+    // meridian-ledger is the one Solid MFE (ADR-130); without it the solid-rspack
+    // variant's templates would be outside the freeze.
+    expect(snapshot.filter((e) => e.framework === 'solid').map((e) => e.manifestDir)).toEqual([
+      'meridian-station/meridian-ledger',
+    ]);
   });
 
   it('matches the committed baseline byte for byte', () => {

@@ -1,0 +1,90 @@
+name: meridian-ledger
+version: 1.0.0
+type: remote
+language: typescript
+framework: solid
+bundler: rspack
+description: Meridian Station ledger — tariff charges by operator account, receivables at a glance
+owner: meridian-station
+tags: [meridian, ledger, finance, solid]
+category: finance
+
+# The shells this MFE works in, by control-plane namespace (ADR-107).
+hosts:
+  - id: meridian
+
+endpoint: http://localhost:5009
+remoteEntry: http://localhost:5009/remoteEntry.js
+discovery: http://localhost:5009/.well-known/mfe-manifest.yaml
+
+capabilities:
+  - TariffLedger:
+      type: domain
+      description: Every StellarLedger tariff charge, grouped by the account it is billed to, filterable by status
+  - ReceivablesSummary:
+      type: domain
+      description: Compact receivables card for the console status rail — totals by charge status, accounts not in good standing
+
+  - Load:
+      type: platform
+      lifecycle:
+        before:
+          - onLoadBegin:
+              handler: onLoadBegin
+              description: Log load lifecycle entry
+        after:
+          - onLoadComplete:
+              handler: onLoadComplete
+              description: Log load success and available components
+        error:
+          - onLoadError:
+              handler: onLoadError
+              contained: true
+              description: Log load failure
+
+  - Render:
+      type: platform
+      lifecycle:
+        before:
+          - onRenderBegin:
+              handler: onRenderBegin
+              description: Log render lifecycle entry
+        after:
+          - onRenderComplete:
+              handler: onRenderComplete
+              description: Log render success
+        error:
+          - onRenderError:
+              handler: onRenderError
+              contained: true
+              description: Log render failure
+
+# Single-source BFF over StellarLedger, the fleet's first Solid MFE (ADR-130).
+# The {result, meta} cursor envelopes unwrap at the graph via hoistField;
+# money stays integer cents and is formatted in the component.
+data:
+  sources:
+    - name: StellarLedger
+      handler:
+        openapi:
+          source: ./specs/stellar-ledger.yaml
+          operationHeaders:
+            Authorization: 'Bearer {context.jwt}'
+            X-Request-ID: '{context.requestId}'
+      transforms:
+        - hoistField:
+            - typeName: Query
+              pathConfig: [listCharges, result]
+              newFieldName: charges
+            - typeName: Query
+              pathConfig: [listAccounts, result]
+              newFieldName: accounts
+  mockSwitch:
+    enabled: true
+  serve:
+    endpoint: /graphql
+    playground: true
+
+dependencies:
+  runtime:
+    solid-js: ^1.9.0

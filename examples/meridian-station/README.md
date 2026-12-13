@@ -67,6 +67,7 @@ so instead of hiding the row.
 | `meridian-crew-services/` | 5005 | React · StationOS + StellarLedger · **MCP-scaffolded** |
 | `meridian-concourse/` | 5006 | React · all three sources on one screen · **MCP-scaffolded** |
 | `meridian-arrivals/` | 5008 | React · Harbormaster vessels + StationOS passengers + StellarLedger accounts — the three resources no other MFE read · **tests generated** by `test:generate` (ADR-129); see its `TESTS.md`. Opened from the console's **Arrivals Desk** card (`meridian.open.arrivals`) |
+| `meridian-ledger/` | 5009 | **Solid** (ADR-130) · StellarLedger charges + accounts — tariffs grouped by the account billed, receivables on the status rail. The fleet's third web framework, composed by the same rules into the same console slots. Opened from the **Station Ledger** card (`meridian.open.ledger`) |
 | `packages/control-plane` registry / daemon | 4500 / 4504 | The platform's own dev-grade control plane, shared with abc-kids (in-memory registry). This fleet owns only `control-plane/rules.json` |
 | `apis/harbormaster-api` | 5101 | Generated · sqlite · snake_case, bare arrays, `X-Total-Count` |
 | `apis/stellar-ledger-api` | 5102 | Generated · mongodb · camelCase `{result, meta}`, integer cents |

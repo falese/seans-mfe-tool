@@ -17,7 +17,7 @@ SERVICES=(
   harbormaster-api stellar-ledger-api station-os-api
   meridian-console
   meridian-docking-control meridian-docking-simulation meridian-life-support meridian-cargo-ops
-  meridian-crew-services meridian-concourse
+  meridian-crew-services meridian-concourse meridian-ledger
   abc-kids-flappy
   shell
 )
