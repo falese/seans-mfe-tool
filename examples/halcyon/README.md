@@ -35,8 +35,10 @@ station pays only for its own slice. In one engagement, engineering refetched
 twice because the allocation never changed, while tactical refetched about 170
 times.
 
-Every station sets `performance.caching.enabled: false`. Otherwise the BFF's
-default five-minute response cache answers each refetch with the old result.
+Declared queries skip the BFF's response cache (ADR-133). The runtime marks
+each fetch with `X-SMT-Query`, and the generated `.meshrc.yaml` doesn't cache
+requests that carry it. Otherwise the default five-minute cache would answer
+every refetch with the old result.
 
 ## Run it
 

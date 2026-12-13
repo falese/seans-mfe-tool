@@ -249,9 +249,9 @@ power the ship wins, and with engineering left alone she is lost. Engineering
 is React for M0. The Rust/wasm build is M1 work, once the Rust lane can follow
 named queries (#484). Two findings from building M0:
 
-- The BFF's default response cache defeats ADR-132, because a refetch gets the
-  cached answer back. The stations opt out with `performance.caching`. The
-  platform-level fix is an open decision.
+- The BFF's default response cache defeated ADR-132, because a refetch got
+  the cached answer back. ADR-133 fixes this on the platform: declared queries
+  skip the cache.
 - A Solid component runs inside the MFE's `render` capability, where `query`
   is refused (INVALID_STATE). The helm's helper retries until render ends. The
   Solid lane helper in #484 has to do the same.

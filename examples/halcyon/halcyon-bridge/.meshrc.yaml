@@ -22,6 +22,12 @@ additionalEnvelopPlugins: ./src/platform/bff/mesh-context.js
 
 # Plugins (Performance & Observability)
 plugins:
+  - responseCache:
+      ttl: 300000
+      # Never cached: a declared query (X-SMT-Query, ADR-133) is live data, and
+      # a mock-switch override (x-bff-mode, ADR-052) must not be served stale.
+      if: "!['x-smt-query'].some(function (n) { var h = context.headers; return h != null && (typeof h.get === 'function' ? h.get(n) : h[n]) != null; })"
+
   - prometheus: {}
 
 

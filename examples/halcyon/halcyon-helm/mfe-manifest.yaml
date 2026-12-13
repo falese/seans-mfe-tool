@@ -37,12 +37,6 @@ data:
     endpoint: /graphql
     playground: true
 
-# Live state: every read must reach the simulation. The BFF's default
-# response cache (5 min) would answer an ADR-132 refetch with the old result.
-performance:
-  caching:
-    enabled: false
-
 dependencies:
   runtime:
     solid-js: ^1.9.0

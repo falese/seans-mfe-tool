@@ -85,12 +85,6 @@ const manifest = {
         ]
       }
     ]
-  },
-  "performance": {
-    "caching": {
-      "enabled": false,
-      "ttl": 300000
-    }
   }
 };
 

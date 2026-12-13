@@ -99,13 +99,7 @@ const manifest = {
       "id": "engineering",
       "description": "Engineering station — reactor allocation, heat and damage"
     }
-  ],
-  "performance": {
-    "caching": {
-      "enabled": false,
-      "ttl": 300000
-    }
-  }
+  ]
 };
 
 export const mfe = new halcyonbridgeMFE(manifest);
