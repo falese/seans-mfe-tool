@@ -349,7 +349,7 @@ components:
       type: object
       properties:
         paused: { type: boolean }
-        speed: { type: integer, enum: [1, 2, 4], description: Ticks per second }
+        speed: { type: integer, description: Ticks per second — 1, 2 or 4 }
     ResetOrder:
       type: object
       properties:

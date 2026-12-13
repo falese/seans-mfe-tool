@@ -378,6 +378,13 @@ impl Sim {
     }
 
     /// Validate an order and queue it for the next tick. Returns that tick.
+    /// A new engagement, paused at tick 0 until the bridge orders the clock on.
+    pub fn awaiting_orders(seed: u64) -> Self {
+        let mut sim = Sim::new(seed);
+        sim.paused = true;
+        sim
+    }
+
     pub fn submit(&mut self, command: Command) -> Result<u64, Rejection> {
         self.validate(&command)?;
         self.queue.push(command);

@@ -40,7 +40,7 @@ async fn main() {
     let port: u16 = env_or("HALCYON_SIM_PORT", 5201);
     let seed: u64 = env_or("HALCYON_SEED", 42);
     let ship: Shared = Arc::new(Mutex::new(Ship {
-        sim: Sim::new(seed),
+        sim: Sim::awaiting_orders(seed),
         seed,
     }));
 
@@ -248,7 +248,7 @@ async fn order(
             .ok()
             .and_then(|r| r.seed)
             .unwrap_or(s.seed);
-        s.sim = Sim::new(seed);
+        s.sim = Sim::awaiting_orders(seed);
         s.seed = seed;
         return Json(json!({ "accepted": true, "applyAtTick": 0 }));
     }

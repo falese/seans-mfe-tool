@@ -183,3 +183,18 @@ fn only_changed_domains_are_reported() {
         "paused: nothing moved"
     );
 }
+
+#[test]
+fn a_new_engagement_waits_for_the_captain() {
+    let mut sim = Sim::awaiting_orders(42);
+    assert!(sim.paused());
+    assert_eq!(sim.tick(), 0);
+    for _ in 0..10 {
+        sim.step();
+    }
+    assert_eq!(
+        sim.tick(),
+        0,
+        "the clock does not run until it is ordered to"
+    );
+}
