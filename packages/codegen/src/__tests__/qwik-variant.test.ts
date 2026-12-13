@@ -195,6 +195,12 @@ describe('unified-generator qwik-vite variant (ADR-132)', () => {
     expect((await gen()).get('vite.config.mts')!.content).not.toContain('graphql');
   });
 
+  it('names Vite, not rspack, as the dev server in the BFF\'s startup note', async () => {
+    const server = (await gen(withData)).get('server.ts')!.content;
+    expect(server).toContain('MFE assets served by vite dev server on port');
+    expect(server).not.toContain('rspack');
+  });
+
   it('tags the presentation handle as qwik', async () => {
     expect((await gen()).get('src/remote.tsx')!.content).toContain("framework: 'qwik'");
   });

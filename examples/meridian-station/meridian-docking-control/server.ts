@@ -127,7 +127,7 @@ app.listen(Number(port), host, () => {
   console.log(`   Static assets: http://localhost:${port}/`);
 
   console.log(`   Health check: http://localhost:${port}/health`);
-  console.log(`   Note: MFE assets served by rspack dev server on port 5002`);
+  console.log(`   Note: MFE assets served by webpack dev server on port 5002`);
 });
 
 export default app;

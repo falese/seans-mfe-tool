@@ -123,6 +123,8 @@ export interface TemplateVars {
   port: number;
   type: string;
   includeStatic: boolean;
+  /** What serves the MFE's assets in development, named in server.ts's startup note. */
+  devServer: string;
   sources: TemplateSource[];
   transforms: MeshTransform[];
   plugins: MeshPlugin[];

@@ -67,6 +67,8 @@ export async function bffInitCommand(name: string | undefined, options: BFFComma
       port,
       type: isAddToExisting ? 'feature' : 'bff',
       includeStatic,
+      // bff:init is not told the MFE's bundler, so it names no tool.
+      devServer: "the MFE's own dev server",
       sources,
       transforms: [],
       plugins: [],

@@ -127,7 +127,7 @@ app.listen(Number(port), host, () => {
   console.log(`   Static assets: http://localhost:${port}/`);
 
   console.log(`   Health check: http://localhost:${port}/health`);
-  console.log(`   Note: MFE assets served by rspack dev server on port 5010`);
+  console.log(`   Note: MFE assets served by vite dev server on port 5010`);
 });
 
 export default app;

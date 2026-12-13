@@ -30,7 +30,7 @@ interface BffCtx {
     };
   };
   vars: { className?: string; port?: number };
-  variant: { ownsRootTsconfig: boolean; testRunner?: 'jest' | 'vitest' };
+  variant: { ownsRootTsconfig: boolean; testRunner?: 'jest' | 'vitest'; bundler?: string };
   hasBff: boolean;
 }
 
@@ -69,6 +69,10 @@ const bffTestVars = (c: unknown): Record<string, unknown> => ({
 const bffPort = (c: unknown): Record<string, unknown> => ({
   port: ((c as BffCtx).vars.port ?? 3000) + 1000,
   includeStatic: true,
+  // In development the MFE's own bundler serves its assets: rspack, webpack
+  // (Angular) or vite (Qwik). Said by name, so the startup note is true in
+  // every lane.
+  devServer: `${(c as BffCtx).variant.bundler ?? 'rspack'} dev server`,
 });
 
 const mockSwitchOn = (c: unknown): boolean =>
