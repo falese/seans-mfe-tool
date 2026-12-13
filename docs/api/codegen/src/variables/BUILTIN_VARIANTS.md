@@ -8,4 +8,4 @@
 
 > `const` **BUILTIN\_VARIANTS**: readonly [`CodegenVariant`](../interfaces/CodegenVariant.md)[]
 
-Defined in: [packages/codegen/src/variants/index.ts:20](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L20)
+Defined in: [packages/codegen/src/variants/index.ts:22](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L22)

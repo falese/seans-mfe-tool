@@ -57,12 +57,13 @@ async function cleanupRuntimeFiles() {
       // The framework abstracts each get a subpath so the '.' barrel stays
       // polyglot (ADR-056 layer 5, #341). An Angular MFE resolving '.' must not
       // pull React into its bundle, nor a
-      // Solid MFE either framework (ADR-130).
+      // Solid MFE either framework (ADR-130), nor a Qwik one (ADR-132).
       exports: {
         '.':         { require: './index.js',  import: './index.js',  default: './index.js',  types: './index.d.ts'   },
         './react':   { require: './react.js',  import: './react.js',  default: './react.js',  types: './react.d.ts'   },
         './angular': { require: './angular.js', import: './angular.js', default: './angular.js', types: './angular.d.ts' },
         './solid':   { require: './solid.js',  import: './solid.js',  default: './solid.js',  types: './solid.d.ts'   },
+        './qwik':    { require: './qwik.js',   import: './qwik.js',   default: './qwik.js',   types: './qwik.d.ts'    },
         './package.json': './package.json'
       }
     }, { spaces: 2 });

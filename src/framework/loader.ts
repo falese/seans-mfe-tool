@@ -2,7 +2,7 @@
  * Framework plugin resolution (ADR-036, #169).
  *
  * Loads a concrete BaseFrameworkPlugin by framework name.
- * Built-in plugins (react, angular, solid) are resolved from the known
+ * Built-in plugins (react, angular, solid, qwik) are resolved from the known
  * packages/ directory so they work both in development (ts source)
  * and after npm link / global install (compiled dist/).
  * Third-party plugins fall back to require('@seans-mfe/framework-<name>').
@@ -19,6 +19,7 @@ const BUILTIN_FRAMEWORKS: Record<string, string> = {
   react: 'framework-react',
   angular: 'framework-angular',
   solid: 'framework-solid',
+  qwik: 'framework-qwik',
 };
 
 /**

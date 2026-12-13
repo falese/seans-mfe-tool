@@ -6,7 +6,7 @@
 
 # Interface: GeneratedFile
 
-Defined in: [packages/codegen/src/unified-generator.ts:152](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L152)
+Defined in: [packages/codegen/src/unified-generator.ts:155](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L155)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/codegen/src/unified-generator.ts:152](https://github.com/f
 
 > **content**: `string`
 
-Defined in: [packages/codegen/src/unified-generator.ts:154](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L154)
+Defined in: [packages/codegen/src/unified-generator.ts:157](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L157)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [packages/codegen/src/unified-generator.ts:154](https://github.com/f
 
 > **overwrite**: `boolean`
 
-Defined in: [packages/codegen/src/unified-generator.ts:155](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L155)
+Defined in: [packages/codegen/src/unified-generator.ts:158](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L158)
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: [packages/codegen/src/unified-generator.ts:155](https://github.com/f
 
 > **path**: `string`
 
-Defined in: [packages/codegen/src/unified-generator.ts:153](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L153)
+Defined in: [packages/codegen/src/unified-generator.ts:156](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L156)

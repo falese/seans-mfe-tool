@@ -120,7 +120,10 @@ export function resolveWebTarget(manifest: DSLManifest): { framework: string; bu
   // Back-compat rule, unchanged: an explicit framework wins; otherwise
   // `bundler: webpack` is what selects Angular.
   const resolvedFramework = framework ?? (bundler === 'webpack' ? 'angular' : 'react');
-  const resolvedBundler = bundler ?? (resolvedFramework === 'angular' ? 'webpack' : 'rspack');
+  // An omitted bundler is the built-in variant's for that framework (webpack
+  // for Angular, vite for Qwik — ADR-132), else rspack.
+  const resolvedBundler =
+    bundler ?? BUILTIN_VARIANTS.find((v) => v.framework === resolvedFramework)?.bundler ?? 'rspack';
   return { framework: resolvedFramework, bundler: resolvedBundler };
 }
 
@@ -132,7 +135,7 @@ export function resolveFrameworkName(manifest: DSLManifest): string {
 /**
  * Built-in variant fallback: reproduces exactly what loadFrameworkPlugin()
  * returns for the shipped plugins (react-rspack, angular-webpack,
- * solid-rspack), using the same name rule (explicit `framework`, else
+ * solid-rspack, qwik-vite), using the same name rule (explicit `framework`, else
  * `bundler:'webpack'` selects Angular). Keeps the generator independently
  * runnable/testable without importing the framework loader (ADR-036, ADR-061).
  */

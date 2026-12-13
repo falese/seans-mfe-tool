@@ -8,7 +8,7 @@
 
 > **renderJsonDependencyLines**(`deps`, `indent`): `string`
 
-Defined in: [packages/codegen/src/dependencies.ts:213](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L213)
+Defined in: [packages/codegen/src/dependencies.ts:222](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L222)
 
 Render `name: version` JSON dependency lines (no trailing comma).
 

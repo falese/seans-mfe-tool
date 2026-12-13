@@ -235,6 +235,7 @@ export function createMinimalManifest(
   // variant logic so the seeded deps never disagree with the generated output.
   const isAngular = options.framework === 'angular' || options.bundler === 'webpack';
   const isSolid = !isAngular && options.framework === 'solid';
+  const isQwik = !isAngular && options.framework === 'qwik';
   // Seeded per framework. These declare WHICH libraries the MFE uses; the
   // version a generated package.json pins comes from the platform catalog,
   // never from here (ADR-050, #293) — so a seed only has to name the right
@@ -256,6 +257,12 @@ export function createMinimalManifest(
             'solid-js': '^1.9.0'
           }
         }
+      : isQwik
+        ? {
+            runtime: {
+              '@builder.io/qwik': '^1.20.0'
+            }
+          }
       : {
           runtime: {
             'react': '^18.0.0',

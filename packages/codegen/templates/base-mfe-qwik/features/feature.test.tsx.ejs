@@ -1,0 +1,20 @@
+// @vitest-environment node
+/**
+ * <%= name %> Feature Tests
+ *
+ * Rendered with Qwik's own test DOM (createDOM), which brings its own
+ * document — hence the node environment above rather than jsdom.
+ */
+
+import { createDOM } from '@builder.io/qwik/testing';
+import { <%= name %> } from './<%= name %>';
+
+describe('<%= name %>', () => {
+  it('renders without crashing', async () => {
+    const { screen, render } = await createDOM();
+    await render(<<%= name %> />);
+    expect(screen.querySelector('h2')?.textContent).toBe('<%= name %>');
+  });
+
+  // TODO: Add more tests based on capability inputs/outputs
+});

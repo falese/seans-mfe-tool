@@ -58,6 +58,7 @@
 - [PLATFORM\_MIGRATIONS](variables/PLATFORM_MIGRATIONS.md)
 - [PLATFORM\_SPECS](variables/PLATFORM_SPECS.md)
 - [PUBLIC\_SPECS](variables/PUBLIC_SPECS.md)
+- [qwikVite](variables/qwikVite.md)
 - [reactRspack](variables/reactRspack.md)
 - [solidRspack](variables/solidRspack.md)
 

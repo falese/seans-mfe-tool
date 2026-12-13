@@ -8,7 +8,7 @@
 
 > **packageNameOf**(`specifier`): `string`
 
-Defined in: [packages/codegen/src/dependencies.ts:223](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L223)
+Defined in: [packages/codegen/src/dependencies.ts:232](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L232)
 
 The package a module specifier belongs to: `solid-js/web` → `solid-js`,
 `@scope/pkg/sub` → `@scope/pkg`.

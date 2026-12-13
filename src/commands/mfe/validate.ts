@@ -91,6 +91,9 @@ const PLATFORM_VERSION: string =
 const CONFIG_BY_BUNDLER: Record<string, string> = {
   rspack: 'rspack.config.js',
   webpack: 'webpack.config.js',
+  // The Qwik lane's container is generated, not configured: its config has no
+  // federation `shared`, so this reads as none, which is the truth (ADR-132).
+  vite: 'vite.config.mts',
 };
 
 /** Extensions worth scanning for a slot reference. */

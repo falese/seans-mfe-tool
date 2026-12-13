@@ -8,7 +8,7 @@
 
 > **renderSharedEntries**(`deps`, `indent`): `string`
 
-Defined in: [packages/codegen/src/dependencies.ts:237](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L237)
+Defined in: [packages/codegen/src/dependencies.ts:246](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L246)
 
 Render module-federation `shared` entries (no trailing comma).
 

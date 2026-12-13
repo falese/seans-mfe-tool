@@ -81,6 +81,18 @@ export const DEPENDENCY_VERSIONS = {
     testingLibrary: '^0.8.10',
   },
 
+  // Qwik (qwik-vite variant, ADR-132). Pinned to the 1.x line: Qwik 2
+  // (`@qwik.dev/core`) is a release candidate under a new package name and
+  // needs Vite 8. The optimizer is a Vite plugin, so Vite builds the lane and
+  // Vitest runs its tests; vite ^7 is what @builder.io/qwik 1.x declares
+  // (>=5 <8). jsdom backs the Vitest environment the host tests need.
+  qwik: {
+    qwik: '~1.20.5',
+    vite: '^7.3.0',
+    vitest: '^3.2.4',
+    jsdom: '^26.1.0',
+  },
+
   // Babel toolchain — Solid's JSX is a compiler transform, not a runtime call,
   // so neither SWC's React transform nor ts-jest can build it. babel-loader 10
   // is the first to declare @rspack/core as a peer (webpack optional).
@@ -95,7 +107,7 @@ export const DEPENDENCY_VERSIONS = {
   // Platform runtime contract (@seans-mfe-tool/runtime).
   // Not published to npm yet (ADR-064); generated projects stage dist/runtime
   // (Dockerfile copies it as a real directory, #274). Single-sourced here so
-  // the React, Angular and Solid templates can't drift on the declared spec.
+  // the React, Angular, Solid and Qwik templates can't drift on the declared spec.
   runtime: {
     package: '^0.1.0',
   },

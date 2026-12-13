@@ -299,6 +299,16 @@ capabilities: []
       expect(manifest.dependencies?.['design-system']).toBeUndefined();
     });
 
+    it('seeds @builder.io/qwik, not React or MUI, when framework=qwik (ADR-132)', () => {
+      const manifest = createMinimalManifest('my-qwik', { framework: 'qwik', bundler: 'vite' });
+
+      expect(manifest.framework).toBe('qwik');
+      expect(manifest.bundler).toBe('vite');
+      expect(manifest.dependencies?.runtime?.['@builder.io/qwik']).toBeDefined();
+      expect(manifest.dependencies?.runtime?.react).toBeUndefined();
+      expect(manifest.dependencies?.['design-system']).toBeUndefined();
+    });
+
     it('should normalize the trio when only bundler=webpack is given', () => {
       const manifest = createMinimalManifest('my-ng', { bundler: 'webpack' });
 

@@ -38,6 +38,8 @@
       "@seans-mfe/framework-angular": ["./packages/framework-angular/src/index.ts"],
       "@seans-mfe/framework-solid": ["./packages/framework-solid/src/index.ts"],
       "@seans-mfe/framework-solid/*": ["./packages/framework-solid/src/*"],
+      "@seans-mfe/framework-qwik": ["./packages/framework-qwik/src/index.ts"],
+      "@seans-mfe/framework-qwik/*": ["./packages/framework-qwik/src/*"],
       "@seans-mfe/plugin-api": ["./packages/plugin-api/src/index.ts"],
       "@seans-mfe/plugin-coder": ["./packages/plugin-coder/src/index.ts"],
       "@seans-mfe/workspace": ["./packages/workspace/src/index.ts"],

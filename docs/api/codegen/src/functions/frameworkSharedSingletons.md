@@ -8,7 +8,7 @@
 
 > **frameworkSharedSingletons**(`framework`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:84](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L84)
+Defined in: [packages/codegen/src/dependencies.ts:93](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L93)
 
 Share-scope singletons and their platform versions for a framework (see above).
 

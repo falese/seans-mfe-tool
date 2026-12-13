@@ -34,6 +34,7 @@ const ANGULAR_FRAMEWORK_PACKAGES = new Set([
   'zone.js',
 ]);
 const SOLID_FRAMEWORK_PACKAGES = new Set(['solid-js']);
+const QWIK_FRAMEWORK_PACKAGES = new Set(['@builder.io/qwik']);
 
 /**
  * Framework packages per built-in framework, keyed by the manifest's
@@ -44,6 +45,7 @@ const FRAMEWORK_PACKAGES: Record<string, ReadonlySet<string>> = {
   react: REACT_FRAMEWORK_PACKAGES,
   angular: ANGULAR_FRAMEWORK_PACKAGES,
   solid: SOLID_FRAMEWORK_PACKAGES,
+  qwik: QWIK_FRAMEWORK_PACKAGES,
 };
 
 /**
@@ -58,6 +60,9 @@ const FRAMEWORK_DEPENDENCIES: Record<string, Record<string, string>> = {
   },
   solid: {
     'solid-js': DEPENDENCY_VERSIONS.solid.solidJs,
+  },
+  qwik: {
+    '@builder.io/qwik': DEPENDENCY_VERSIONS.qwik.qwik,
   },
 };
 
@@ -78,6 +83,10 @@ const FRAMEWORK_SHARED_SINGLETONS: Record<string, Record<string, string>> = {
     'solid-js/web': DEPENDENCY_VERSIONS.solid.solidJs,
     'solid-js/store': DEPENDENCY_VERSIONS.solid.solidJs,
   },
+  // Nothing: a Qwik remote carries its own core and its lazy chunks resolve
+  // against its own build, so there is no singleton to share (ADR-132). An
+  // empty entry, not an absent one — absent falls back to React's.
+  qwik: {},
 };
 
 /** Share-scope singletons and their platform versions for a framework (see above). */

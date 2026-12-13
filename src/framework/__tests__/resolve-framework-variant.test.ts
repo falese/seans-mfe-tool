@@ -45,6 +45,14 @@ describe('resolveFrameworkVariant', () => {
       });
     });
 
+    it('resolves qwik to its own variant, bundled by vite (ADR-132)', () => {
+      expect(resolveFrameworkVariant(manifest({ framework: 'qwik' }))).toEqual({
+        framework: 'qwik',
+        bundler: 'vite',
+        templateVariant: 'qwik-vite',
+      });
+    });
+
     it('falls back to react when neither field is present', () => {
       expect(resolveFrameworkVariant(manifest({})).framework).toBe('react');
     });
@@ -55,7 +63,7 @@ describe('resolveFrameworkVariant', () => {
     // names an uninstalled framework must say so; resolving it to React
     // generates a complete, working, WRONG MFE — rspack config, .tsx entry
     // points and all — from a manifest that asked for something else.
-    it.each(['vue', 'svelte', 'qwik'])(
+    it.each(['vue', 'svelte', 'lit'])(
       'does not silently substitute a built-in plugin for "%s"',
       (framework) => {
         expect(() => resolveFrameworkVariant(manifest({ framework }))).toThrow(ValidationError);

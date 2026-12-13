@@ -30,6 +30,14 @@ describe('loadFrameworkPlugin', () => {
     expect(plugin.bundler).toBe('rspack');
   });
 
+  it('resolves the qwik plugin (ADR-132)', () => {
+    const plugin = loadFrameworkPlugin('qwik');
+    expect(plugin).toBeInstanceOf(BaseFrameworkPlugin);
+    expect(plugin.id).toBe('qwik-vite');
+    expect(plugin.framework).toBe('qwik');
+    expect(plugin.bundler).toBe('vite');
+  });
+
   it('throws ValidationError for unknown framework', () => {
     expect(() => loadFrameworkPlugin('vue')).toThrow(ValidationError);
     expect(() => loadFrameworkPlugin('vue')).toThrow(/not available/);
@@ -55,5 +63,6 @@ describe('loadFrameworkPlugin', () => {
     expect(loadFrameworkPlugin('react').defaultPort).toBe(3001);
     expect(loadFrameworkPlugin('angular').defaultPort).toBe(3101);
     expect(loadFrameworkPlugin('solid').defaultPort).toBe(3201);
+    expect(loadFrameworkPlugin('qwik').defaultPort).toBe(3301);
   });
 });

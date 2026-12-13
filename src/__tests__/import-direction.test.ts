@@ -54,6 +54,7 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = Object.assign(Objec
   'framework-react': ['contracts', 'codegen'],
   'framework-angular': ['contracts', 'codegen'],
   'framework-solid': ['contracts', 'codegen'],
+  'framework-qwik': ['contracts', 'codegen'],
   // The Swift target plugin. Like the other two it is a BaseFrameworkPlugin on
   // `contracts`; unlike them it also contributes codegen (ADR-097), which is
   // the `codegen` edge. Ships no commands, so no `oclif-base`.

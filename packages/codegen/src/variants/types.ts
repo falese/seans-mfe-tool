@@ -69,6 +69,23 @@ export interface CodegenVariant {
    */
   ownsRootTsconfig: boolean;
 
+  /**
+   * The test runner the generated tests are written for. Absent means Jest,
+   * which every variant used until the Qwik lane (ADR-132): its components
+   * only run after the Qwik optimizer, which is a Vite plugin, so its tests
+   * run in Vitest. Contributors that emit tests (the BFF's connector test) ask
+   * this instead of comparing the variant's id.
+   */
+  testRunner?: 'jest' | 'vitest';
+
+  /**
+   * The HTML entry is the root `index.html`, emitted from this variant's own
+   * specs, rather than the shared `public/index.html`. Vite's convention: it
+   * builds the root page and copies `public/` verbatim, so a
+   * `public/index.html` would be copied over the page it built (ADR-132).
+   */
+  rootHtmlEntry?: boolean;
+
   /** Per-capability filenames and their templates, under `features/`. */
   featureFiles(capability: string): FeatureFileNames;
 

@@ -8,7 +8,7 @@
 
 > **resolveFrameworkName**(`manifest`): `string`
 
-Defined in: [packages/codegen/src/unified-generator.ts:128](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L128)
+Defined in: [packages/codegen/src/unified-generator.ts:131](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L131)
 
 The framework name a manifest asks for, before any plugin is consulted.
 

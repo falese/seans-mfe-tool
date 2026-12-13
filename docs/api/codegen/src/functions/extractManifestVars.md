@@ -610,6 +610,26 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 
 > **webpackDevServer**: `string` = `'^5.2.4'`
 
+#### dependencyVersions.qwik
+
+> **qwik**: `object`
+
+#### dependencyVersions.qwik.jsdom
+
+> **jsdom**: `string` = `'^26.1.0'`
+
+#### dependencyVersions.qwik.qwik
+
+> **qwik**: `string` = `'~1.20.5'`
+
+#### dependencyVersions.qwik.vite
+
+> **vite**: `string` = `'^7.3.0'`
+
+#### dependencyVersions.qwik.vitest
+
+> **vitest**: `string` = `'^3.2.4'`
+
 #### dependencyVersions.react
 
 > **react**: `object`

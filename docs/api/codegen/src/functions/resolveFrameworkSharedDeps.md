@@ -8,7 +8,7 @@
 
 > **resolveFrameworkSharedDeps**(`manifest`, `framework`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:195](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L195)
+Defined in: [packages/codegen/src/dependencies.ts:204](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L204)
 
 Module-federation `shared` deps (#294): framework singletons plus the
 design-system — NOT arbitrary runtime libs, which are usually wrong to force

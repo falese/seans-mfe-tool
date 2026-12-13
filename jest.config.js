@@ -166,6 +166,8 @@ module.exports = {
     '^@seans-mfe/framework-angular/(.*)$': '<rootDir>/packages/framework-angular/src/$1',
     '^@seans-mfe/framework-solid$': '<rootDir>/packages/framework-solid/src/index.ts',
     '^@seans-mfe/framework-solid/(.*)$': '<rootDir>/packages/framework-solid/src/$1',
+    '^@seans-mfe/framework-qwik$': '<rootDir>/packages/framework-qwik/src/index.ts',
+    '^@seans-mfe/framework-qwik/(.*)$': '<rootDir>/packages/framework-qwik/src/$1',
     '^sentinel$': '<rootDir>/packages/sentinel/src/index.ts',
     '^sentinel/(.*)$': '<rootDir>/packages/sentinel/src/$1'
   }

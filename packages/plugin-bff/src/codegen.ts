@@ -30,7 +30,7 @@ interface BffCtx {
     };
   };
   vars: { className?: string; port?: number };
-  variant: { ownsRootTsconfig: boolean };
+  variant: { ownsRootTsconfig: boolean; testRunner?: 'jest' | 'vitest' };
   hasBff: boolean;
 }
 
@@ -49,6 +49,16 @@ const hasBff = (c: unknown): boolean => (c as BffCtx).hasBff;
  */
 const bffClassName = (c: unknown): Record<string, unknown> => ({
   bffClassName: `${(c as BffCtx).vars.className || 'Remote'}BFF`,
+});
+
+/**
+ * The connector test is written against the variant's test runner (ADR-132):
+ * Jest's `jest` global, or Vitest's `vi`. A variant says which by
+ * `testRunner`; one that says nothing is Jest, as every variant was.
+ */
+const bffTestVars = (c: unknown): Record<string, unknown> => ({
+  ...bffClassName(c),
+  vitest: (c as BffCtx).variant.testRunner === 'vitest',
 });
 
 /**
@@ -100,7 +110,7 @@ export const BFF_SPECS: FileSpec[] = [
     },
   },
   { template: 'bff.ts.ejs', out: `${BFF_DIR}/bff.ts`, owner: 'generator', root: 'bff', when: hasBff, vars: bffClassName },
-  { template: 'bff.test.ts.ejs', out: `${BFF_DIR}/bff.test.ts`, owner: 'generator', root: 'bff', when: hasBff, vars: bffClassName },
+  { template: 'bff.test.ts.ejs', out: `${BFF_DIR}/bff.test.ts`, owner: 'generator', root: 'bff', when: hasBff, vars: bffTestVars },
   // Context-injection Envelop plugin (ADR-027); .meshrc.yaml references it as
   // ./src/platform/bff/mesh-context.js.
   { template: 'mesh-context.js.ejs', out: `${BFF_DIR}/mesh-context.js`, owner: 'generator', root: 'bff', when: hasBff },

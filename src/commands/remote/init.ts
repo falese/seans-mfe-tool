@@ -128,6 +128,7 @@ export default class RemoteInit extends BaseCommand<RemoteInitResult> {
     '$ seans-mfe-tool remote:init my-feature',
     '$ seans-mfe-tool remote:init my-feature --framework angular',
     '$ seans-mfe-tool remote:init my-feature --framework solid',
+    '$ seans-mfe-tool remote:init my-feature --framework qwik',
     '$ seans-mfe-tool remote:init my-feature --swift',
     '$ seans-mfe-tool remote:init my-feature --rust',
     '$ seans-mfe-tool remote:init my-feature --host meridian',

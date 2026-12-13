@@ -6,7 +6,7 @@
 
 # Variable: KNOWN\_FRAMEWORKS
 
-> `const` **KNOWN\_FRAMEWORKS**: readonly \[`"react"`, `"angular"`, `"solid"`\]
+> `const` **KNOWN\_FRAMEWORKS**: readonly \[`"react"`, `"angular"`, `"solid"`, `"qwik"`\]
 
 Defined in: [packages/dsl/src/schema.ts:46](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L46)
 

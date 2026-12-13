@@ -84,6 +84,7 @@ describe('the shipped plugins declare their own codegen', () => {
     ['react', 'react-rspack'],
     ['angular', 'angular-webpack'],
     ['solid', 'solid-rspack'],
+    ['qwik', 'qwik-vite'],
   ])('%s implements registerCodegen() and registers its own variant', (framework, variantId) => {
     const { frameworkPlugin } = require(`@seans-mfe/framework-${framework}`);
     expect(typeof frameworkPlugin.registerCodegen).toBe('function');

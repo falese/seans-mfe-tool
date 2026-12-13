@@ -249,7 +249,7 @@ The `frameworkPlugin` named export is **required** — `loadFrameworkPlugin()` r
 
 ## Template directory
 
-`getTemplateDir()` must return an absolute path to a directory of EJS templates. The built-in templates at `packages/codegen/templates/base-mfe/` (React), `packages/codegen/templates/base-mfe-angular/` (Angular) and `packages/codegen/templates/base-mfe-solid/` (Solid) are good references.
+`getTemplateDir()` must return an absolute path to a directory of EJS templates. The built-in templates at `packages/codegen/templates/base-mfe/` (React), `packages/codegen/templates/base-mfe-angular/` (Angular), `packages/codegen/templates/base-mfe-solid/` (Solid) and `packages/codegen/templates/base-mfe-qwik/` (Qwik) are good references.
 
 Minimum template files for a remote MFE:
 
@@ -294,5 +294,6 @@ Available template variables (always present):
 - **Type definitions** — `packages/contracts/src/framework-plugin.ts`
 - **React reference impl** — `packages/framework-react/src/plugin.ts`
 - **Angular reference impl** — `packages/framework-angular/src/plugin.ts`
-- **Solid reference impl** — `packages/framework-solid/src/plugin.ts`: the most recent lane, and the one added entirely through the variant seam (ADR-130). Its runtime class takes its framework injected rather than imported — read why before writing a runtime class of your own
+- **Solid reference impl** — `packages/framework-solid/src/plugin.ts`: added entirely through the variant seam (ADR-130). Its runtime class takes its framework injected rather than imported — read why before writing a runtime class of your own
+- **Qwik reference impl** — `packages/framework-qwik/src/plugin.ts`: the most recent lane, and the reference for a framework that does not fit rspack (ADR-132) — Vite instead, a generated federation container, a host the MFE compiles for itself, and Vitest declared through the variant's `testRunner`
 - **Plugin loader** — `src/framework/loader.ts`

@@ -8,7 +8,7 @@
 
 > **resolveReactSharedDeps**(`manifest`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:206](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L206)
+Defined in: [packages/codegen/src/dependencies.ts:215](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L215)
 
 The React lane's `shared` deps — `resolveFrameworkSharedDeps(manifest, 'react')`.
 

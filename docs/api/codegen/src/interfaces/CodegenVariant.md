@@ -53,7 +53,7 @@ that the BFF's generic one would clobber.
 
 > **remoteEntry**: `object`
 
-Defined in: [packages/codegen/src/variants/types.ts:84](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L84)
+Defined in: [packages/codegen/src/variants/types.ts:101](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L101)
 
 The barrel re-exporting every domain capability.
 
@@ -67,11 +67,24 @@ The barrel re-exporting every domain capability.
 
 ***
 
+### rootHtmlEntry?
+
+> `optional` **rootHtmlEntry**: `boolean`
+
+Defined in: [packages/codegen/src/variants/types.ts:87](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L87)
+
+The HTML entry is the root `index.html`, emitted from this variant's own
+specs, rather than the shared `public/index.html`. Vite's convention: it
+builds the root page and copies `public/` verbatim, so a
+`public/index.html` would be copied over the page it built (ADR-132).
+
+***
+
 ### slots?
 
 > `optional` **slots**: `object`
 
-Defined in: [packages/codegen/src/variants/types.ts:92](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L92)
+Defined in: [packages/codegen/src/variants/types.ts:109](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L109)
 
 Slot sugar this variant ships, if any (ADR-067). React ships a
 `DeclaredSlot` component, Angular a directive; a variant with no slot
@@ -92,7 +105,7 @@ diagnostic rather than a silently missing file.
 
 > **specs**: [`FileSpec`](FileSpec.md)[]
 
-Defined in: [packages/codegen/src/variants/types.ts:95](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L95)
+Defined in: [packages/codegen/src/variants/types.ts:112](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L112)
 
 Root and entry files. Everything not per-capability and not shared.
 
@@ -109,13 +122,27 @@ generator resolves it with `path.resolve`, so a variant shipped by a
 plugin points at its own package's templates without the generator
 knowing where that is.
 
+***
+
+### testRunner?
+
+> `optional` **testRunner**: `"jest"` \| `"vitest"`
+
+Defined in: [packages/codegen/src/variants/types.ts:79](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L79)
+
+The test runner the generated tests are written for. Absent means Jest,
+which every variant used until the Qwik lane (ADR-132): its components
+only run after the Qwik optimizer, which is a Vite plugin, so its tests
+run in Vitest. Contributors that emit tests (the BFF's connector test) ask
+this instead of comparing the variant's id.
+
 ## Methods
 
 ### featureFiles()
 
 > **featureFiles**(`capability`): [`FeatureFileNames`](FeatureFileNames.md)
 
-Defined in: [packages/codegen/src/variants/types.ts:73](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L73)
+Defined in: [packages/codegen/src/variants/types.ts:90](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L90)
 
 Per-capability filenames and their templates, under `features/`.
 
@@ -135,7 +162,7 @@ Per-capability filenames and their templates, under `features/`.
 
 > **implementedPatterns**(`capability`): `RegExp`[]
 
-Defined in: [packages/codegen/src/variants/types.ts:81](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L81)
+Defined in: [packages/codegen/src/variants/types.ts:98](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/types.ts#L98)
 
 Patterns meaning "this capability is already implemented in this file".
 A framework question — React exports a const/function/class of that name,

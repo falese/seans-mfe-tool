@@ -35,7 +35,7 @@ const ROOT = resolve(__dirname, '..', '..', '..', '..');
 // `react-dom[^'"]*` rather than `react-dom`: the real specifier is
 // `react-dom/client`.
 const FRAMEWORK_IMPORT =
-  /(?:\bfrom\b|\bimport\s*\(|\brequire\s*\()\s*['"](react|react-dom[^'"]*|@angular\/[^'"]+|solid-js[^'"]*|vue|svelte|@emotion\/[^'"]+|@mui\/[^'"]+)['"]/;
+  /(?:\bfrom\b|\bimport\s*\(|\brequire\s*\()\s*['"](react|react-dom[^'"]*|@angular\/[^'"]+|solid-js[^'"]*|@builder\.io\/qwik[^'"]*|@qwik\.dev\/[^'"]+|vue|svelte|@emotion\/[^'"]+|@mui\/[^'"]+)['"]/;
 
 // Directories that must stay framework-neutral (scanned recursively).
 const NEUTRAL_DIRS = ['packages/contracts/src'];
@@ -64,6 +64,10 @@ const NEUTRAL_FILES = [
   // through the file: symlink to a second Solid. An import creeping back in
   // fails here instead of as props that silently stop updating.
   'packages/runtime/src/solid-remote-mfe.ts',
+  // Layer 5, neutral by necessity (ADR-132): Qwik components only run after
+  // the Qwik optimizer has split them, which this package never sees, so the
+  // MFE compiles its own host and the generated mfe.ts injects it.
+  'packages/runtime/src/qwik-remote-mfe.ts',
 ];
 
 function tsFiles(dir: string): string[] {
@@ -173,6 +177,7 @@ describe('ADR-056 boundary: the runtime barrel stays polyglot', () => {
       ['react.ts', 'RemoteMFE'],
       ['angular.ts', 'AngularRemoteMFE'],
       ['solid.ts', 'SolidRemoteMFE'],
+      ['qwik.ts', 'QwikRemoteMFE'],
     ]) {
       const src = readFileSync(join(ROOT, 'packages/runtime/src', subpath), 'utf8');
       expect(src).toContain(expected);

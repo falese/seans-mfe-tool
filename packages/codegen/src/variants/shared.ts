@@ -64,9 +64,19 @@ export const PLATFORM_SPECS: FileSpec[] = [
  * legitimately not ship them (an Angular MFE is served through the Angular
  * builder and has no standalone demo page), and warning about that printed two
  * lines per Angular MFE on every run.
+ *
+ * `index.html` is required — an MFE with no HTML entry cannot be served — but
+ * not necessarily HERE: a variant whose entry is the root `index.html`
+ * (`rootHtmlEntry`, Vite's convention) emits it from its own specs, and a
+ * `public/index.html` beside it would be copied over the built page (ADR-132).
  */
 export const PUBLIC_SPECS: FileSpec[] = [
-  { template: 'public/index.html.ejs', out: 'public/index.html', owner: 'generator' },
+  {
+    template: 'public/index.html.ejs',
+    out: 'public/index.html',
+    owner: 'generator',
+    when: (c) => !(c as GenPlanContext).variant.rootHtmlEntry,
+  },
   {
     template: 'public/demo.html.ejs',
     out: 'public/demo.html',

@@ -8,7 +8,7 @@
 
 > **resolveClientDependencies**(`manifest`, `framework`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:144](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L144)
+Defined in: [packages/codegen/src/dependencies.ts:153](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L153)
 
 The full set of client-side dependencies for an MFE's package.json, derived
 from the manifest: framework singletons + design-system + extras.

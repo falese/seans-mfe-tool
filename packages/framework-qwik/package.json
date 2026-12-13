@@ -1,0 +1,29 @@
+{
+  "name": "@seans-mfe/framework-qwik",
+  "version": "0.1.0",
+  "description": "Qwik + Vite framework plugin for seans-mfe-tool (ADR-036, ADR-132)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@seans-mfe/contracts": "file:../contracts",
+    "@seans-mfe/codegen": "file:../codegen"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT"
+}

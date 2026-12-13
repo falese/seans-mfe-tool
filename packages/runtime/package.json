@@ -22,6 +22,10 @@
       "types": "./src/solid.ts",
       "default": "./src/solid.ts"
     },
+    "./qwik": {
+      "types": "./src/qwik.ts",
+      "default": "./src/qwik.ts"
+    },
     "./package.json": "./package.json"
   }
 }

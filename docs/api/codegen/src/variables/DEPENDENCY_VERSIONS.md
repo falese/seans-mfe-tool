@@ -296,6 +296,26 @@ Based on GraphQL Mesh v0.100.x stable releases
 
 > **webpackDevServer**: `string` = `'^5.2.4'`
 
+### qwik
+
+> **qwik**: `object`
+
+#### qwik.jsdom
+
+> **jsdom**: `string` = `'^26.1.0'`
+
+#### qwik.qwik
+
+> **qwik**: `string` = `'~1.20.5'`
+
+#### qwik.vite
+
+> **vite**: `string` = `'^7.3.0'`
+
+#### qwik.vitest
+
+> **vitest**: `string` = `'^3.2.4'`
+
 ### react
 
 > **react**: `object`
