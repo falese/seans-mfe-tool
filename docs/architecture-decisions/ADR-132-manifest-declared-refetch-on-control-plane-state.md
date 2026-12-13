@@ -4,7 +4,10 @@ title: >-
   A control-plane state key can make a mounted MFE refetch: the manifest names queries and the
   keys that make them stale, the shell routes the daemon's echo to the MFE, and the runtime re-runs
   the query
-status: Proposed
+status: Accepted
+impl:
+  stage: phased
+  refs: ["#484"]
 date: 2026-12-13
 deciders: [sean]
 area: Runtime / control plane / data freshness
@@ -16,7 +19,7 @@ superseded-by: []
 implements-pdr: [5]
 implemented-by: []
 verified-by: []
-tracked-by: []
+tracked-by: ["#484"]
 summary: >-
   An MFE's manifest may name its BFF queries and, for each one, the control-plane state keys that
   make it stale (`data.queries[].refetchOn`, exact keys or one trailing `*`). Feature code runs a
@@ -215,3 +218,4 @@ regenerated.
 - ADR-082 — the migration registry; this additive change needs no entry.
 - ADR-083 — the composition DSL whose key grammar `refetchOn` reuses.
 - PDR-005 — composition at runtime.
+- #484 — tracks the implementation.

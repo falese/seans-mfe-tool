@@ -49,6 +49,10 @@
       "require": "./dist/slot-grammar.js",
       "types": "./dist/slot-grammar.d.ts"
     },
+    "./state-key-grammar": {
+      "require": "./dist/state-key-grammar.js",
+      "types": "./dist/state-key-grammar.d.ts"
+    },
     "./slot-contract": {
       "require": "./dist/slot-contract.js",
       "types": "./dist/slot-contract.d.ts"

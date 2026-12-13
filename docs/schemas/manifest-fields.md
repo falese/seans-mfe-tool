@@ -80,6 +80,7 @@ GraphQL Mesh configuration. Its presence is what makes the generator emit a BFF.
 | `plugins` | object[] | — |  |
 | `serve` | object (endpoint, playground) | — |  |
 | `mockSwitch` | object (enabled) | — |  |
+| `queries` | object (name, refetchOn)[] | — |  |
 | `generatedFrom` | object (openapi, service, version)[] | — |  |
 
 ### `performance`

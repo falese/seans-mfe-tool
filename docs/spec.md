@@ -354,6 +354,7 @@ _Ratified decisions. These describe how the platform works today._
 | [ADR-129](./architecture-decisions/ADR-129-tests-generated-from-observed-behavior.md) | test:generate writes an MFE's tests from an evidence bundle — each capability alone in jsdom on the recorded network, every journey in Playwright with a masked visual baseline per capability per step, and its BFF held to its specs and recorded traffic at the fixtures and through the connector — as developer-owned files a re-run never overwrites once changed | Testing / generation | Implemented |
 | [ADR-130](./architecture-decisions/ADR-130-solid-rspack-framework-lane.md) | Solid is a third built-in web framework — Solid 1.9 on rspack, compiled by babel-preset-solid, mounted by a SolidRemoteMFE that imports no Solid of its own | Codegen / framework / polyglot | Implemented |
 | [ADR-131](./architecture-decisions/ADR-131-own-plugin-installer.md) | The CLI installs its own plugins with the user's npm and ships no bundled copy of npm — @oclif/plugin-plugins is replaced by four small plugins commands over the same data-dir file | CLI / plugins / supply chain | Implemented |
+| [ADR-132](./architecture-decisions/ADR-132-manifest-declared-refetch-on-control-plane-state.md) | A control-plane state key can make a mounted MFE refetch: the manifest names queries and the keys that make them stale, the shell routes the daemon's echo to the MFE, and the runtime re-runs the query | Runtime / control plane / data freshness | Accepted (impl phased, #484) |
 
 ### Proposed — filed, not ratified
 
@@ -370,7 +371,6 @@ _A decision has been written down but not agreed. Do not build against these._
 | [ADR-048](./architecture-decisions/ADR-048-dependency-update-and-vulnerability-response.md) | Dependency Update and Vulnerability Response Policy | Dependencies / security | Proposed |
 | [ADR-049](./architecture-decisions/ADR-049-release-versioning-and-publish-automation.md) | Release, Versioning, and Publish Automation | Release / packages | Proposed |
 | [ADR-090](./architecture-decisions/ADR-090-drift-auditor-typed-output.md) | The drift auditor emits a typed HardenedCheck or SemanticFinding — the same typed-artifact contract as generation, turned on governance | Kernel / drift-auditor | Proposed |
-| [ADR-132](./architecture-decisions/ADR-132-manifest-declared-refetch-on-control-plane-state.md) | A control-plane state key can make a mounted MFE refetch: the manifest names queries and the keys that make them stale, the shell routes the daemon's echo to the MFE, and the runtime re-runs the query | Runtime / control plane / data freshness | Proposed |
 
 ### Deferred — postponed on purpose
 

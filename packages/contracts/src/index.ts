@@ -9,5 +9,6 @@ export * from './presentation';
 export * from './framework-plugin';
 export * from './platform-contract';
 export * from './slot-grammar';
+export * from './state-key-grammar';
 export * from './slot-contract';
 export * from './mesh-catalog';

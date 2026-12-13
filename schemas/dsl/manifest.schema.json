@@ -1009,6 +1009,30 @@
           ],
           "additionalProperties": false
         },
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "refetchOn": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "refetchOn"
+            ],
+            "additionalProperties": false
+          }
+        },
         "generatedFrom": {
           "type": "array",
           "items": {

@@ -20,7 +20,12 @@
  */
 
 import { z } from 'zod';
-import { SLOT_ID_SEGMENT, PLATFORM_WRAPPER_METHODS, classifyMeshEntry } from '@seans-mfe/contracts';
+import {
+  SLOT_ID_SEGMENT,
+  PLATFORM_WRAPPER_METHODS,
+  classifyMeshEntry,
+  isStateKeyPattern,
+} from '@seans-mfe/contracts';
 
 // =============================================================================
 // Enums and Constants
@@ -480,12 +485,56 @@ export const MockSwitchSchema = z.object({
   enabled: z.boolean().default(false)
 });
 
+/**
+ * A named BFF query and the control-plane state keys that make it stale
+ * (ADR-132 §1). The query document stays in feature code; the manifest names
+ * the dependency, so the runtime knows what to re-run when a key arrives.
+ */
+export const QuerySpecSchema = z
+  .object({
+    /** The name feature code passes to `query()`; an identifier, unique per manifest. */
+    name: z
+      .string()
+      .regex(/^[A-Za-z][A-Za-z0-9_]*$/, 'query name must start with a letter and contain only letters, digits and _'),
+    /**
+     * State keys that make this query stale: exact keys, or a prefix ending in
+     * one `.*` segment (`halcyon.alert.*`). Grammar single-sourced in
+     * `@seans-mfe/contracts` (state-key-grammar).
+     */
+    refetchOn: z
+      .array(
+        z.string().refine(isStateKeyPattern, {
+          message: 'refetchOn entries are dot-separated state keys, optionally ending in one ".*" segment',
+        })
+      )
+      .min(1, 'refetchOn needs at least one state key'),
+  })
+  .strict();
+export type QuerySpec = z.infer<typeof QuerySpecSchema>;
+
+/** `data.queries` — names unique within the manifest. */
+export const QueriesSchema = z.array(QuerySpecSchema).superRefine((queries, ctx) => {
+  const seen = new Set<string>();
+  queries.forEach((q, i) => {
+    if (seen.has(q.name)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `duplicate query name "${q.name}"`,
+        path: [i, 'name'],
+      });
+    }
+    seen.add(q.name);
+  });
+});
+
 export const DataConfigSchema = z.object({
   sources: z.array(DataSourceSchema),
   transforms: z.array(DataTransformSchema).optional(),
   plugins: z.array(DataPluginSchema).optional(),
   serve: DataServeSchema.optional(),
   mockSwitch: MockSwitchSchema.optional(),
+  /** Named queries and the state keys that refetch them (ADR-132). */
+  queries: QueriesSchema.optional(),
   generatedFrom: z.array(DataLineageSchema).optional()
 });
 export type DataConfig = z.infer<typeof DataConfigSchema>;
