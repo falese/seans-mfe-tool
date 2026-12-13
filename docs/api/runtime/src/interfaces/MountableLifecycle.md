@@ -17,7 +17,7 @@ so this module needs neither a concrete MFE class nor a UI framework.
 
 > `optional` **destroy**(): `void` \| `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/imperative-handle.ts:23](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/imperative-handle.ts#L23)
+Defined in: [packages/runtime/src/imperative-handle.ts:25](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/imperative-handle.ts#L25)
 
 #### Returns
 
@@ -58,3 +58,23 @@ Defined in: [packages/runtime/src/imperative-handle.ts:22](https://github.com/fa
 #### Returns
 
 `unknown`
+
+***
+
+### unmount()?
+
+> `optional` **unmount**(`containerId`): `void`
+
+Defined in: [packages/runtime/src/imperative-handle.ts:24](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/imperative-handle.ts#L24)
+
+Tear down what render() mounted into this one container (every remote class has it).
+
+#### Parameters
+
+##### containerId
+
+`string`
+
+#### Returns
+
+`void`

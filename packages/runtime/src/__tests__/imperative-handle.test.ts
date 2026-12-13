@@ -41,6 +41,30 @@ describe('createImperativeHandle', () => {
     expect(mfe.calls).toContainEqual(['destroy']);
   });
 
+  it('unmounts THIS element through unmount(containerId) when the MFE has one — not the whole MFE', async () => {
+    // Every remote class (React, Angular, Solid, Qwik) implements
+    // unmount(containerId) and none implements destroy(), so a handle that only
+    // called destroy?.() tore nothing down: the slot kept its DOM and the root
+    // stayed alive. One MFE instance serves every slot it is mounted in, so the
+    // teardown has to be per element.
+    const unmounted: string[] = [];
+    const destroyed: string[] = [];
+    const mfe: MountableLifecycle = {
+      async render() { /* drawn */ },
+      unmount(containerId: string) { unmounted.push(containerId); },
+      async destroy() { destroyed.push('all'); },
+    };
+    const handle = createImperativeHandle(mfe, { mfeReady: Promise.resolve() });
+    const a = await handle.mount({ id: 'slot-a', appendChild: () => undefined });
+    const b = await handle.mount({ id: 'slot-b', appendChild: () => undefined });
+
+    await a();
+    expect(unmounted).toEqual(['slot-a']);
+    await b();
+    expect(unmounted).toEqual(['slot-a', 'slot-b']);
+    expect(destroyed).toEqual([]);
+  });
+
   it('preserves an existing element id', async () => {
     const mfe = fakeMfe();
     await createImperativeHandle(mfe, { mfeReady: Promise.resolve() }).mount({
