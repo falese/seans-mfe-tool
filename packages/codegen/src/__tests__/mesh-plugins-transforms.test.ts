@@ -59,3 +59,48 @@ describe('resolveNeededMeshPluginsAndTransforms', () => {
     expect(neededTransforms).toContain('resolversComposition');
   });
 });
+
+// ADR-133: the responseCache plugin's `if:` is a JS expression Mesh evaluates
+// against the request context. These run the generated text exactly as Mesh does.
+import { responseCacheIf } from '../render-model';
+
+describe('responseCacheIf (ADR-133)', () => {
+  const evaluate = (expr: string, headers: unknown): boolean =>
+    // Mesh's own evaluation: new Function('context', `return ${if}`)(context).
+    new Function('context', `return ${expr}`)({ headers }) as boolean;
+  const webHeaders = (entries: Record<string, string>) => ({
+    get: (n: string) => entries[n.toLowerCase()] ?? null,
+  });
+
+  it('is absent when nothing bypasses the cache', () => {
+    expect(responseCacheIf([])).toBeNull();
+  });
+
+  it('bypasses the cache for a marked request, with headers as a plain object (mesh-context.js)', () => {
+    const expr = responseCacheIf(['x-smt-query']) as string;
+    expect(evaluate(expr, { 'x-smt-query': 'plot' })).toBe(false);
+    expect(evaluate(expr, { 'x-request-id': 'r1' })).toBe(true);
+  });
+
+  it('bypasses the cache for a marked request, with WHATWG headers', () => {
+    const expr = responseCacheIf(['x-smt-query']) as string;
+    expect(evaluate(expr, webHeaders({ 'x-smt-query': 'plot' }))).toBe(false);
+    expect(evaluate(expr, webHeaders({}))).toBe(true);
+  });
+
+  it('keeps the cache on when the context has no headers at all', () => {
+    expect(evaluate(responseCacheIf(['x-smt-query']) as string, undefined)).toBe(true);
+  });
+
+  it('bypasses for any of several headers (the mock switch’s x-bff-mode, ADR-052)', () => {
+    const expr = responseCacheIf(['x-bff-mode', 'x-smt-query']) as string;
+    expect(evaluate(expr, { 'x-bff-mode': 'mock' })).toBe(false);
+    expect(evaluate(expr, { 'x-smt-query': 'plot' })).toBe(false);
+    expect(evaluate(expr, {})).toBe(true);
+  });
+
+  it('is a single line with no double quotes, so it embeds in a YAML double-quoted scalar', () => {
+    const expr = responseCacheIf(['x-bff-mode', 'x-smt-query']) as string;
+    expect(expr).not.toMatch(/["\n]/);
+  });
+});

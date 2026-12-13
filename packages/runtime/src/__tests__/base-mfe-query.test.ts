@@ -133,6 +133,26 @@ describe('BaseMFE.doQuery() — default BFF dispatch', () => {
     expect((result.errors as Array<{ message: string }>)[0].message).toMatch(/BFF request failed: 503/);
   });
 
+  it('marks a declared query with X-SMT-Query, so the BFF does not cache it (ADR-133)', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ data: {} }) });
+    const mfe = new TestMFE(BASE_MANIFEST, { bffUrl: 'http://bff/graphql' });
+    await (mfe as unknown as { doQuery: (c: Context) => Promise<unknown> }).doQuery(
+      makeContext({ name: 'plot', document: '{ hello }' }),
+    );
+    const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> };
+    expect(init.headers['X-SMT-Query']).toBe('plot');
+  });
+
+  it('sends no X-SMT-Query for an unnamed query, which stays cacheable (ADR-133)', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ data: {} }) });
+    const mfe = new TestMFE(BASE_MANIFEST, { bffUrl: 'http://bff/graphql' });
+    await (mfe as unknown as { doQuery: (c: Context) => Promise<unknown> }).doQuery(
+      makeContext({ document: '{ hello }' }),
+    );
+    const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> };
+    expect(init.headers).not.toHaveProperty('X-SMT-Query');
+  });
+
   it('forwards context.requestId as X-Request-ID, which the BFF uses for correlation (ADR-106 §3)', async () => {
     fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ data: {} }) });
     const mfe = new TestMFE(BASE_MANIFEST, { bffUrl: 'http://bff/graphql' });

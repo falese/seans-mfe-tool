@@ -788,7 +788,7 @@ Implement describe logic for this MFE
 
 > `abstract` `protected` **doEmit**(`context`): `Promise`\<[`EmitResult`](../interfaces/EmitResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:1026](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L1026)
+Defined in: [packages/runtime/src/base-mfe.ts:1030](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L1030)
 
 Implement telemetry emission logic for this MFE
 
@@ -949,7 +949,7 @@ Implement schema retrieval logic for this MFE
 
 > `abstract` `protected` **doUpdateControlPlaneState**(`context`): `Promise`\<[`ControlPlaneStateResult`](../interfaces/ControlPlaneStateResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:1043](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L1043)
+Defined in: [packages/runtime/src/base-mfe.ts:1047](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L1047)
 
 Push meaningful domain state to the daemon/registry control plane.
 

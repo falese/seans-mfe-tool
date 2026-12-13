@@ -10,6 +10,15 @@
 
 - [RemoteMFE](classes/RemoteMFE.md)
 
+## Interfaces
+
+- [MfeQueryRunner](interfaces/MfeQueryRunner.md)
+- [MfeQueryState](interfaces/MfeQueryState.md)
+
+## Functions
+
+- [useMfeQuery](functions/useMfeQuery.md)
+
 ## References
 
 ### ModuleFederationContainer

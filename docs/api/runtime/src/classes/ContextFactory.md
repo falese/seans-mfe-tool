@@ -6,7 +6,7 @@
 
 # Class: ContextFactory
 
-Defined in: [packages/runtime/src/context.ts:185](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L185)
+Defined in: [packages/runtime/src/context.ts:192](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L192)
 
 Context factory - creates a new context with required fields
 
@@ -26,7 +26,7 @@ Context factory - creates a new context with required fields
 
 > `static` **cloneForCapability**(`source`, `capability`, `inputs?`): [`Context`](../interfaces/Context.md)
 
-Defined in: [packages/runtime/src/context.ts:221](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L221)
+Defined in: [packages/runtime/src/context.ts:228](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L228)
 
 Clone context for a new capability while preserving user/auth
 
@@ -54,7 +54,7 @@ Clone context for a new capability while preserving user/auth
 
 > `static` **create**(`options`): [`Context`](../interfaces/Context.md)
 
-Defined in: [packages/runtime/src/context.ts:189](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L189)
+Defined in: [packages/runtime/src/context.ts:196](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L196)
 
 Create a new context for a capability invocation
 
@@ -96,7 +96,7 @@ Create a new context for a capability invocation
 
 > `static` **incrementRetry**(`context`): `void`
 
-Defined in: [packages/runtime/src/context.ts:258](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L258)
+Defined in: [packages/runtime/src/context.ts:265](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L265)
 
 Increment retry count
 
@@ -116,7 +116,7 @@ Increment retry count
 
 > `static` **recordError**(`context`, `error`): `void`
 
-Defined in: [packages/runtime/src/context.ts:250](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L250)
+Defined in: [packages/runtime/src/context.ts:257](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L257)
 
 Record error in context
 
@@ -140,7 +140,7 @@ Record error in context
 
 > `static` **setPhase**(`context`, `phase`): `void`
 
-Defined in: [packages/runtime/src/context.ts:243](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L243)
+Defined in: [packages/runtime/src/context.ts:250](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L250)
 
 Update context phase
 

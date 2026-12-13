@@ -990,6 +990,10 @@ export abstract class BaseMFE {
           // doQuery sent it; lifted here when that override was removed so both
           // lanes send it (ADR-106 §3). An explicit context header still wins.
           ...(context.requestId ? { 'X-Request-ID': context.requestId } : {}),
+          // A declared query (data.queries) is live data that ADR-132 refetches;
+          // the generated BFF does not cache a request carrying this (ADR-133).
+          // query() has already rejected an undeclared name.
+          ...(typeof inputs.name === 'string' ? { 'X-SMT-Query': inputs.name } : {}),
           ...(context.headers ?? {}),
           ...authHeaders,
         },

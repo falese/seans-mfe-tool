@@ -6,7 +6,7 @@
 
 # Interface: ValidationIssue
 
-Defined in: [packages/runtime/src/context.ts:175](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L175)
+Defined in: [packages/runtime/src/context.ts:182](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L182)
 
 One failed field from a validation handler.
 
@@ -22,7 +22,7 @@ classes at all (ADR-017).
 
 > `optional` **actual**: `unknown`
 
-Defined in: [packages/runtime/src/context.ts:179](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L179)
+Defined in: [packages/runtime/src/context.ts:186](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L186)
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: [packages/runtime/src/context.ts:179](https://github.com/falese/sean
 
 > `optional` **expected**: `string`
 
-Defined in: [packages/runtime/src/context.ts:178](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L178)
+Defined in: [packages/runtime/src/context.ts:185](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L185)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: [packages/runtime/src/context.ts:178](https://github.com/falese/sean
 
 > **field**: `string`
 
-Defined in: [packages/runtime/src/context.ts:176](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L176)
+Defined in: [packages/runtime/src/context.ts:183](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L183)
 
 ***
 
@@ -46,4 +46,4 @@ Defined in: [packages/runtime/src/context.ts:176](https://github.com/falese/sean
 
 > **message**: `string`
 
-Defined in: [packages/runtime/src/context.ts:177](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L177)
+Defined in: [packages/runtime/src/context.ts:184](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L184)

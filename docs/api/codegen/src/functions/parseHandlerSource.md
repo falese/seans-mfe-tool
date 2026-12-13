@@ -8,7 +8,7 @@
 
 > **parseHandlerSource**(`source`, `hookName`): \{ `exportName`: `string`; `module`: `string`; \} \| `null`
 
-Defined in: [packages/codegen/src/render-model.ts:237](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/render-model.ts#L237)
+Defined in: [packages/codegen/src/render-model.ts:261](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/render-model.ts#L261)
 
 Parse a DSL `source:` specifier into a static import descriptor.
 

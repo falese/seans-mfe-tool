@@ -307,7 +307,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "9769f10ea586f5cbcea411131f96f848d57e1c9d9836c108b075152efc7616af"
+        "sha256": "5d97f3156235769efb2487edbd704a585f9f619d7cbfa7cec5edd39991325029"
       },
       {
         "path": "<cwd>/docker-compose.yaml",
@@ -923,7 +923,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "9769f10ea586f5cbcea411131f96f848d57e1c9d9836c108b075152efc7616af"
+        "sha256": "5d97f3156235769efb2487edbd704a585f9f619d7cbfa7cec5edd39991325029"
       },
       {
         "path": "<cwd>/angular.json",
@@ -1457,7 +1457,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "3023af85cc663eecacb6605077bc7ce62bcf44acbdffc3d19104ea5b329fde68"
+        "sha256": "6db33f48cd325c4962808404a97fccdedbc95761b0ba04821de5407aaa935169"
       },
       {
         "path": "<cwd>/docker-compose.yaml",
@@ -1599,7 +1599,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "5ec021ef274926b3616883b5734062afc5dfc79770087d97773e7a9136beffc0"
+        "sha256": "b8ded1966ab181f4826237e4d7fbe3e26a6469d8ed942504c8826f9e55eca5b1"
       },
       {
         "path": "<cwd>/angular.json",
@@ -1760,7 +1760,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "4bdec12c629c014a85630d1391cb8bf3d0e5d8e43080e994e24d80de92a7a721"
+        "sha256": "ddf828fc2b9654fe49c0e1bcae642131ccaa6eafabb55623a19d2302828c5eec"
       },
       {
         "path": "<cwd>/docker-compose.yaml",
@@ -1998,7 +1998,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "5e007db663d3b3f9d6343d3e9f2908e44b114a7514bc5d3dd38d59b97d1239db"
+        "sha256": "2c610a01439845972b9ce5d35112034909be413d30d19b556f3e062dee4b9cd3"
       },
       {
         "path": "<cwd>/docker-compose.yaml",
@@ -2391,7 +2391,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "6d6ffd627beb963e7499818b0613b37edf1c3492439bf1c0134a953fd7f109e3"
+        "sha256": "68cb380a3329cc1b7bb9604355edc881b84f7180ed74a7415773b115a4b0b05f"
       },
       {
         "path": "<cwd>/angular.json",
@@ -2553,7 +2553,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "99d269c40ec33c9670de9dafb553ea3ec8869d00eb525e776b00a2e3d89237ec"
+        "sha256": "bd745109c91d0afe91315ed0780c7f06e203ecdf91ae5139f69d489fee6e6173"
       },
       {
         "path": "<cwd>/docker-compose.yaml",
@@ -2695,7 +2695,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "f2884f81d01db9c481dc28336051608049bdb40f8827ee442d85a2138e82ec9b"
+        "sha256": "1bdb51ecfa5349b7c292dddf72db1cf44384bdb93cf4bc52657cddb0ff17f5b1"
       },
       {
         "path": "<cwd>/docker-compose.yaml",
@@ -2833,7 +2833,7 @@
       {
         "path": "<cwd>/.meshrc.yaml",
         "overwrite": true,
-        "sha256": "37589c614ec37725f68ef61a5d3b44f450cd150adafd740e56b1cd3028f249b0"
+        "sha256": "a52fe93dc68ffd0eb6c1da2685498c466381744d072db95734696c152c8377fc"
       },
       {
         "path": "<cwd>/angular.json",

@@ -79,6 +79,24 @@ export interface RenderHandlerSource {
   exportName: string;
 }
 
+/**
+ * The responseCache plugin's `if:` — a JS expression Mesh evaluates against
+ * the request context (`new Function('context', ...)`). False skips the cache.
+ * A request carrying any of `headers` is neither read from nor written to it:
+ * `x-smt-query` marks a declared query (ADR-133), `x-bff-mode` a mock-switch
+ * override (ADR-052). Headers are read as WHATWG `Headers` or as the plain
+ * object mesh-context.js puts on the context; ADR-052's old `headers?.get?.()`
+ * read only the first, so it never fired. Null when nothing bypasses.
+ */
+export function responseCacheIf(headers: readonly string[]): string | null {
+  if (headers.length === 0) return null;
+  const names = headers.map((h) => `'${h.toLowerCase()}'`).join(', ');
+  return (
+    `![${names}].some(function (n) { var h = context.headers; ` +
+    `return h != null && (typeof h.get === 'function' ? h.get(n) : h[n]) != null; })`
+  );
+}
+
 export function extractManifestVars(
   manifest: DSLManifest,
   variant: FrameworkVariant = deriveBuiltinVariant(manifest)
@@ -167,6 +185,12 @@ export function extractManifestVars(
     neededTransforms,
 
     // NEW: Plugin/transform configs (ADR-027)
+    // ADR-133 (+ ADR-052): requests the response cache must never answer.
+    responseCacheIf: responseCacheIf([
+      ...(mockSwitchEnabled ? ['x-bff-mode'] : []),
+      ...((manifest.data?.queries?.length ?? 0) > 0 ? ['x-smt-query'] : []),
+    ]),
+
     meshPlugins: {
       responseCache:
         performanceConfig.caching?.enabled !== false ? DEFAULT_MESH_PLUGINS.responseCache : null,

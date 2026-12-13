@@ -98,6 +98,7 @@
 - [resolveReactSharedDeps](functions/resolveReactSharedDeps.md)
 - [resolveRuntimeExtraDeps](functions/resolveRuntimeExtraDeps.md)
 - [resolveWebTarget](functions/resolveWebTarget.md)
+- [responseCacheIf](functions/responseCacheIf.md)
 - [severityFor](functions/severityFor.md)
 - [slotSpecs](functions/slotSpecs.md)
 - [snakeCase](functions/snakeCase.md)

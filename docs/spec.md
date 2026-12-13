@@ -355,6 +355,7 @@ _Ratified decisions. These describe how the platform works today._
 | [ADR-130](./architecture-decisions/ADR-130-solid-rspack-framework-lane.md) | Solid is a third built-in web framework — Solid 1.9 on rspack, compiled by babel-preset-solid, mounted by a SolidRemoteMFE that imports no Solid of its own | Codegen / framework / polyglot | Implemented |
 | [ADR-131](./architecture-decisions/ADR-131-own-plugin-installer.md) | The CLI installs its own plugins with the user's npm and ships no bundled copy of npm — @oclif/plugin-plugins is replaced by four small plugins commands over the same data-dir file | CLI / plugins / supply chain | Implemented |
 | [ADR-132](./architecture-decisions/ADR-132-manifest-declared-refetch-on-control-plane-state.md) | A control-plane state key can make a mounted MFE refetch: the manifest names queries and the keys that make them stale, the shell routes the daemon's echo to the MFE, and the runtime re-runs the query | Runtime / control plane / data freshness | Accepted (impl phased, #484) |
+| [ADR-133](./architecture-decisions/ADR-133-declared-queries-bypass-the-bff-response-cache.md) | A query declared in data.queries skips the BFF's response cache: the runtime marks each fetch of a declared query with an X-SMT-Query header, and the generated BFF does not cache a request that carries it | Runtime / BFF / data freshness | Implemented |
 
 ### Proposed — filed, not ratified
 

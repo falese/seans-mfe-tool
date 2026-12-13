@@ -637,6 +637,44 @@ describe('unified-generator', () => {
     });
   });
 
+  describe('declared queries bypass the response cache — ADR-133', () => {
+    const dataWith = (extra: Record<string, unknown>) => ({
+      ...manifest,
+      data: {
+        sources: [{ name: 'TestAPI', handler: { openapi: { source: './test.yaml' } } }],
+        serve: { endpoint: '/graphql', playground: true },
+        ...extra,
+      },
+    });
+    const meshrcOf = async (m: unknown) =>
+      (await generateAllFiles(m as any, basePath)).files.find((f) => f.path === path.join(basePath, '.meshrc.yaml'))!.content;
+
+    it('gives responseCache an if: that skips requests marked X-SMT-Query', async () => {
+      const meshrc = await meshrcOf(dataWith({ queries: [{ name: 'plot', refetchOn: ['demo.dirty'] }] }));
+      const plugin = meshrc.slice(meshrc.indexOf('- responseCache:'), meshrc.indexOf('- prometheus'));
+      const ifs = plugin.match(/^\s+if: .*$/gm) ?? [];
+      expect(ifs).toHaveLength(1);
+      expect(ifs[0]).toContain('x-smt-query');
+      expect(ifs[0]).not.toContain('x-bff-mode');
+    });
+
+    it('leaves .meshrc.yaml without an if: when no queries are declared and no mock switch is on', async () => {
+      const meshrc = await meshrcOf(dataWith({}));
+      expect(meshrc).toContain('responseCache:');
+      expect(meshrc).not.toMatch(/^\s+if:/m);
+    });
+
+    it('combines both bypasses in one expression when the mock switch is also on', async () => {
+      const meshrc = await meshrcOf(
+        dataWith({ queries: [{ name: 'plot', refetchOn: ['demo.dirty'] }], mockSwitch: { enabled: true } }),
+      );
+      const ifs = meshrc.match(/^\s+if: .*$/gm) ?? [];
+      expect(ifs).toHaveLength(1);
+      expect(ifs[0]).toContain('x-bff-mode');
+      expect(ifs[0]).toContain('x-smt-query');
+    });
+  });
+
   describe('demo-mode mock switch — ADR-052', () => {
     const withMock = {
       ...manifest,

@@ -18,7 +18,7 @@ or ContextFactory.cloneForCapability(ctx, 'query', { document, variables }).
 
 > `optional` **bffUrl**: `string`
 
-Defined in: [packages/runtime/src/context.ts:163](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L163)
+Defined in: [packages/runtime/src/context.ts:170](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L170)
 
 Caller-supplied BFF URL override — takes priority over all manifest/env defaults.
 Use this when the shell knows the remote's absolute BFF endpoint
@@ -35,6 +35,19 @@ the full origin already.
 Defined in: [packages/runtime/src/context.ts:153](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L153)
 
 GraphQL document string
+
+***
+
+### name?
+
+> `optional` **name**: `string`
+
+Defined in: [packages/runtime/src/context.ts:162](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/context.ts#L162)
+
+A query declared in the manifest's `data.queries` (ADR-132). Named, the
+runtime remembers it for refetch on its `refetchOn` keys, and marks its
+fetch so the BFF does not cache it (ADR-133). An undeclared name is a
+validation error.
 
 ***
 

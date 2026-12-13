@@ -154,6 +154,13 @@ export interface QueryInput {
   /** GraphQL variables */
   variables?: Record<string, unknown>;
   /**
+   * A query declared in the manifest's `data.queries` (ADR-132). Named, the
+   * runtime remembers it for refetch on its `refetchOn` keys, and marks its
+   * fetch so the BFF does not cache it (ADR-133). An undeclared name is a
+   * validation error.
+   */
+  name?: string;
+  /**
    * Caller-supplied BFF URL override — takes priority over all manifest/env defaults.
    * Use this when the shell knows the remote's absolute BFF endpoint
    * (e.g. 'http://localhost:3001/graphql') but the MFE's manifest has only a

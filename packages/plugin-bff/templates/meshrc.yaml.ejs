@@ -16,10 +16,10 @@ plugins:
 <%_ if (meshPlugins.responseCache) { _%>
   - responseCache:
       ttl: <%= meshPlugins.responseCache.ttl %>
-<%_ if (meshTransforms.mockSwitch) { _%>
-      # Skip cache when x-bff-mode header is present so live/mock overrides
-      # are never served stale data from a prior request (ADR-052).
-      if: "context.headers?.get?.('x-bff-mode') == null"
+<%_ if (typeof responseCacheIf !== 'undefined' && responseCacheIf) { _%>
+      # Never cached: a declared query (X-SMT-Query, ADR-133) is live data, and
+      # a mock-switch override (x-bff-mode, ADR-052) must not be served stale.
+      if: "<%- responseCacheIf %>"
 <%_ } _%>
 
 <%_ } _%>

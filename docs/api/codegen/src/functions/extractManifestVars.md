@@ -8,7 +8,7 @@
 
 > **extractManifestVars**(`manifest`, `variant`): `object`
 
-Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/render-model.ts#L82)
+Defined in: [packages/codegen/src/render-model.ts:100](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/render-model.ts#L100)
 
 ## Parameters
 
@@ -1097,6 +1097,10 @@ Named queries and the state keys that refetch them (ADR-132).
 ### remotes
 
 > **remotes**: `Record`\<`string`, `unknown`\>
+
+### responseCacheIf
+
+> **responseCacheIf**: `string` \| `null`
 
 ### rspackSharedEntries
 
