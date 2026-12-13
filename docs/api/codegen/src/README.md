@@ -59,6 +59,7 @@
 - [PLATFORM\_SPECS](variables/PLATFORM_SPECS.md)
 - [PUBLIC\_SPECS](variables/PUBLIC_SPECS.md)
 - [reactRspack](variables/reactRspack.md)
+- [solidRspack](variables/solidRspack.md)
 
 ## Functions
 
@@ -76,9 +77,11 @@
 - [findOrphanedGeneratedFiles](functions/findOrphanedGeneratedFiles.md)
 - [findUnresolvableLifecycleHooks](functions/findUnresolvableLifecycleHooks.md)
 - [findVariant](functions/findVariant.md)
+- [frameworkSharedSingletons](functions/frameworkSharedSingletons.md)
 - [generateAllFiles](functions/generateAllFiles.md)
 - [isError](functions/isError.md)
 - [mergeTemplateRoots](functions/mergeTemplateRoots.md)
+- [packageNameOf](functions/packageNameOf.md)
 - [parseFederationSharedEntries](functions/parseFederationSharedEntries.md)
 - [parseHandlerSource](functions/parseHandlerSource.md)
 - [registerFileContributor](functions/registerFileContributor.md)
@@ -90,6 +93,7 @@
 - [resolveDesignSystemDeps](functions/resolveDesignSystemDeps.md)
 - [resolveFilePlan](functions/resolveFilePlan.md)
 - [resolveFrameworkName](functions/resolveFrameworkName.md)
+- [resolveFrameworkSharedDeps](functions/resolveFrameworkSharedDeps.md)
 - [resolveNeededMeshPluginsAndTransforms](functions/resolveNeededMeshPluginsAndTransforms.md)
 - [resolveReactSharedDeps](functions/resolveReactSharedDeps.md)
 - [resolveRuntimeExtraDeps](functions/resolveRuntimeExtraDeps.md)

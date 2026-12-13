@@ -8,7 +8,7 @@
 
 > **unregisterVariant**(`id`): `void`
 
-Defined in: [packages/codegen/src/variants/index.ts:36](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L36)
+Defined in: [packages/codegen/src/variants/index.ts:38](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L38)
 
 Forget a registered variant. Built-ins are unaffected.
 

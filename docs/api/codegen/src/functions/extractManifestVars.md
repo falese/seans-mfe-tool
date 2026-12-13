@@ -312,7 +312,7 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 
 ### bundler
 
-> **bundler**: `"rspack"` \| `"webpack"`
+> **bundler**: `string` = `variant.bundler`
 
 ### capabilities
 
@@ -389,6 +389,30 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 #### dependencyVersions.angularBuild.typescript
 
 > **typescript**: `string` = `'~5.7.0'`
+
+#### dependencyVersions.babel
+
+> **babel**: `object`
+
+#### dependencyVersions.babel.core
+
+> **core**: `string` = `'^7.26.0'`
+
+#### dependencyVersions.babel.jest
+
+> **jest**: `string` = `'^29.7.0'`
+
+#### dependencyVersions.babel.loader
+
+> **loader**: `string` = `'^10.0.0'`
+
+#### dependencyVersions.babel.presetEnv
+
+> **presetEnv**: `string` = `'^7.26.0'`
+
+#### dependencyVersions.babel.presetTypescript
+
+> **presetTypescript**: `string` = `'^7.26.0'`
 
 #### dependencyVersions.buildTools
 
@@ -606,6 +630,22 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 
 > **package**: `string` = `'^0.1.0'`
 
+#### dependencyVersions.solid
+
+> **solid**: `object`
+
+#### dependencyVersions.solid.babelPresetSolid
+
+> **babelPresetSolid**: `string` = `'^1.9.9'`
+
+#### dependencyVersions.solid.solidJs
+
+> **solidJs**: `string` = `'~1.9.9'`
+
+#### dependencyVersions.solid.testingLibrary
+
+> **testingLibrary**: `string` = `'^0.8.10'`
+
 #### dependencyVersions.testingLibrary
 
 > **testingLibrary**: `object`
@@ -664,7 +704,7 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 
 ### framework
 
-> **framework**: `"react"` \| `"angular"`
+> **framework**: `string` = `variant.framework`
 
 ### handlerSources
 

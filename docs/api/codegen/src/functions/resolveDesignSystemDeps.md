@@ -8,7 +8,7 @@
 
 > **resolveDesignSystemDeps**(`manifest`, `framework`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:47](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L47)
+Defined in: [packages/codegen/src/dependencies.ts:98](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L98)
 
 Resolve a React MFE's design-system dependencies (#294).
 

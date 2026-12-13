@@ -234,21 +234,26 @@ export function createMinimalManifest(
   // Treat bundler:'webpack' as selecting Angular too, matching UnifiedGenerator's
   // variant logic so the seeded deps never disagree with the generated output.
   const isAngular = options.framework === 'angular' || options.bundler === 'webpack';
-  const manifest: DSLManifest = {
-    name,
-    version: '1.0.0',
-    type: options.type || 'remote',
-    language: options.language || 'typescript',
-    description: options.description || '',
-    capabilities: [],
-    dependencies: isAngular
+  const isSolid = !isAngular && options.framework === 'solid';
+  // Seeded per framework. These declare WHICH libraries the MFE uses; the
+  // version a generated package.json pins comes from the platform catalog,
+  // never from here (ADR-050, #293) — so a seed only has to name the right
+  // library. A Solid MFE seeded with React and MUI would have generated a
+  // package.json carrying both.
+  const dependencies: DSLManifest['dependencies'] = isAngular
+    ? {
+        runtime: {
+          '@angular/core': '^19.2.16',
+          '@angular/common': '^19.2.16',
+          '@angular/platform-browser': '^19.2.16',
+          'rxjs': '^7.8.0',
+          'zone.js': '~0.15.0'
+        }
+      }
+    : isSolid
       ? {
           runtime: {
-            '@angular/core': '^19.2.16',
-            '@angular/common': '^19.2.16',
-            '@angular/platform-browser': '^19.2.16',
-            'rxjs': '^7.8.0',
-            'zone.js': '~0.15.0'
+            'solid-js': '^1.9.0'
           }
         }
       : {
@@ -259,7 +264,15 @@ export function createMinimalManifest(
           'design-system': {
             '@mui/material': '^5.14.0'
           }
-        }
+        };
+  const manifest: DSLManifest = {
+    name,
+    version: '1.0.0',
+    type: options.type || 'remote',
+    language: options.language || 'typescript',
+    description: options.description || '',
+    capabilities: [],
+    dependencies
   };
   // Normalize the trio: if either field opts into Angular, write both so the
   // manifest is internally consistent with the seeded deps and codegen variant.

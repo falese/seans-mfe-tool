@@ -1,7 +1,7 @@
 /**
  * The variant registry (ADR-093).
  *
- * Two built-ins today. A third framework is a new module here plus a template
+ * Three built-ins today. Another framework is a new module here plus a template
  * directory — not an edit to the generator, which is the property the Phase 4
  * acceptance test pins.
  */
@@ -10,12 +10,14 @@ export * from './types';
 export * from './shared';
 export { reactRspack } from './react-rspack';
 export { angularWebpack } from './angular-webpack';
+export { solidRspack } from './solid-rspack';
 
 import type { CodegenVariant } from './types';
 import { reactRspack } from './react-rspack';
 import { angularWebpack } from './angular-webpack';
+import { solidRspack } from './solid-rspack';
 
-export const BUILTIN_VARIANTS: readonly CodegenVariant[] = [reactRspack, angularWebpack];
+export const BUILTIN_VARIANTS: readonly CodegenVariant[] = [reactRspack, angularWebpack, solidRspack];
 
 /**
  * Variants registered beyond the built-ins.

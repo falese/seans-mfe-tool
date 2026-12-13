@@ -33,6 +33,57 @@ const ANGULAR_FRAMEWORK_PACKAGES = new Set([
   'rxjs',
   'zone.js',
 ]);
+const SOLID_FRAMEWORK_PACKAGES = new Set(['solid-js']);
+
+/**
+ * Framework packages per built-in framework, keyed by the manifest's
+ * `framework`. An unknown framework falls back to React's set, which is what
+ * every non-Angular framework got before this was a table.
+ */
+const FRAMEWORK_PACKAGES: Record<string, ReadonlySet<string>> = {
+  react: REACT_FRAMEWORK_PACKAGES,
+  angular: ANGULAR_FRAMEWORK_PACKAGES,
+  solid: SOLID_FRAMEWORK_PACKAGES,
+};
+
+/**
+ * The framework singletons the platform declares in a generated package.json,
+ * at the platform's version (ADR-050, #293). Angular's are rendered by its own
+ * template, so it has no entry here.
+ */
+const FRAMEWORK_DEPENDENCIES: Record<string, Record<string, string>> = {
+  react: {
+    react: DEPENDENCY_VERSIONS.react.react,
+    'react-dom': DEPENDENCY_VERSIONS.react.reactDom,
+  },
+  solid: {
+    'solid-js': DEPENDENCY_VERSIONS.solid.solidJs,
+  },
+};
+
+/**
+ * The federation share-scope keys a framework needs as singletons, with the
+ * platform version each must require.
+ *
+ * Not the same as FRAMEWORK_DEPENDENCIES: a share key is a module specifier,
+ * not a package. Solid's `solid-js/web` and `solid-js/store` are separate keys
+ * from `solid-js`, and leaving them out lets a host and a remote each bundle a
+ * reactive runtime of their own (ADR-130). An unknown framework falls back to
+ * React's, as `rspackSharedEntries` always did.
+ */
+const FRAMEWORK_SHARED_SINGLETONS: Record<string, Record<string, string>> = {
+  react: FRAMEWORK_DEPENDENCIES.react,
+  solid: {
+    'solid-js': DEPENDENCY_VERSIONS.solid.solidJs,
+    'solid-js/web': DEPENDENCY_VERSIONS.solid.solidJs,
+    'solid-js/store': DEPENDENCY_VERSIONS.solid.solidJs,
+  },
+};
+
+/** Share-scope singletons and their platform versions for a framework (see above). */
+export function frameworkSharedSingletons(framework: string): Record<string, string> {
+  return { ...(FRAMEWORK_SHARED_SINGLETONS[framework] ?? FRAMEWORK_SHARED_SINGLETONS.react) };
+}
 
 /**
  * Resolve a React MFE's design-system dependencies (#294).
@@ -76,8 +127,7 @@ export function resolveRuntimeExtraDeps(
   framework: string
 ): Record<string, string> {
   const runtime = (manifest.dependencies?.runtime || {}) as Record<string, string>;
-  const frameworkPackages =
-    framework === 'angular' ? ANGULAR_FRAMEWORK_PACKAGES : REACT_FRAMEWORK_PACKAGES;
+  const frameworkPackages = FRAMEWORK_PACKAGES[framework] ?? REACT_FRAMEWORK_PACKAGES;
   const out: Record<string, string> = {};
   for (const [name, version] of Object.entries(runtime)) {
     if (!frameworkPackages.has(name) && typeof version === 'string') {
@@ -88,18 +138,15 @@ export function resolveRuntimeExtraDeps(
 }
 
 /**
- * The full set of client-side dependencies for a React MFE's package.json,
- * derived from the manifest: framework singletons + design-system + extras.
+ * The full set of client-side dependencies for an MFE's package.json, derived
+ * from the manifest: framework singletons + design-system + extras.
  */
 export function resolveClientDependencies(
   manifest: DSLManifest,
   framework: string
 ): Record<string, string> {
   const deps: Record<string, string> = {};
-  if (framework === 'react') {
-    deps['react'] = DEPENDENCY_VERSIONS.react.react;
-    deps['react-dom'] = DEPENDENCY_VERSIONS.react.reactDom;
-  }
+  Object.assign(deps, FRAMEWORK_DEPENDENCIES[framework] ?? {});
   Object.assign(deps, resolveDesignSystemDeps(manifest, framework));
   Object.assign(deps, resolveRuntimeExtraDeps(manifest, framework));
   return deps;
@@ -141,16 +188,23 @@ export function resolveNeededMeshPluginsAndTransforms(manifest: DSLManifest): {
 }
 
 /**
- * Module-federation `shared` deps for a React MFE (#294): framework singletons
- * plus the design-system — NOT arbitrary runtime libs, which are usually wrong
- * to force into a single shared instance.
+ * Module-federation `shared` deps (#294): framework singletons plus the
+ * design-system — NOT arbitrary runtime libs, which are usually wrong to force
+ * into a single shared instance.
  */
-export function resolveReactSharedDeps(manifest: DSLManifest): Record<string, string> {
+export function resolveFrameworkSharedDeps(
+  manifest: DSLManifest,
+  framework: string,
+): Record<string, string> {
   return {
-    react: DEPENDENCY_VERSIONS.react.react,
-    'react-dom': DEPENDENCY_VERSIONS.react.reactDom,
-    ...resolveDesignSystemDeps(manifest, 'react'),
+    ...frameworkSharedSingletons(framework),
+    ...resolveDesignSystemDeps(manifest, framework),
   };
+}
+
+/** The React lane's `shared` deps — `resolveFrameworkSharedDeps(manifest, 'react')`. */
+export function resolveReactSharedDeps(manifest: DSLManifest): Record<string, string> {
+  return resolveFrameworkSharedDeps(manifest, 'react');
 }
 
 const JS_IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
@@ -162,19 +216,38 @@ export function renderJsonDependencyLines(deps: Record<string, string>, indent: 
     .join(',\n');
 }
 
-/** Render module-federation `shared` entries (no trailing comma). */
+/**
+ * The package a module specifier belongs to: `solid-js/web` → `solid-js`,
+ * `@scope/pkg/sub` → `@scope/pkg`.
+ */
+export function packageNameOf(specifier: string): string {
+  const parts = specifier.split('/');
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+}
+
+/**
+ * Render module-federation `shared` entries (no trailing comma).
+ *
+ * A subpath key (`solid-js/web`) also gets a `version`, read from its
+ * package's own package.json when the config is evaluated. Federation takes a
+ * shared module's version from the nearest package.json, and a subpath's —
+ * `solid-js/web/package.json` — has none, so without this the share cannot be
+ * version-matched and rspack warns on every build (ADR-130).
+ */
 export function renderSharedEntries(deps: Record<string, string>, indent: string): string {
   return Object.entries(deps)
     .map(([name, version]) => {
       const key = JS_IDENTIFIER.test(name) ? name : `'${name}'`;
+      const pkg = packageNameOf(name);
+      const provided = pkg === name ? '' : `${indent}  version: require('${pkg}/package.json').version,\n`;
       return (
         `${indent}${key}: {\n` +
         `${indent}  singleton: true,\n` +
         `${indent}  requiredVersion: '${version}',\n` +
+        provided +
         `${indent}  eager: true\n` +
         `${indent}}`
       );
     })
     .join(',\n');
 }
-

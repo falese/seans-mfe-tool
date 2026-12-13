@@ -8,7 +8,7 @@
 
 > **generateAllFiles**(`manifest`, `basePath`, `options`): `Promise`\<[`GenerateAllFilesResult`](../interfaces/GenerateAllFilesResult.md)\>
 
-Defined in: [packages/codegen/src/unified-generator.ts:210](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L210)
+Defined in: [packages/codegen/src/unified-generator.ts:213](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/unified-generator.ts#L213)
 
 Generate all files (features, platform, BFF, configs) for a manifest.
 

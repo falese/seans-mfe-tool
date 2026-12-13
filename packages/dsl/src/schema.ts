@@ -43,7 +43,7 @@ export const LanguageSchema = z.enum([
 export type Language = z.infer<typeof LanguageSchema>;
 
 /** Known built-in frameworks — used for validation warnings, not hard errors (ADR-036, #181). */
-export const KNOWN_FRAMEWORKS = ['react', 'angular'] as const;
+export const KNOWN_FRAMEWORKS = ['react', 'angular', 'solid'] as const;
 
 /** Known built-in bundlers — used for validation warnings, not hard errors (ADR-036, #181). */
 export const KNOWN_BUNDLERS = ['rspack', 'webpack'] as const;

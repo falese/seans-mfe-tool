@@ -8,7 +8,7 @@
 
 > **findUnresolvableLifecycleHooks**(`manifest`): [`UnresolvableHookHandler`](../interfaces/UnresolvableHookHandler.md)[]
 
-Defined in: [packages/codegen/src/validate.ts:157](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L157)
+Defined in: [packages/codegen/src/validate.ts:162](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L162)
 
 Lifecycle hooks whose `handler:` cannot resolve at runtime, given how
 codegen names things.

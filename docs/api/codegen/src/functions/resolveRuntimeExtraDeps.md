@@ -8,7 +8,7 @@
 
 > **resolveRuntimeExtraDeps**(`manifest`, `framework`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:74](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L74)
+Defined in: [packages/codegen/src/dependencies.ts:125](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L125)
 
 Non-framework runtime dependencies declared in the manifest (#294) — the libs
 that previously had to be hand-added to package.json and then drifted.

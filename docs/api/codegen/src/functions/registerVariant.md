@@ -8,7 +8,7 @@
 
 > **registerVariant**(`variant`): `void`
 
-Defined in: [packages/codegen/src/variants/index.ts:31](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L31)
+Defined in: [packages/codegen/src/variants/index.ts:33](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L33)
 
 Register a variant, replacing any previous registration of the same id.
 

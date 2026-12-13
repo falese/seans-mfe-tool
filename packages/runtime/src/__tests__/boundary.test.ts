@@ -35,7 +35,7 @@ const ROOT = resolve(__dirname, '..', '..', '..', '..');
 // `react-dom[^'"]*` rather than `react-dom`: the real specifier is
 // `react-dom/client`.
 const FRAMEWORK_IMPORT =
-  /(?:\bfrom\b|\bimport\s*\(|\brequire\s*\()\s*['"](react|react-dom[^'"]*|@angular\/[^'"]+|vue|svelte|@emotion\/[^'"]+|@mui\/[^'"]+)['"]/;
+  /(?:\bfrom\b|\bimport\s*\(|\brequire\s*\()\s*['"](react|react-dom[^'"]*|@angular\/[^'"]+|solid-js[^'"]*|vue|svelte|@emotion\/[^'"]+|@mui\/[^'"]+)['"]/;
 
 // Directories that must stay framework-neutral (scanned recursively).
 const NEUTRAL_DIRS = ['packages/contracts/src'];
@@ -59,6 +59,11 @@ const NEUTRAL_FILES = [
   'packages/runtime/src/layout-adaptors.ts',
   'packages/runtime/src/daemon-channel.ts',
   'packages/runtime/src/imperative-handle.ts',
+  // Layer 5, but held neutral on purpose (ADR-130): the generated mfe.ts
+  // injects the MFE's own solid-js, because an import from here resolves
+  // through the file: symlink to a second Solid. An import creeping back in
+  // fails here instead of as props that silently stop updating.
+  'packages/runtime/src/solid-remote-mfe.ts',
 ];
 
 function tsFiles(dir: string): string[] {
@@ -107,7 +112,7 @@ describe('ADR-056 boundary: neutral core + contract carry zero framework imports
 // mentions.
 //
 // So the rule this encodes: **the barrel is polyglot**. Framework-specialized
-// abstracts live behind their own subpath ('/react', '/angular') and are
+// abstracts live behind their own subpath ('/react', '/angular', '/solid') and are
 // reachable only by consumers that opted in. Adding a framework-carrying
 // re-export to index.ts fails here rather than in someone's `ng build`.
 
@@ -167,6 +172,7 @@ describe('ADR-056 boundary: the runtime barrel stays polyglot', () => {
     for (const [subpath, expected] of [
       ['react.ts', 'RemoteMFE'],
       ['angular.ts', 'AngularRemoteMFE'],
+      ['solid.ts', 'SolidRemoteMFE'],
     ]) {
       const src = readFileSync(join(ROOT, 'packages/runtime/src', subpath), 'utf8');
       expect(src).toContain(expected);

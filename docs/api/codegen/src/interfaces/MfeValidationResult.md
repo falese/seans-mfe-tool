@@ -6,7 +6,7 @@
 
 # Interface: MfeValidationResult
 
-Defined in: [packages/codegen/src/validate.ts:102](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L102)
+Defined in: [packages/codegen/src/validate.ts:107](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L107)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/codegen/src/validate.ts:102](https://github.com/falese/sea
 
 > **checked**: [`ValidationRule`](../type-aliases/ValidationRule.md)[]
 
-Defined in: [packages/codegen/src/validate.ts:106](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L106)
+Defined in: [packages/codegen/src/validate.ts:111](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L111)
 
 Rules that were evaluated (framework-dependent).
 
@@ -24,7 +24,7 @@ Rules that were evaluated (framework-dependent).
 
 > **issues**: [`ValidationIssue`](ValidationIssue.md)[]
 
-Defined in: [packages/codegen/src/validate.ts:107](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L107)
+Defined in: [packages/codegen/src/validate.ts:112](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L112)
 
 ***
 
@@ -32,6 +32,6 @@ Defined in: [packages/codegen/src/validate.ts:107](https://github.com/falese/sea
 
 > **ok**: `boolean`
 
-Defined in: [packages/codegen/src/validate.ts:104](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L104)
+Defined in: [packages/codegen/src/validate.ts:109](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L109)
 
 False only when at least one issue is an `error` — warnings do not fail.

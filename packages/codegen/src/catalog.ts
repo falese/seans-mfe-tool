@@ -70,10 +70,32 @@ export const DEPENDENCY_VERSIONS = {
     reactDom: '~18.2.0',
   },
 
+  // Solid (solid-rspack variant, ADR-130). Pinned to the 1.9 line: Solid 2.0
+  // is npm `latest`, but its JSX compiler (babel-preset-solid@2) is still a
+  // release candidate, and the stable preset declares `solid-js ^1.9.16` as its
+  // peer. The compiler and the runtime have to agree on the reactive model, so
+  // the lane moves to 2.x when its preset does — not before.
+  solid: {
+    solidJs: '~1.9.9',
+    babelPresetSolid: '^1.9.9',
+    testingLibrary: '^0.8.10',
+  },
+
+  // Babel toolchain — Solid's JSX is a compiler transform, not a runtime call,
+  // so neither SWC's React transform nor ts-jest can build it. babel-loader 10
+  // is the first to declare @rspack/core as a peer (webpack optional).
+  babel: {
+    core: '^7.26.0',
+    loader: '^10.0.0',
+    presetEnv: '^7.26.0',
+    presetTypescript: '^7.26.0',
+    jest: '^29.7.0',
+  },
+
   // Platform runtime contract (@seans-mfe-tool/runtime).
   // Not published to npm yet (ADR-064); generated projects stage dist/runtime
   // (Dockerfile copies it as a real directory, #274). Single-sourced here so
-  // the React and Angular templates can't drift on the declared spec.
+  // the React, Angular and Solid templates can't drift on the declared spec.
   runtime: {
     package: '^0.1.0',
   },
