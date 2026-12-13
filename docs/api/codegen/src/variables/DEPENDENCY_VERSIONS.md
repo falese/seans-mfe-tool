@@ -76,6 +76,30 @@ Based on GraphQL Mesh v0.100.x stable releases
 
 > **typescript**: `string` = `'~5.7.0'`
 
+### babel
+
+> **babel**: `object`
+
+#### babel.core
+
+> **core**: `string` = `'^7.26.0'`
+
+#### babel.jest
+
+> **jest**: `string` = `'^29.7.0'`
+
+#### babel.loader
+
+> **loader**: `string` = `'^10.0.0'`
+
+#### babel.presetEnv
+
+> **presetEnv**: `string` = `'^7.26.0'`
+
+#### babel.presetTypescript
+
+> **presetTypescript**: `string` = `'^7.26.0'`
+
 ### buildTools
 
 > **buildTools**: `object`
@@ -291,6 +315,22 @@ Based on GraphQL Mesh v0.100.x stable releases
 #### runtime.package
 
 > **package**: `string` = `'^0.1.0'`
+
+### solid
+
+> **solid**: `object`
+
+#### solid.babelPresetSolid
+
+> **babelPresetSolid**: `string` = `'^1.9.9'`
+
+#### solid.solidJs
+
+> **solidJs**: `string` = `'~1.9.9'`
+
+#### solid.testingLibrary
+
+> **testingLibrary**: `string` = `'^0.8.10'`
 
 ### testingLibrary
 

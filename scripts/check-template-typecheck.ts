@@ -20,7 +20,7 @@
  * would run by hand — so a fix to one path fixes both.
  *
  * Usage:
- *   npx ts-node scripts/check-template-typecheck.ts            # react + angular
+ *   npx ts-node scripts/check-template-typecheck.ts            # react + angular + solid
  *   npx ts-node scripts/check-template-typecheck.ts --keep      # keep scratch dirs
  *   npx ts-node scripts/check-template-typecheck.ts react       # one lane only
  */
@@ -47,6 +47,7 @@ interface Lane {
 const LANES: Lane[] = [
   { framework: 'react', bundler: 'rspack', port: 4101 },
   { framework: 'angular', bundler: 'webpack', port: 4102 },
+  { framework: 'solid', bundler: 'rspack', port: 4103 },
 ];
 
 const REPO_ROOT = path.resolve(__dirname, '..');

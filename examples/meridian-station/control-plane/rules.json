@@ -96,6 +96,13 @@
                 "emoji": "🛳️",
                 "color": "#2f8fb5",
                 "blurb": "Vessels, operators, passengers"
+              },
+              {
+                "id": "ledger",
+                "title": "Station Ledger",
+                "emoji": "💳",
+                "color": "#b8932f",
+                "blurb": "Tariffs, receivables, standing"
               }
             ]
           }
@@ -471,6 +478,48 @@
         },
         "resolve": {
           "capability": "PassengerManifest",
+          "props": {
+            "slot": "meridian-console/status"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "registration": {
+      "name": "meridian-ledger",
+      "version": "1.0.0",
+      "type": "remote",
+      "baseUrl": "http://localhost:5009",
+      "capabilities": [
+        "load",
+        "render"
+      ],
+      "contentType": "module-federation",
+      "remoteEntryUrl": "http://localhost:5009/remoteEntry.js",
+      "moduleFederation": {
+        "scope": "meridian_ledger",
+        "module": "./App"
+      }
+    },
+    "routes": [
+      {
+        "when": {
+          "stateKey": "meridian.open.ledger"
+        },
+        "resolve": {
+          "capability": "TariffLedger",
+          "props": {
+            "slot": "meridian-console/main"
+          }
+        }
+      },
+      {
+        "when": {
+          "stateKey": "meridian.open.ledger"
+        },
+        "resolve": {
+          "capability": "ReceivablesSummary",
           "props": {
             "slot": "meridian-console/status"
           }

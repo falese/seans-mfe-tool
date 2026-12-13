@@ -289,6 +289,16 @@ capabilities: []
       expect(manifest.dependencies?.runtime?.react).toBeUndefined();
     });
 
+    it('seeds solid-js, not React or MUI, when framework=solid (ADR-130)', () => {
+      const manifest = createMinimalManifest('my-solid', { framework: 'solid', bundler: 'rspack' });
+
+      expect(manifest.framework).toBe('solid');
+      expect(manifest.bundler).toBe('rspack');
+      expect(manifest.dependencies?.runtime?.['solid-js']).toBeDefined();
+      expect(manifest.dependencies?.runtime?.react).toBeUndefined();
+      expect(manifest.dependencies?.['design-system']).toBeUndefined();
+    });
+
     it('should normalize the trio when only bundler=webpack is given', () => {
       const manifest = createMinimalManifest('my-ng', { bundler: 'webpack' });
 

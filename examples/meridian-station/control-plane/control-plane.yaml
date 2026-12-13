@@ -9,6 +9,7 @@ mfes:
   - meridian-concourse
   - meridian-docking-simulation
   - meridian-arrivals
+  - meridian-ledger
   # Not a meridian MFE: abc-kids' flappy, built and deployed by that project.
   # Meridian places it on a context change without owning or rebuilding it —
   # the platform's claim that a domain feature composes into any shell.
@@ -62,6 +63,11 @@ routes:
               emoji: 🛳️
               color: '#2f8fb5'
               blurb: Vessels, operators, passengers
+            - id: ledger
+              title: Station Ledger
+              emoji: 💳
+              color: '#b8932f'
+              blurb: Tariffs, receivables, standing
   # Context change: the crew goes off shift, and the console's work area swaps
   # from station operations to another application's game.
   - when: meridian.off-shift
@@ -123,6 +129,14 @@ routes:
       - capability: VesselRegistry
         into: meridian-console/main
       - capability: PassengerManifest
+        into: meridian-console/status
+  # The fleet's Solid MFE (ADR-130): composed by the same rules, into the same
+  # console slots, as the React and Angular ones beside it.
+  - when: meridian.open.ledger
+    place:
+      - capability: TariffLedger
+        into: meridian-console/main
+      - capability: ReceivablesSummary
         into: meridian-console/status
   - when: meridian.open.docking-simulation
     place:

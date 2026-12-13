@@ -1,0 +1,16 @@
+/**
+ * <%= name %> Feature Tests
+ */
+
+import '@testing-library/jest-dom';
+import { render, screen } from '@solidjs/testing-library';
+import { <%= name %> } from './<%= name %>';
+
+describe('<%= name %>', () => {
+  it('renders without crashing', () => {
+    render(() => <<%= name %> />);
+    expect(screen.getByText('<%= name %>')).toBeInTheDocument();
+  });
+
+  // TODO: Add more tests based on capability inputs/outputs
+});

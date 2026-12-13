@@ -301,3 +301,49 @@ describe('validateMfeConsistency', () => {
     });
   });
 });
+
+describe('validateMfeConsistency — Solid (ADR-130)', () => {
+  const SOLID = DEPENDENCY_VERSIONS.solid.solidJs;
+
+  function solidInput(): Parameters<typeof validateMfeConsistency>[0] {
+    return {
+      manifest: { ...reactManifest(), framework: 'solid', bundler: 'rspack' } as DSLManifest,
+      framework: 'solid',
+      packageDependencies: { 'solid-js': SOLID, [RUNTIME]: DEPENDENCY_VERSIONS.runtime.package },
+      sharedEntries: [
+        { name: 'solid-js', requiredVersion: SOLID },
+        { name: 'solid-js/web', requiredVersion: SOLID },
+        { name: 'solid-js/store', requiredVersion: SOLID },
+      ],
+    };
+  }
+
+  it('accepts a subpath share key as declared by its package', () => {
+    expect(validateMfeConsistency(solidInput()).issues).toEqual([]);
+  });
+
+  it('still reports a subpath share whose package is not declared', () => {
+    const input = solidInput();
+    delete input.packageDependencies['solid-js'];
+    const rules = validateMfeConsistency(input).issues.map((i) => `${i.rule}:${i.package}`);
+    expect(rules).toContain('shared-declared:solid-js/web');
+  });
+
+  it('holds a subpath share to the platform solid-js version', () => {
+    const input = solidInput();
+    input.sharedEntries[1] = { name: 'solid-js/web', requiredVersion: '^1.0.0' };
+    const issue = validateMfeConsistency(input).issues.find((i) => i.rule === 'shared-version-sync');
+    expect(issue).toMatchObject({ package: 'solid-js/web', expected: SOLID, actual: '^1.0.0' });
+  });
+
+  it('requires solid-js at the platform version in package.json', () => {
+    const input = solidInput();
+    input.packageDependencies['solid-js'] = '^1.8.0';
+    const issue = validateMfeConsistency(input).issues.find((i) => i.rule === 'manifest-package-sync');
+    expect(issue).toMatchObject({ package: 'solid-js', expected: SOLID, actual: '^1.8.0' });
+  });
+
+  it('does not apply the React pin to a Solid MFE', () => {
+    expect(validateMfeConsistency(solidInput()).checked).not.toContain('react-pinned');
+  });
+});

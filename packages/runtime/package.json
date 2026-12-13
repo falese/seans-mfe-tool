@@ -18,6 +18,10 @@
       "types": "./src/angular.ts",
       "default": "./src/angular.ts"
     },
+    "./solid": {
+      "types": "./src/solid.ts",
+      "default": "./src/solid.ts"
+    },
     "./package.json": "./package.json"
   }
 }

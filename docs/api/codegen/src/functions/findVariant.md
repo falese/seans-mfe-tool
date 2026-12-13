@@ -8,7 +8,7 @@
 
 > **findVariant**(`id`): [`CodegenVariant`](../interfaces/CodegenVariant.md) \| `undefined`
 
-Defined in: [packages/codegen/src/variants/index.ts:41](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L41)
+Defined in: [packages/codegen/src/variants/index.ts:43](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/variants/index.ts#L43)
 
 Look up a variant by id — registered first, then built-in.
 

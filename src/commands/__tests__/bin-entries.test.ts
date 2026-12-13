@@ -38,7 +38,6 @@ describe('bin entries (issue #90)', () => {
     const target = typeof commands === 'string' ? commands : commands.target
     expect(target).toBe('./dist/commands')
     expect(pkg.oclif.plugins).toContain('@oclif/plugin-help')
-    expect(pkg.oclif.plugins).toContain('@oclif/plugin-plugins')
   })
 
   it('bin/seans-mfe-tool.js is deleted (A7 cut-over complete)', () => {

@@ -8,9 +8,15 @@
 
 > **renderSharedEntries**(`deps`, `indent`): `string`
 
-Defined in: [packages/codegen/src/dependencies.ts:166](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L166)
+Defined in: [packages/codegen/src/dependencies.ts:237](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L237)
 
 Render module-federation `shared` entries (no trailing comma).
+
+A subpath key (`solid-js/web`) also gets a `version`, read from its
+package's own package.json when the config is evaluated. Federation takes a
+shared module's version from the nearest package.json, and a subpath's —
+`solid-js/web/package.json` — has none, so without this the share cannot be
+version-matched and rspack warns on every build (ADR-130).
 
 ## Parameters
 

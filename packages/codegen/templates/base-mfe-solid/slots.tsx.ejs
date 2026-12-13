@@ -1,0 +1,74 @@
+/**
+ * Slot contract for <%= name %> — GENERATED from mfe-manifest `providesSlots`.
+ * Do not edit: regenerate after changing the manifest.
+ *
+ * Three-layer split (ADR-067): this file is the DATA layer — the manifest
+ * mirrored into code and bound to the framework-free contract logic in
+ * @seans-mfe-tool/runtime. Matching and the declare-before-register guard
+ * live there, once; the DeclaredSlot below is thin Solid sugar with no logic
+ * of its own. Ids are assigned names, never positions (ADR-066); renaming one
+ * is a manifest diff — a contract change, not an incidental string edit.
+ */
+import { onCleanup, splitProps, type JSX } from 'solid-js';
+import { Dynamic } from 'solid-js/web';
+import { createSlotContract } from '@seans-mfe-tool/runtime';
+import type { ProvidedSlotDeclaration } from '@seans-mfe-tool/runtime';
+
+/** The manifest's providesSlots section, mirrored into code. */
+export const PROVIDED_SLOTS: readonly ProvidedSlotDeclaration[] = [
+<%_ providesSlots.forEach(function(slot) { _%>
+  { id: <%- JSON.stringify(slot.id) %><% if (slot.description) { %>, description: <%- JSON.stringify(slot.description) %><% } %> },
+<%_ }); _%>
+] as const;
+
+/** This MFE's slot contract: matching + declare-before-register guard. */
+export const slotContract = createSlotContract(PROVIDED_SLOTS);
+
+/**
+ * The ids this MFE may register (ADR-072). Renaming a slot in the manifest
+ * makes every stale use site a compile error instead of a runtime throw.
+ * A `{param}` segment becomes `${string}`, so a keyed id type-checks by
+ * interpolation: `` `berth.${berthId}` ``.
+ *
+ * Looser than the runtime matcher by necessity — TypeScript cannot express
+ * "a string with no dot" — so `assertDeclared()` remains the backstop.
+ */
+export type DeclaredSlotId = <%- declaredSlotIdUnion %>;
+
+export interface DeclaredSlotProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'id' | 'ref'> {
+  /** The slot id to register — must be one this manifest declares. */
+  id: DeclaredSlotId;
+  /**
+   * The host-supplied registration callback (ADR-058), delivered to this MFE
+   * through its render props by the LayoutManager adaptor. Optional so the
+   * component renders inert in standalone/dev mode — undeclared ids still
+   * fail fast either way.
+   */
+  provideSlot?: (slotId: string, element: HTMLElement | null) => void;
+  /** Element to render as the region. Defaults to `div`. */
+  as?: keyof JSX.IntrinsicElements;
+}
+
+/**
+ * A named region this MFE contributes to the host layout (ADR-072).
+ *
+ * The Solid counterpart of the React lane's DeclaredSlot: the element is
+ * registered once through its ref when it is created, and unregistered
+ * (`null`) when the owning scope is disposed — the two calls React's ref
+ * callback makes on mount and unmount. A Solid component body runs once, so
+ * `id` is read at mount; render a new DeclaredSlot to provide a different id.
+ */
+export function DeclaredSlot(props: DeclaredSlotProps): JSX.Element {
+  const [local, rest] = splitProps(props, ['id', 'provideSlot', 'as', 'children']);
+  slotContract.assertDeclared(local.id);
+
+  const register = (element: HTMLElement | null): void =>
+    slotContract.register(local.provideSlot, local.id, element);
+  onCleanup(() => register(null));
+
+  return (
+    <Dynamic component={local.as ?? 'div'} {...rest} ref={register} data-declared-slot={local.id}>
+      {local.children}
+    </Dynamic>
+  );
+}

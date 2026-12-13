@@ -22,6 +22,14 @@ describe('loadFrameworkPlugin', () => {
     expect(plugin.bundler).toBe('webpack');
   });
 
+  it('resolves the solid plugin (ADR-130)', () => {
+    const plugin = loadFrameworkPlugin('solid');
+    expect(plugin).toBeInstanceOf(BaseFrameworkPlugin);
+    expect(plugin.id).toBe('solid-rspack');
+    expect(plugin.framework).toBe('solid');
+    expect(plugin.bundler).toBe('rspack');
+  });
+
   it('throws ValidationError for unknown framework', () => {
     expect(() => loadFrameworkPlugin('vue')).toThrow(ValidationError);
     expect(() => loadFrameworkPlugin('vue')).toThrow(/not available/);
@@ -46,5 +54,6 @@ describe('loadFrameworkPlugin', () => {
   it('returns plugins with correct default ports', () => {
     expect(loadFrameworkPlugin('react').defaultPort).toBe(3001);
     expect(loadFrameworkPlugin('angular').defaultPort).toBe(3101);
+    expect(loadFrameworkPlugin('solid').defaultPort).toBe(3201);
   });
 });

@@ -37,6 +37,14 @@ describe('resolveFrameworkVariant', () => {
       expect(resolveFrameworkVariant(manifest({ bundler: 'webpack' })).framework).toBe('angular');
     });
 
+    it('resolves solid to its own variant, not React (ADR-130)', () => {
+      expect(resolveFrameworkVariant(manifest({ framework: 'solid' }))).toEqual({
+        framework: 'solid',
+        bundler: 'rspack',
+        templateVariant: 'solid-rspack',
+      });
+    });
+
     it('falls back to react when neither field is present', () => {
       expect(resolveFrameworkVariant(manifest({})).framework).toBe('react');
     });
@@ -47,7 +55,7 @@ describe('resolveFrameworkVariant', () => {
     // names an uninstalled framework must say so; resolving it to React
     // generates a complete, working, WRONG MFE — rspack config, .tsx entry
     // points and all — from a manifest that asked for something else.
-    it.each(['vue', 'svelte', 'solid'])(
+    it.each(['vue', 'svelte', 'qwik'])(
       'does not silently substitute a built-in plugin for "%s"',
       (framework) => {
         expect(() => resolveFrameworkVariant(manifest({ framework }))).toThrow(ValidationError);

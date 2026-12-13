@@ -47,7 +47,7 @@ cd examples/meridian-station/<mfe>
 npm install --legacy-peer-deps --no-audit --no-fund
 rm -rf node_modules/@seans-mfe-tool/runtime
 cp -r ../../../dist/runtime node_modules/@seans-mfe-tool/runtime
-npx rspack build            # React MFEs (console, crew-services, concourse, arrivals, shell)
+npx rspack build            # React and Solid MFEs (console, crew-services, concourse, arrivals, ledger, shell)
 npx ng build --configuration production   # Angular MFEs
 npx mesh build              # every MFE with a BFF: server.ts imports ./.mesh
 
@@ -70,6 +70,7 @@ npx mesh build              # every MFE with a BFF: server.ts imports ./.mesh
 ./scripts/open.sh crew           # CrewRoster + PayStatus (MCP-built MFE)
 ./scripts/open.sh concourse      # MarketDirectory — three conventions, one screen
 ./scripts/open.sh arrivals       # VesselRegistry → main, PassengerManifest → status (tests generated, ADR-129)
+./scripts/open.sh ledger         # TariffLedger → main, ReceivablesSummary → status (Solid, ADR-130)
 ./scripts/dock.sh b3             # re-fire one keyed berth tile (ADR-069)
 ```
 

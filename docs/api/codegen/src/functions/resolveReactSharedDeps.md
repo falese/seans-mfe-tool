@@ -8,11 +8,9 @@
 
 > **resolveReactSharedDeps**(`manifest`): `Record`\<`string`, `string`\>
 
-Defined in: [packages/codegen/src/dependencies.ts:148](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L148)
+Defined in: [packages/codegen/src/dependencies.ts:206](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L206)
 
-Module-federation `shared` deps for a React MFE (#294): framework singletons
-plus the design-system — NOT arbitrary runtime libs, which are usually wrong
-to force into a single shared instance.
+The React lane's `shared` deps — `resolveFrameworkSharedDeps(manifest, 'react')`.
 
 ## Parameters
 

@@ -8,7 +8,7 @@
 
 > **resolveNeededMeshPluginsAndTransforms**(`manifest`): `object`
 
-Defined in: [packages/codegen/src/dependencies.ts:113](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L113)
+Defined in: [packages/codegen/src/dependencies.ts:160](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/dependencies.ts#L160)
 
 Which optional Mesh plugins/transforms a manifest's `data:`/`performance:`
 config implies (ADR-027). Feeds `extractManifestVars`, which decides what

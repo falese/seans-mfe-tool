@@ -184,8 +184,9 @@ the core CLI).
 cd my-plugin
 npm install
 
-# Link into the CLI for local testing
-seans-mfe-tool plugins link ../my-plugin
+# Link into the CLI for local testing (build it first: the link loads it
+# from this directory and installs nothing — ADR-131)
+seans-mfe-tool plugins:link ../my-plugin
 
 # Verify your topic appears
 seans-mfe-tool --help

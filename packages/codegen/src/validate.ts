@@ -14,7 +14,12 @@
 
 import { findUnreferencedSlots, type SourceFile } from '@seans-mfe/dsl';
 import type { DSLManifest, LifecycleHook } from '@seans-mfe/dsl';
-import { DEPENDENCY_VERSIONS, resolveClientDependencies } from './unified-generator';
+import {
+  DEPENDENCY_VERSIONS,
+  resolveClientDependencies,
+  frameworkSharedSingletons,
+  packageNameOf,
+} from './unified-generator';
 import { snakeCase } from './rust-naming';
 import {
   PLATFORM_MIGRATIONS,
@@ -279,12 +284,11 @@ export function validateMfeConsistency(input: MfeValidationInput): MfeValidation
   // Every federation `shared` key must be a declared dependency, and framework
   // singletons must share the platform version.
   checked.push('shared-declared', 'shared-version-sync');
-  const frameworkVersions: Record<string, string> = {
-    react: DEPENDENCY_VERSIONS.react.react,
-    'react-dom': DEPENDENCY_VERSIONS.react.reactDom,
-  };
+  const frameworkVersions = frameworkSharedSingletons(framework);
   for (const entry of sharedEntries) {
-    if (packageDependencies[entry.name] === undefined) {
+    // A share key is a module specifier; `solid-js/web` is declared by
+    // declaring `solid-js` (ADR-130).
+    if (packageDependencies[packageNameOf(entry.name)] === undefined) {
       issues.push({
         rule: 'shared-declared',
         package: entry.name,

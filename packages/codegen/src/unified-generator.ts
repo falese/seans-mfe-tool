@@ -61,6 +61,7 @@ import {
   type GeneratorDiagnostic,
 } from './file-plan';
 import {
+  BUILTIN_VARIANTS,
   findVariant,
   reactRspack,
   featureSpecs,
@@ -130,20 +131,22 @@ export function resolveFrameworkName(manifest: DSLManifest): string {
 
 /**
  * Built-in variant fallback: reproduces exactly what loadFrameworkPlugin()
- * returns for the two shipped plugins (react-rspack, angular-webpack), using
- * the same resolution rule (explicit `framework`, else `bundler:'webpack'`
- * selects Angular). Keeps the generator independently runnable/testable
- * without importing the framework loader (ADR-036, ADR-061).
+ * returns for the shipped plugins (react-rspack, angular-webpack,
+ * solid-rspack), using the same name rule (explicit `framework`, else
+ * `bundler:'webpack'` selects Angular). Keeps the generator independently
+ * runnable/testable without importing the framework loader (ADR-036, ADR-061).
  */
 export function deriveBuiltinVariant(manifest: DSLManifest): FrameworkVariant {
   // Reads the author's name, then answers a narrower question: which BUILT-IN
-  // trio. Collapsing everything non-Angular to React is correct HERE — there
-  // are two built-ins and this is the no-plugin fallback — and wrong anywhere
-  // that still has to honour the name the author wrote. That is why the name
-  // rule is `resolveFrameworkName` and only the trio is decided below.
-  return resolveFrameworkName(manifest) === 'angular'
-    ? { framework: 'angular', bundler: 'webpack', templateVariant: 'angular-webpack' }
-    : { framework: 'react', bundler: 'rspack', templateVariant: 'react-rspack' };
+  // trio. Collapsing an unknown name to React is correct HERE — this is the
+  // no-plugin fallback — and wrong anywhere that still has to honour the name
+  // the author wrote. That is why the name rule is `resolveFrameworkName` and
+  // only the trio is decided below. Looked up in BUILTIN_VARIANTS by
+  // framework rather than compared against a literal, so a built-in added
+  // there is selected here without an edit (ADR-093).
+  const name = resolveFrameworkName(manifest);
+  const builtin = BUILTIN_VARIANTS.find((v) => v.framework === name) ?? reactRspack;
+  return { framework: builtin.framework, bundler: builtin.bundler, templateVariant: builtin.id };
 }
 
 export interface GeneratedFile {

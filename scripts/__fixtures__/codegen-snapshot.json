@@ -2668,6 +2668,143 @@
     ]
   },
   {
+    "manifestDir": "meridian-station/meridian-ledger",
+    "framework": "solid",
+    "bundler": "rspack",
+    "preservedCapabilities": [
+      "ReceivablesSummary",
+      "TariffLedger"
+    ],
+    "fileCount": 25,
+    "files": [
+      {
+        "path": "<cwd>/__mocks__/fileMock.js",
+        "overwrite": false,
+        "sha256": "8bc4a42f32769be0684c6d94bb734c1c49a9d551a8e9ea39cd43f242814c4720"
+      },
+      {
+        "path": "<cwd>/.dockerignore",
+        "overwrite": true,
+        "sha256": "d7e2e98d41493b2c5b355d75b69b93f0ceb593208a578e0da2477acfd3751253"
+      },
+      {
+        "path": "<cwd>/.gitignore",
+        "overwrite": true,
+        "sha256": "132c50ea04330f1adf017827f21a5ab9e3b1bb9d5ca1e0472f896be6522d3537"
+      },
+      {
+        "path": "<cwd>/.meshrc.yaml",
+        "overwrite": true,
+        "sha256": "f2884f81d01db9c481dc28336051608049bdb40f8827ee442d85a2138e82ec9b"
+      },
+      {
+        "path": "<cwd>/docker-compose.yaml",
+        "overwrite": false,
+        "sha256": "33f12b17b44ac7c550a91df165d9f3249881834b39e63093f6c9f33375ff477b"
+      },
+      {
+        "path": "<cwd>/Dockerfile",
+        "overwrite": false,
+        "sha256": "cdc5e1646c38d30d630ee3f354c46604a0e8f73351cf009b98ff9ef0c7274971"
+      },
+      {
+        "path": "<cwd>/package.json",
+        "overwrite": false,
+        "sha256": "27498e997cc269b937bebab24e3641aa47445f975a0ca8eaa87d6e2a16eea0c2"
+      },
+      {
+        "path": "<cwd>/public/favicon.ico",
+        "overwrite": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "<cwd>/public/index.html",
+        "overwrite": true,
+        "sha256": "05b56f717e7bf0a29d6a59414839383303e7685b1ad68d043c3ad8c26fbc31a7"
+      },
+      {
+        "path": "<cwd>/README.md",
+        "overwrite": false,
+        "sha256": "d21071abd601c3fde3e804ae556cfaedd5dae42514d2e999c188900f50dbcaef"
+      },
+      {
+        "path": "<cwd>/rspack.config.js",
+        "overwrite": false,
+        "sha256": "a2224945c20515b6c2ab44bf8bd8269c9003f389860025726d384b651ee09e7a"
+      },
+      {
+        "path": "<cwd>/server.ts",
+        "overwrite": true,
+        "sha256": "8dfe58c0cf46b9a565825c5db0ab7a43b3f1e9e80b642a1d7d82fd05d13f1abc"
+      },
+      {
+        "path": "<cwd>/src/App.tsx",
+        "overwrite": false,
+        "sha256": "a4cba044e0925cbf3e8dfd3bfe10d7fe99a8d31a92290899817510db0a1618b3"
+      },
+      {
+        "path": "<cwd>/src/index.tsx",
+        "overwrite": false,
+        "sha256": "8fbe6b5ab00b90d8bd6ebda98f360cad249db0f58948c251736e3937254e7e72"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/bootstrap.ts",
+        "overwrite": true,
+        "sha256": "55866a03aff69afaf64aa8271db8ae042ac9ba21fc7aa63e01a2d2348db2be6b"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/mfe.test.ts",
+        "overwrite": true,
+        "sha256": "f0dff876cfcb5e5bc22a9397854da80b632af1fc67235199c8d3544bc132ef7a"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/mfe.ts",
+        "overwrite": true,
+        "sha256": "1f2adf9cefd9b0691e94512b55e6040dacfea70798e9af6a08f5450db9812371"
+      },
+      {
+        "path": "<cwd>/src/platform/base-mfe/types.ts",
+        "overwrite": true,
+        "sha256": "7409a9bab4c3fdf9235af8a1fc26754aeb8d1018784a07715a55985f7cf4877a"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/bff.test.ts",
+        "overwrite": true,
+        "sha256": "6509d229513851c30c6a6b4058d38a69b9c159e892fc103fa57894dbed956b65"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/bff.ts",
+        "overwrite": true,
+        "sha256": "9f8b366dd01810a28f629e569ee9fad16db7de44e384f2f7a14a3115c01b8460"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/mesh-context.js",
+        "overwrite": true,
+        "sha256": "ed17f266824690c9b7efe4123ca4cece150b934947712cd7f1be5a20abf92802"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/mock-switch.js",
+        "overwrite": true,
+        "sha256": "f7f18b1dca25addbbdd97f92508300b948c7147dbf2e78304be4bfa50b29c338"
+      },
+      {
+        "path": "<cwd>/src/platform/bff/mocks.json",
+        "overwrite": false,
+        "sha256": "5abeecdb84ddf4d9a1530339ac5e6dac1ec8cd53562ccd587440de87bb10333f"
+      },
+      {
+        "path": "<cwd>/src/remote.tsx",
+        "overwrite": true,
+        "sha256": "1418ee750e2afae80a68f6bcccd9ea9174fbcc23485907bfb719e35a31aeb13b"
+      },
+      {
+        "path": "<cwd>/tsconfig.json",
+        "overwrite": false,
+        "sha256": "1a30e85cf57a4c18fd5e3c2cfd655ad9e74ddaccfdcc9f571978de682ffe7e16"
+      }
+    ]
+  },
+  {
     "manifestDir": "meridian-station/meridian-life-support",
     "framework": "angular",
     "bundler": "webpack",

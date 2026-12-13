@@ -8,7 +8,7 @@
 
 > **generateEndpoints**(`name`, `port`): `Pick`\<[`DSLManifest`](../type-aliases/DSLManifest.md), `"endpoint"` \| `"remoteEntry"` \| `"discovery"`\>
 
-Defined in: [packages/dsl/src/parser.ts:286](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/parser.ts#L286)
+Defined in: [packages/dsl/src/parser.ts:299](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/parser.ts#L299)
 
 Generate endpoint URLs from name and port
 

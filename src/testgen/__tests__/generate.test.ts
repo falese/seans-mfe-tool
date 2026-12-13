@@ -193,6 +193,20 @@ describe('generateTests', () => {
     expect(await fs.readFile(path.join(f.mfe, 'src/features/DockingBoard/DockingBoard.characterization.test.ts'), 'utf8')).toContain("import DockingBoard from './DockingBoard.component';");
   });
 
+  it('writes a Solid capability\'s alone test for @solidjs/testing-library (ADR-130)', async () => {
+    await fs.outputFile(
+      path.join(f.mfe, 'mfe-manifest.yaml'),
+      yaml.dump({ name: 'ops-docking', framework: 'solid', capabilities: [{ DockingBoard: { type: 'domain' } }, { load: { type: 'platform' } }] })
+    );
+    const r = await run();
+    expect(r.alone).toEqual([{ capability: 'DockingBoard', cases: 1 }]);
+    const test = 'src/features/DockingBoard/DockingBoard.characterization.test.tsx';
+    expect(r.written).toContain(test);
+    const source = await fs.readFile(path.join(f.mfe, test), 'utf8');
+    expect(source).toContain("from '@solidjs/testing-library'");
+    expect(source).toContain("import { DockingBoard } from './DockingBoard';");
+  });
+
   it('removes what it no longer generates, unless a developer changed it', async () => {
     await run();
     const baseline = path.join(f.mfe, 'e2e/characterization/baselines/tour-0-DockingBoard.png');
@@ -315,12 +329,12 @@ describe('testTarget', () => {
     ]);
   });
 
-  it('renders capabilities alone in React and Angular, and says why not in a framework with no lane', () => {
-    for (const framework of ['react', 'angular', undefined]) {
+  it('renders capabilities alone in React, Angular and Solid, and says why not in a framework with no lane', () => {
+    for (const framework of ['react', 'angular', 'solid', undefined]) {
       expect(testTarget({ name: 'x', framework, capabilities: [{ A: { type: 'domain' } }] }).capabilities[0].notAlone).toBeUndefined();
     }
     expect(testTarget({ name: 'x', framework: 'vue', capabilities: [{ A: { type: 'domain' } }] }).capabilities[0].notAlone).toBe(
-      'no alone lane for vue yet (React and Angular have one); its journey spec and its pack hold it, recorded through the capability host'
+      'no alone lane for vue yet (React, Angular and Solid have one); its journey spec and its pack hold it, recorded through the capability host'
     );
   });
 });

@@ -3,13 +3,14 @@
  * escapes a template literal can silently eat (`\d` inside one is `d`) checked.
  */
 import * as ts from 'typescript';
-import { aloneTestSource, angularAloneTestSource, connectorTestSource, contractTestSource, journeySpecSource, playwrightConfigSource, SCHEMA_CHECK } from '../emit';
+import { aloneTestSource, angularAloneTestSource, solidAloneTestSource, connectorTestSource, contractTestSource, journeySpecSource, playwrightConfigSource, SCHEMA_CHECK } from '../emit';
 import { RECORDED_NETWORK } from '../harness';
 import { consoleKey } from '../pack';
 
 const files: Record<string, string> = {
   'alone.test.tsx': aloneTestSource('CargoManifest', 'http://localhost:5090'),
   'alone.angular.test.ts': angularAloneTestSource('CargoManifest', 'http://localhost:5180'),
+  'alone.solid.test.tsx': solidAloneTestSource('CargoManifest', 'http://localhost:5280'),
   'journeys.spec.ts': journeySpecSource('meridian-ops-cargo', 'http://localhost:5090'),
   'playwright.config.ts': playwrightConfigSource({ width: 1440, height: 900 }),
   'contract.test.ts': contractTestSource('meridian-ops-cargo'),
@@ -34,8 +35,15 @@ describe('generated sources', () => {
     expect(files['alone.test.tsx']).toContain('/not wrapped in act\\(/');
   });
 
+  it('renders a Solid capability through @solidjs/testing-library, as a thunk', () => {
+    const solid = files['alone.solid.test.tsx'];
+    expect(solid).toContain("import { cleanup, render, waitFor } from '@solidjs/testing-library';");
+    expect(solid).toContain('render(() => <CargoManifest {...(c.props ?? {})} />)');
+    expect(solid).not.toMatch(/from 'react'/);
+  });
+
   it('reads its data with fs, so no MFE needs resolveJsonModule', () => {
-    for (const name of ['alone.test.tsx', 'alone.angular.test.ts', 'contract.test.ts', 'connector.contract.ts', 'spec.contract.ts']) expect(files[name]).not.toMatch(/^import \w+ from '[^']+\.json';/m);
+    for (const name of ['alone.test.tsx', 'alone.angular.test.ts', 'alone.solid.test.tsx', 'contract.test.ts', 'connector.contract.ts', 'spec.contract.ts']) expect(files[name]).not.toMatch(/^import \w+ from '[^']+\.json';/m);
   });
 
   it('renders each case with the props it was recorded with, in both lanes', () => {

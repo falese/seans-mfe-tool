@@ -8,7 +8,7 @@
 
 > **ValidationSeverity** = `"error"` \| `"warning"`
 
-Defined in: [packages/codegen/src/validate.ts:81](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L81)
+Defined in: [packages/codegen/src/validate.ts:86](https://github.com/falese/seans-mfe-tool/blob/main/packages/codegen/src/validate.ts#L86)
 
 `error` fails validation; `warning` reports and does not.
 

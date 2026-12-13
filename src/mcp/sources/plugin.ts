@@ -25,7 +25,7 @@ interface OclifConfig {
 
 /**
  * Returns the path to the user-level oclif data directory where installed
- * plugins are stored by @oclif/plugin-plugins.
+ * plugins are stored by plugins:install (ADR-131).
  */
 function getOclifDataDir(cliName: string): string {
   return path.join(os.homedir(), '.local', 'share', cliName);

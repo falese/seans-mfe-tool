@@ -30,7 +30,7 @@ import {
   resolveRuntimeExtraDeps,
   resolveClientDependencies,
   resolveNeededMeshPluginsAndTransforms,
-  resolveReactSharedDeps,
+  resolveFrameworkSharedDeps,
   renderJsonDependencyLines,
   renderSharedEntries,
 } from './dependencies';
@@ -132,8 +132,10 @@ export function extractManifestVars(
     handlerSources: [] as RenderHandlerSource[], // ADR-040 — overwritten in generateAllFiles
 
     // Codegen variant selection — injected (ADR-061), read back by generateAllFiles.
-    framework: variant.framework as 'react' | 'angular',
-    bundler: variant.bundler as 'rspack' | 'webpack',
+    // Open strings, as FrameworkSchema is (ADR-036, #181): the old
+    // `'react' | 'angular'` cast was already false for third-party frameworks.
+    framework: variant.framework,
+    bundler: variant.bundler,
     templateVariant: variant.templateVariant,
 
     // NEW: Dependency versions for templates (ADR-027)
@@ -146,7 +148,10 @@ export function extractManifestVars(
       resolveClientDependencies(manifest, variant.framework),
       '    '
     ),
-    rspackSharedEntries: renderSharedEntries(resolveReactSharedDeps(manifest), '        '),
+    rspackSharedEntries: renderSharedEntries(
+      resolveFrameworkSharedDeps(manifest, variant.framework),
+      '        '
+    ),
     angularExtraDependencyLines: (() => {
       if (variant.framework !== 'angular') return '';
       const extras = {
