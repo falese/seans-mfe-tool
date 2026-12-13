@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How the SMT front end works</title>
-<meta name="claude:search" content="A complete, recorded walkthrough of the seans-mfe-tool (SMT) micro-frontend front end: the shell and LayoutManager, the control plane (registry rules and daemon) over one WebSocket, how a click becomes a STATE_UPDATE and a placement, how a slot is mounted into the DOM, and how React, Angular, Solid, Qwik and Rust compiled to WebAssembly each render into it. Covers the boot sequence, the BaseMFE lifecycle and its ten capabilities, generated MFE files, the per-MFE GraphQL BFF, provided slots, the per-address and per-scope queues, teardown, failure fallback, shared dependencies and the public DOM contract. Built from a MutationObserver and WebSocket recording of the Meridian Station demo.">
+<title>How SMT works</title>
+<meta name="claude:search" content="How seans-mfe-tool (SMT) works, architecture first: the platform draws its contract at a DOM element, mount(element, {capability, props}) returning unmount, so React, Angular, Solid, Qwik and Rust compiled to WebAssembly compose into one page. Explains the five separated concerns (placement by control-plane rules, delivery by remoteEntry, mounting, lifecycle and capabilities, communication and per-feature BFFs), the full contract surface, what adding a framework costs, where the line sits compared with iframes and same-framework component sharing, and what it enables. Part 2 is a recorded walkthrough of the Meridian Station demo: boot, clicks, mounting, each framework, teardown and the DOM contract.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -144,23 +144,234 @@ th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);
 th{font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .ink th{color:light-dark(#9fc3d0,#3d5a66)}.ink td,.ink th{border-color:light-dark(#1f4d5e,#a9cdd9)}
 .tw{overflow-x:auto}
+
+/* architecture part */
+.concerns{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:26px}
+.concerns .card{position:relative;padding-top:22px}
+.concerns .cn{font:700 40px/1 "Space Grotesk",sans-serif;color:var(--pink);display:block;margin-bottom:10px}
+.concerns .own{font-size:13px;color:var(--mute);margin-bottom:10px}
+.concerns .why{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.surface{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:22px}
+.surface .sn{display:block;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pink);margin-bottom:6px}
+.surface pre.msg{height:calc(100% - 24px)}
+.compare{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:22px}
+.compare .own{font-size:13px;color:var(--mute);margin-bottom:8px}
+.compare .card.on{outline:3px solid var(--pink)}
+.enable{display:grid;gap:22px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:24px}
+.enable div{border-top:3px solid var(--pink);padding-top:12px}
+.enable p{font-size:15px}
+.enable .pf{display:block;margin-top:8px;color:var(--bg);opacity:.95}
+.bars{margin-top:14px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;align-items:center}
+.bar span{font-size:15px}
+.bar i{display:block;height:30px;border-radius:4px;background:var(--pink);position:relative;min-width:4px}
+.bar i b{position:absolute;left:calc(100% + 8px);top:5px;font:700 14px Inter,sans-serif;font-style:normal;white-space:nowrap}
+.bar.core i{background:var(--bg)}.bar.core i b{left:10px;color:var(--ink)}
 </style>
 </head>
 <body>
 
-<!-- 00 HERO -->
+<!-- ═══════════ PART 1 · ARCHITECTURE ═══════════ -->
 <section class="band">
 <div class="wrap">
-  <span class="kick">seans-mfe-tool · the front end, recorded</span>
-  <h1>How the SMT front end works</h1>
-  <p class="lede">One page, five web technologies: React, Angular, Solid, Qwik and Rust compiled to WebAssembly. None of them knows the others exist. This explainer follows the Meridian Station demo from a cold page load to a running console. It uses a MutationObserver and a WebSocket recording of the real thing, plus the code that produced each change.</p>
+  <span class="kick">seans-mfe-tool · architecture</span>
+  <h1>How SMT works</h1>
+  <p class="lede" style="font-size:21px;color:var(--ink);max-width:40ch;margin-top:18px">SMT draws its contract at the one thing every UI technology shares: <b style="color:var(--pink)">a DOM element</b>.</p>
+  <p class="lede">Everything above that line belongs to the platform and doesn't depend on any framework: what goes where, how code arrives, how it behaves, how it talks. Everything below it belongs to whichever framework the team picked. A feature only has to know how to render into a node it's handed and how to stop. So React, Angular, Solid, Qwik and Rust compiled to WebAssembly all compose into one page, and none of them knows the others exist.</p>
+  <figure style="margin-top:28px">
+    <div class="dia"><svg viewBox="0 0 1000 560" role="img" aria-label="Above the line: placement, delivery, behaviour, communication and data, owned by the platform. The line: mount into an element and return unmount. Below the line: React, Angular, Solid, Qwik and Rust, each with a small adapter rendering into its element.">
+      <text class="sub" x="0" y="20" style="font-weight:600;letter-spacing:.06em">THE PLATFORM · FRAMEWORK-FREE · WRITTEN ONCE</text>
+      <g>
+        <rect class="box" x="0" y="34" width="238" height="150" rx="12"/>
+        <text class="lbl" x="18" y="64">Placement</text>
+        <text class="sub" x="18" y="86">what goes where, and when</text>
+        <text class="mon" x="18" y="118">when: meridian.open.crew</text>
+        <text class="mon" x="18" y="138">place: CrewRoster</text>
+        <text class="mon" x="18" y="158">  into: console/main</text>
+      </g>
+      <g>
+        <rect class="box" x="254" y="34" width="238" height="150" rx="12"/>
+        <text class="lbl" x="272" y="64">Delivery</text>
+        <text class="sub" x="272" y="86">how the code reaches the page</text>
+        <text class="mon" x="272" y="118">remoteEntry.js</text>
+        <text class="mon" x="272" y="138">globalThis[scope]</text>
+        <text class="mon" x="272" y="158">  .get('./App')</text>
+      </g>
+      <g>
+        <rect class="box" x="508" y="34" width="238" height="150" rx="12"/>
+        <text class="lbl" x="526" y="64">Behaviour</text>
+        <text class="sub" x="526" y="86">lifecycle, errors, telemetry</text>
+        <text class="mon" x="526" y="118">load → ready → rendering</text>
+        <text class="mon" x="526" y="138">10 capabilities</text>
+        <text class="mon" x="526" y="158">hooks from the manifest</text>
+      </g>
+      <g>
+        <rect class="box" x="762" y="34" width="238" height="150" rx="12"/>
+        <text class="lbl" x="780" y="64">Talk &amp; data</text>
+        <text class="sub" x="780" y="86">messages and backends</text>
+        <text class="mon" x="780" y="118">state ↑ · placements ↓</text>
+        <text class="mon" x="780" y="138">one socket, per-slot channel</text>
+        <text class="mon" x="780" y="158">own BFF per feature</text>
+      </g>
+      <!-- the line -->
+      <rect x="0" y="222" width="1000" height="64" rx="10" fill="#ff2e7e"/>
+      <text x="22" y="252" style="fill:#fff;font:700 20px 'JetBrains Mono',monospace">mount(element, { capability, props }) → unmount()</text>
+      <text x="22" y="274" style="fill:#fff;font:14px Inter,sans-serif;opacity:.92">The whole contract between the platform and a framework. The platform owns the element; the framework owns what is inside it.</text>
+      <text class="sub" x="0" y="320" style="font-weight:600;letter-spacing:.06em">THE FRAMEWORKS · ONE SMALL ADAPTER EACH · EVERYTHING ELSE IS THE TEAM'S</text>
+      <g style="font:13px Inter,sans-serif">
+        <g><rect x="0" y="334" width="186" height="210" rx="12" fill="var(--react)" opacity=".16"/><rect x="0" y="334" width="186" height="6" rx="3" fill="var(--react)"/>
+          <text class="lbl" x="16" y="370">React</text><text class="mon" x="16" y="396">createRoot(el)</text><text class="mon" x="16" y="416">root.unmount()</text><text class="sub" x="16" y="450">adapter</text><text x="16" y="480" style="fill:currentColor;font:700 28px 'Space Grotesk',sans-serif">157</text><text class="sub" x="16" y="502">lines</text></g>
+        <g><rect x="203" y="334" width="186" height="210" rx="12" fill="var(--angular)" opacity=".16"/><rect x="203" y="334" width="186" height="6" rx="3" fill="var(--angular)"/>
+          <text class="lbl" x="219" y="370">Angular</text><text class="mon" x="219" y="396">appRef.bootstrap(C,el)</text><text class="mon" x="219" y="416">appRef.destroy()</text><text class="sub" x="219" y="450">adapter</text><text x="219" y="480" style="fill:currentColor;font:700 28px 'Space Grotesk',sans-serif">221</text><text class="sub" x="219" y="502">lines</text></g>
+        <g><rect x="406" y="334" width="186" height="210" rx="12" fill="var(--solid)" opacity=".16"/><rect x="406" y="334" width="186" height="6" rx="3" fill="var(--solid)"/>
+          <text class="lbl" x="422" y="370">Solid</text><text class="mon" x="422" y="396">render(() =&gt; C, el)</text><text class="mon" x="422" y="416">dispose()</text><text class="sub" x="422" y="450">adapter</text><text x="422" y="480" style="fill:currentColor;font:700 28px 'Space Grotesk',sans-serif">197</text><text class="sub" x="422" y="502">lines</text></g>
+        <g><rect x="609" y="334" width="186" height="210" rx="12" fill="var(--qwik)" opacity=".16"/><rect x="609" y="334" width="186" height="6" rx="3" fill="var(--qwik)"/>
+          <text class="lbl" x="625" y="370">Qwik</text><text class="mon" x="625" y="396">mountQwik(el, C)</text><text class="mon" x="625" y="416">cleanup()</text><text class="sub" x="625" y="450">adapter</text><text x="625" y="480" style="fill:currentColor;font:700 28px 'Space Grotesk',sans-serif">169</text><text class="sub" x="625" y="502">lines</text></g>
+        <g><rect x="812" y="334" width="188" height="210" rx="12" fill="var(--rust)" opacity=".16"/><rect x="812" y="334" width="188" height="6" rx="3" fill="var(--rust)"/>
+          <text class="lbl" x="828" y="370">Rust → wasm</text><text class="mon" x="828" y="396">mount(el, cap, props)</text><text class="mon" x="828" y="416">unmount(el, cap)</text><text class="sub" x="828" y="450">contract implemented</text><text x="828" y="480" style="fill:currentColor;font:700 28px 'Space Grotesk',sans-serif">native</text><text class="sub" x="828" y="502">generated crate</text></g>
+      </g>
+    </svg></div>
+    <figcaption>Above the pink line, ~3,000 lines of runtime are shared by every feature on the page. Below it, each framework contributes one adapter class that implements three methods: <code>mountComponent</code>, <code>unmount</code> and <code>getSharedDependencies</code>. Rust has no JavaScript adapter: its generated crate implements the same lifecycle natively, behind the same handle.</figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap">
+  <span class="kick">A · The design</span>
+  <h2>Five concerns, pulled apart, each with its own contract</h2>
+  <p class="m">Most micro-frontend setups put these five things in one place, usually inside the host application. That's where framework lock-in comes from: if the host decides placement by importing components, the components have to speak the host's framework. SMT gives each concern its own owner and its own contract. Only one of the five contracts touches a framework, and it stops at the element.</p>
+  <div class="concerns">
+    <div class="card"><span class="cn">1</span><h3>Placement</h3><p class="own">Owned by the <b>control plane</b>, outside every app</p><p>Rules map a state to a feature and a slot. They are written in <code>control-plane.yaml</code>, compiled to <code>rules.json</code> and loaded into a registry. A state change (a click, a route, a login) triggers the matching rules, and the daemon pushes a placement to the shell.</p><p class="why"><b>So:</b> the shell imports no features. What appears where is data, and it changes without redeploying anything.</p></div>
+    <div class="card"><span class="cn">2</span><h3>Delivery</h3><p class="own">Owned by <b>each feature's build</b></p><p>A placement names a <code>remoteEntry.js</code> URL, a global scope and an export. The shell injects the script once and asks the global for <code>./App</code>. rspack and webpack emit it through Module Federation; Qwik and Rust ship a small generated entry with the same shape.</p><p class="why"><b>So:</b> the bundler is a detail of the feature. Module Federation is one way to deliver, not the architecture.</p></div>
+    <div class="card"><span class="cn">3</span><h3>Mounting</h3><p class="own">The <b>line</b>: split between platform and framework</p><p>What <code>./App</code> returns is a handle: <code>mount(element, {capability, props})</code>, resolving to <code>unmount()</code>. The platform creates the element, stamps it and clears it. The framework renders inside it.</p><p class="why"><b>So:</b> any technology that can render into a DOM node qualifies. That is all of them.</p></div>
+    <div class="card"><span class="cn">4</span><h3>Behaviour</h3><p class="own">Owned by the <b>platform runtime</b></p><p>One lifecycle state machine and ten capabilities (<code>load</code>, <code>render</code>, <code>query</code>, <code>updateControlPlaneState</code>…), defined once in <code>contracts</code>. Each capability runs the same pipeline: guard, transition, error boundary, manifest hooks, telemetry.</p><p class="why"><b>So:</b> error handling, telemetry and lifecycle hooks are identical in every framework, because no framework implements them.</p></div>
+    <div class="card"><span class="cn">5</span><h3>Talk &amp; data</h3><p class="own">Owned by <b>nobody shared</b></p><p>Features never call each other. They push state up the shell's socket through their slot's channel, and placements come back down. Each feature reads data from its own GraphQL BFF, generated from its manifest and served beside its code.</p><p class="why"><b>So:</b> there's no shared store, event bus or API client, so frameworks can't couple through the back door.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <span class="kick">B · The contract surface</span>
+  <h2>Everything a feature and the platform say to each other</h2>
+  <p>This is the whole interface, in the order a request travels. A feature written in any framework meets it through generated code; the team writes components.</p>
+  <div class="surface">
+<div><span class="sn">1 · rule</span><pre class="msg"><span class="k">when</span>: meridian.open.crew
+<span class="k">place</span>:
+  - <span class="k">capability</span>: CrewRoster
+    <span class="k">into</span>: meridian-console/main
+  - <span class="k">from</span>: meridian-crew-services-wasm
+    <span class="k">capability</span>: PayStatus
+    <span class="k">into</span>: meridian-console/status</pre></div>
+<div><span class="sn">2 · placement (socket ↓)</span><pre class="msg">{ <span class="k">mfe</span>: <span class="s">"meridian-crew-services"</span>,
+  <span class="k">capability</span>: <span class="s">"CrewRoster"</span>,
+  <span class="k">contentType</span>: <span class="s">"module-federation"</span>,
+  <span class="k">output</span>: {
+    <span class="k">remoteEntryUrl</span>: <span class="s">"…:5005/remoteEntry.js"</span>,
+    <span class="k">scope</span>: <span class="s">"meridian_crew_services"</span>,
+    <span class="k">module</span>: <span class="s">"./App"</span> },
+  <span class="k">props</span>: { <span class="k">slot</span>: <span class="s">"meridian-console/main"</span> } }</pre></div>
+<div><span class="sn">3 · delivery</span><pre class="msg"><span class="h">// any bundler, or none</span>
+globalThis[<span class="s">'meridian_crew_services'</span>] = {
+  init(shareScope) { … },
+  get(<span class="s">'./App'</span>) → () =&gt; ({
+    handles: { imperative },
+    mfe,
+  }),
+}</pre></div>
+<div><span class="sn">4 · the line</span><pre class="msg">imperative.mount(element, {
+  capability: <span class="s">'CrewRoster'</span>,
+  props: { …, hostContext, provideSlot },
+}) → Promise&lt;unmount&gt;</pre></div>
+<div><span class="sn">5 · adapter (per framework)</span><pre class="msg"><span class="k">class</span> SolidRemoteMFE <span class="k">extends</span> BaseRemoteMFE {
+  mountComponent(C, props, containerId)
+  unmount(containerId)
+  getSharedDependencies()
+}</pre></div>
+<div><span class="sn">6 · talking back (socket ↑)</span><pre class="msg">mfe.updateControlPlaneState({
+  stateKey: <span class="s">'meridian.open.ledger'</span>,
+})
+<span class="h">// → STATE_UPDATE on the slot's channel</span>
+<span class="h">// → rules fire → new placements ↓</span></pre></div>
+  </div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap two">
+  <div>
+    <span class="kick">C · Adding a framework</span>
+    <h2>A plugin, not a platform change</h2>
+    <p class="m">A framework is one plugin package (ADR-036). It brings an adapter class for the runtime, code templates for the generator, and the build commands. Nothing else in the system is told about it.</p>
+    <p class="m">This is what adding Solid and Qwik actually took, counted from the commits that added them:</p>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Solid</th><th>Qwik</th></tr></thead>
+      <tbody>
+        <tr><td>Runtime adapter</td><td>197 lines</td><td>169 lines</td></tr>
+        <tr><td>Codegen templates</td><td>13 files</td><td>17 files</td></tr>
+        <tr><td>Plugin package</td><td>152 lines</td><td>152 lines</td></tr>
+        <tr><td>Shell, control plane, layout runtime</td><td><b style="color:var(--pink)">0 lines</b></td><td><b style="color:var(--pink)">0 lines</b></td></tr>
+        <tr><td>To put one in Meridian</td><td colspan="2">A new MFE, and a rule in <code>control-plane.yaml</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h3 style="margin-top:44px">The shared core vs one framework's share</h3>
+    <div class="bars">
+      <div class="bar core"><span>Platform runtime</span><i style="width:100%"><b>2,991 lines · shared by all</b></i></div>
+      <div class="bar"><span>Angular adapter</span><i style="width:7.4%"><b>221</b></i></div>
+      <div class="bar"><span>Solid adapter</span><i style="width:6.6%"><b>197</b></i></div>
+      <div class="bar"><span>Qwik adapter</span><i style="width:5.7%"><b>169</b></i></div>
+      <div class="bar"><span>React adapter</span><i style="width:5.2%"><b>157</b></i></div>
+    </div>
+    <p class="m" style="margin-top:16px;font-size:15px">The runtime figure is the layout manager, adaptors, transport, channel, handle and base lifecycle classes in <code>packages/runtime/src</code>. A framework writes about one-fifteenth of that, and it inherits the rest.</p>
+    <p class="m" style="font-size:15px">Qwik showed where the line really is. Its optimizer can't run inside the platform, so the MFE ships its own compiled mount function and the adapter calls it. The contract didn't move to fit Qwik; Qwik fit under it.</p>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <span class="kick">D · Where the line sits</span>
+  <h2>Why the element, and not somewhere else</h2>
+  <p>Every composition approach draws a line between host and feature. Where you draw it decides what you can mix and what you give up.</p>
+  <div class="compare">
+    <div class="card"><h3>At the window</h3><p class="own">iframes</p><p>Total isolation, any technology. But each feature is a separate document: no shared layout, sizing by message passing, duplicate runtimes, and no shared session or theme without plumbing.</p></div>
+    <div class="card on"><h3>At the element</h3><p class="own">SMT</p><p>One document and one layout, so features sit side by side and nest inside each other. Any technology that can render into a node takes part. The host passes context as plain values (theme, locale, session), and each feature applies it in its own framework.</p></div>
+    <div class="card"><h3>At the component</h3><p class="own">sharing components inside one framework</p><p>The tightest integration: props, context and state flow freely. But every feature has to be written in the host's framework and version, and the host has to know the feature at build or import time.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap">
+  <span class="kick">E · What this enables</span>
+  <h2>What teams can do because of the line</h2>
+  <div class="enable">
+    <div><h3>Choose the stack per feature</h3><p class="m">Each team picks its framework and releases on its own schedule. <span class="pf">Meridian runs React, Angular, Solid, Qwik and Rust on one page.</span></p></div>
+    <div><h3>Swap by rule, not by release</h3><p class="m">Change what renders where by editing a rule. <span class="pf">Meridian's pay panel switches between React and Rust with one line in the rule: <code>from: meridian-crew-services-wasm</code>.</span></p></div>
+    <div><h3>Reuse across products</h3><p class="m">A feature registers once and any shell can place it. <span class="pf">A game built for the abc-kids app appears in Meridian when the crew goes off shift, with no rebuild.</span></p></div>
+    <div><h3>Migrate a monolith gradually</h3><p class="m">Wrap the old app as one feature, then peel domains off it one rule at a time. <span class="pf"><code>decompose:*</code> proposes the split, scaffolds the fleet and gates each step on visual and network parity.</span></p></div>
+    <div><h3>Contain failure</h3><p class="m">A broken feature shows a fallback in its own slot and escalates to the control plane, which can place an alternative; its neighbours keep running. <span class="pf">Every slot has its own error boundary, state and teardown.</span></p></div>
+    <div><h3>Keep it governed</h3><p class="m">The plumbing is generated from one manifest, so it stays consistent. <span class="pf">CI regenerates every MFE and fails on drift; breaking platform changes ship with a migration that names the file and the fix. The same manifest also emits native Swift and Rust builds.</span></p></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════ PART 2 · PROOF ═══════════ -->
+<section class="band">
+<div class="wrap">
+  <span class="kick">Part 2 · Under the hood</span>
+  <h2>Meridian Station, recorded</h2>
+  <p>Everything below was captured from the running demo with a MutationObserver and the page's WebSocket frames: the boot sequence, a click, every framework mounting and the code behind each step. Use it to check the claims above.</p>
   <div class="tabs" role="group" aria-label="Screenshot" id="shotTabs">
     <button type="button" aria-pressed="true" data-shot="xray-crew.jpg">Crew view: React + Rust/wasm</button>
     <button type="button" aria-pressed="false" data-shot="xray-operators.jpg">Operators view: Qwik</button>
   </div>
   <figure>
     <div class="shot"><img id="shot" src="xray-crew.jpg" width="1280" height="904" alt="The Meridian console with every slot outlined and labelled: the root console in React, six berth tiles in Angular, the crew roster in React and the pay exceptions panel rendered by Rust compiled to WebAssembly"></div>
-    <figcaption>The live Meridian console with every mounted slot outlined. The outlines and labels were added for this screenshot from the slots' own <code>data-smt-*</code> attributes. Click a tile and the main and status slots change hands; the rest stays put.</figcaption>
+    <figcaption>The live Meridian console with every mounted slot outlined, labelled from the slots' own <code>data-smt-*</code> attributes.</figcaption>
     <div class="legend"><span><i style="background:var(--react)"></i>React</span><span><i style="background:var(--angular)"></i>Angular</span><span><i style="background:var(--solid)"></i>Solid</span><span><i style="background:var(--qwik)"></i>Qwik</span><span><i style="background:var(--rust)"></i>Rust → WebAssembly</span></div>
   </figure>
   <ol class="toc">
