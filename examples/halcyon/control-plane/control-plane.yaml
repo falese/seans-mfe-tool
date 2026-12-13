@@ -1,0 +1,23 @@
+# Halcyon's composition (ADR-083). Compile with:
+#   seans-mfe-tool compose:build examples/halcyon
+# The bridge takes the root; each station is placed into the bridge slot
+# named for it. Stations are separate MFEs in separate frameworks — the
+# bridge does not import them, it only declares where they go.
+project: halcyon
+namespace: halcyon
+mfes:
+  - halcyon-bridge
+  - halcyon-helm
+  - halcyon-tactical
+  - halcyon-engineering
+routes:
+  - when: halcyon.root
+    place:
+      - capability: BridgeConsole
+        into: root
+      - capability: HelmStation
+        into: halcyon-bridge/helm
+      - capability: TacticalStation
+        into: halcyon-bridge/tactical
+      - capability: EngineeringStation
+        into: halcyon-bridge/engineering

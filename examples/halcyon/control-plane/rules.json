@@ -1,0 +1,128 @@
+[
+  {
+    "registration": {
+      "name": "halcyon-bridge",
+      "version": "0.1.0",
+      "type": "remote",
+      "baseUrl": "http://localhost:5210",
+      "capabilities": [],
+      "contentType": "module-federation",
+      "remoteEntryUrl": "http://localhost:5210/remoteEntry.js",
+      "moduleFederation": {
+        "scope": "halcyon_bridge",
+        "module": "./App"
+      },
+      "providesSlots": [
+        {
+          "id": "helm",
+          "description": "Helm station — course and throttle"
+        },
+        {
+          "id": "tactical",
+          "description": "Tactical station — the plot, targeting and weapons"
+        },
+        {
+          "id": "engineering",
+          "description": "Engineering station — reactor allocation, heat and damage"
+        }
+      ]
+    },
+    "routes": [
+      {
+        "when": {
+          "stateKey": "halcyon.root"
+        },
+        "resolve": {
+          "capability": "BridgeConsole",
+          "props": {
+            "slot": "root"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "registration": {
+      "name": "halcyon-helm",
+      "version": "0.1.0",
+      "type": "remote",
+      "baseUrl": "http://localhost:5211",
+      "capabilities": [],
+      "contentType": "module-federation",
+      "remoteEntryUrl": "http://localhost:5211/remoteEntry.js",
+      "moduleFederation": {
+        "scope": "halcyon_helm",
+        "module": "./App"
+      }
+    },
+    "routes": [
+      {
+        "when": {
+          "stateKey": "halcyon.root"
+        },
+        "resolve": {
+          "capability": "HelmStation",
+          "props": {
+            "slot": "halcyon-bridge/helm"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "registration": {
+      "name": "halcyon-tactical",
+      "version": "0.1.0",
+      "type": "remote",
+      "baseUrl": "http://localhost:5212",
+      "capabilities": [],
+      "contentType": "module-federation",
+      "remoteEntryUrl": "http://localhost:5212/remoteEntry.js",
+      "moduleFederation": {
+        "scope": "halcyon_tactical",
+        "module": "./App"
+      }
+    },
+    "routes": [
+      {
+        "when": {
+          "stateKey": "halcyon.root"
+        },
+        "resolve": {
+          "capability": "TacticalStation",
+          "props": {
+            "slot": "halcyon-bridge/tactical"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "registration": {
+      "name": "halcyon-engineering",
+      "version": "0.1.0",
+      "type": "remote",
+      "baseUrl": "http://localhost:5213",
+      "capabilities": [],
+      "contentType": "module-federation",
+      "remoteEntryUrl": "http://localhost:5213/remoteEntry.js",
+      "moduleFederation": {
+        "scope": "halcyon_engineering",
+        "module": "./App"
+      }
+    },
+    "routes": [
+      {
+        "when": {
+          "stateKey": "halcyon.root"
+        },
+        "resolve": {
+          "capability": "EngineeringStation",
+          "props": {
+            "slot": "halcyon-bridge/engineering"
+          }
+        }
+      }
+    ]
+  }
+]

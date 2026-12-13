@@ -1,0 +1,53 @@
+name: halcyon-engineering
+version: 0.1.0
+type: remote
+language: typescript
+framework: react
+bundler: rspack
+description: "Halcyon engineering — reactor allocation, overload and heat, hull and system damage"
+owner: halcyon
+tags: [halcyon, engineering, react]
+category: game
+
+hosts:
+  - id: halcyon
+
+endpoint: http://localhost:5213
+remoteEntry: http://localhost:5213/remoteEntry.js
+discovery: http://localhost:5213/.well-known/mfe-manifest.yaml
+
+capabilities:
+  - EngineeringStation:
+      type: domain
+      description: "Divide reactor output between systems, run the reactor hot, and watch the damage"
+
+data:
+  sources:
+    - name: HalcyonSim
+      handler:
+        openapi:
+          source: ./specs/halcyon-sim.yaml
+          operationHeaders:
+            X-Request-ID: '{context.requestId}'
+  # ADR-132: each named query re-runs when the simulation reports its slice changed.
+  queries:
+    - name: power
+      refetchOn: [halcyon.dirty.power]
+    - name: damage
+      refetchOn: [halcyon.dirty.hull]
+  serve:
+    endpoint: /graphql
+    playground: true
+
+# Live state: every read must reach the simulation. The BFF's default
+# response cache (5 min) would answer an ADR-132 refetch with the old result.
+performance:
+  caching:
+    enabled: false
+
+dependencies:
+  runtime:
+    react: ^18.0.0
+    react-dom: ^18.0.0
+  design-system:
+    "@mui/material": ^5.14.0

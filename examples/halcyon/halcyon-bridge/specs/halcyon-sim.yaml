@@ -1,0 +1,356 @@
+openapi: 3.0.3
+info:
+  title: Halcyon ship simulation
+  description: >
+    The authoritative simulation of the frigate Halcyon and the one contact
+    she is fighting. Every station reads its slice of the ship here and
+    issues orders here. Orders are never applied on receipt: they are
+    validated, queued, and applied at the next tick, and the answer says
+    which tick. A refused order is still a 200 — the refusal is the
+    officer's answer, in character, not a transport error. After each tick
+    the simulation tells the control plane which slices changed, as
+    `halcyon.dirty.<domain>` state keys (ADR-132).
+  version: 0.1.0
+servers:
+  - url: http://localhost:5201/api
+paths:
+  /status:
+    get:
+      operationId: getStatus
+      summary: Clock, alert level and outcome
+      responses:
+        '200':
+          description: Ship status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Status' }
+  /power:
+    get:
+      operationId: getPower
+      summary: Reactor capacity, allocation and what each system actually receives
+      responses:
+        '200':
+          description: Power
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Power' }
+  /helm:
+    get:
+      operationId: getHelm
+      summary: Position, heading, speed and throttle
+      responses:
+        '200':
+          description: Helm
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Helm' }
+  /shields:
+    get:
+      operationId: getShields
+      summary: Strength of the four shield facings
+      responses:
+        '200':
+          description: Shields
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Shields' }
+  /weapons:
+    get:
+      operationId: getWeapons
+      summary: Beam charge, torpedoes, target and firing solution
+      responses:
+        '200':
+          description: Weapons
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Weapons' }
+  /hull:
+    get:
+      operationId: getHull
+      summary: Hull integrity and the condition of each system
+      responses:
+        '200':
+          description: Hull
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Hull' }
+  /contacts:
+    get:
+      operationId: getContacts
+      summary: Our position and every contact on the plot
+      responses:
+        '200':
+          description: Tactical plot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plot' }
+  /log:
+    get:
+      operationId: getLog
+      summary: The ship's log, newest first
+      responses:
+        '200':
+          description: Log
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Log' }
+
+  /commands/allocation:
+    post:
+      operationId: setAllocation
+      summary: Divide reactor output between shields, weapons, engines and sensors
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Allocation' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/course:
+    post:
+      operationId: setCourse
+      summary: Order a heading and throttle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseOrder' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/target:
+    post:
+      operationId: setTarget
+      summary: Lock a contact, or clear the lock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TargetOrder' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/fire-beams:
+    post:
+      operationId: fireBeams
+      summary: Fire the beams at the locked target
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/fire-torpedo:
+    post:
+      operationId: fireTorpedo
+      summary: Launch a torpedo at the locked target
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/shield-reinforce:
+    post:
+      operationId: reinforceShield
+      summary: Bias shield regeneration toward one facing, or spread it evenly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReinforceOrder' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/overload:
+    post:
+      operationId: setOverload
+      summary: Run the reactor past rated output — more power, rising heat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OverloadOrder' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/clock:
+    post:
+      operationId: setClock
+      summary: Pause, resume, or change the simulation speed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClockOrder' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+  /commands/reset:
+    post:
+      operationId: resetScenario
+      summary: Start the engagement again, optionally from a new seed
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetOrder' }
+      responses:
+        '200': { $ref: '#/components/responses/Answer' }
+
+components:
+  responses:
+    Answer:
+      description: The officer's answer — accepted for a tick, or refused with a reason
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Answer' }
+  schemas:
+    Answer:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }
+        applyAtTick: { type: integer, nullable: true }
+        reason: { type: string, nullable: true }
+    Status:
+      type: object
+      required: [tick, paused, speed, outcome, alert]
+      properties:
+        tick: { type: integer }
+        paused: { type: boolean }
+        speed: { type: integer }
+        outcome: { type: string, enum: [engaged, victory, defeat] }
+        alert: { type: string, enum: [normal, yellow, battle] }
+    Allocation:
+      type: object
+      required: [shields, weapons, engines, sensors]
+      properties:
+        shields: { type: integer }
+        weapons: { type: integer }
+        engines: { type: integer }
+        sensors: { type: integer }
+    Delivered:
+      type: object
+      required: [shields, weapons, engines, sensors]
+      properties:
+        shields: { type: number }
+        weapons: { type: number }
+        engines: { type: number }
+        sensors: { type: number }
+    Power:
+      type: object
+      required: [capacity, lifeSupport, available, allocation, delivered, overload, heat, scram]
+      properties:
+        capacity: { type: integer }
+        lifeSupport: { type: integer }
+        available: { type: integer }
+        allocation: { $ref: '#/components/schemas/Allocation' }
+        delivered: { $ref: '#/components/schemas/Delivered' }
+        overload: { type: boolean }
+        heat: { type: number }
+        scram: { type: integer, description: Ticks until the reactor restarts; 0 when running }
+    Helm:
+      type: object
+      required: [x, y, heading, targetHeading, speed, throttle, maxSpeed]
+      properties:
+        x: { type: number }
+        y: { type: number }
+        heading: { type: number }
+        targetHeading: { type: number }
+        speed: { type: number }
+        throttle: { type: number }
+        maxSpeed: { type: number }
+    Shields:
+      type: object
+      required: [fore, starboard, aft, port]
+      properties:
+        fore: { type: number }
+        starboard: { type: number }
+        aft: { type: number }
+        port: { type: number }
+        reinforce: { type: string, nullable: true, enum: [fore, starboard, aft, port] }
+    Weapons:
+      type: object
+      required: [beamCharge, beamsReady, torpedoes, solution]
+      properties:
+        beamCharge: { type: number }
+        beamsReady: { type: boolean }
+        torpedoes: { type: integer }
+        target: { type: string, nullable: true }
+        targetRange: { type: number, nullable: true }
+        solution: { type: boolean }
+        solutionReason: { type: string, nullable: true }
+    Systems:
+      type: object
+      required: [shields, weapons, engines, sensors]
+      properties:
+        shields: { type: number }
+        weapons: { type: number }
+        engines: { type: number }
+        sensors: { type: number }
+    Hull:
+      type: object
+      required: [hull, systems]
+      properties:
+        hull: { type: number }
+        systems: { $ref: '#/components/schemas/Systems' }
+    Ship:
+      type: object
+      required: [x, y, heading]
+      properties:
+        x: { type: number }
+        y: { type: number }
+        heading: { type: number }
+    Contact:
+      type: object
+      required: [id, kind, allegiance, identified, x, y, heading, range, bearing]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [unknown, cruiser, torpedo] }
+        allegiance: { type: string, enum: [hostile, ours] }
+        identified: { type: boolean }
+        x: { type: number }
+        y: { type: number }
+        heading: { type: number }
+        range: { type: number }
+        bearing: { type: number }
+        shields: { type: number, nullable: true }
+        hull: { type: number, nullable: true }
+    Plot:
+      type: object
+      required: [ship, contacts]
+      properties:
+        ship: { $ref: '#/components/schemas/Ship' }
+        contacts:
+          type: array
+          items: { $ref: '#/components/schemas/Contact' }
+    LogEntry:
+      type: object
+      required: [tick, level, text]
+      properties:
+        tick: { type: integer }
+        level: { type: string, enum: [info, warn, alert] }
+        text: { type: string }
+    Log:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/LogEntry' }
+    CourseOrder:
+      type: object
+      required: [heading, throttle]
+      properties:
+        heading: { type: number, description: Degrees clockwise from north }
+        throttle: { type: number, description: 0 to 1 }
+    TargetOrder:
+      type: object
+      properties:
+        contact: { type: string, nullable: true }
+    ReinforceOrder:
+      type: object
+      properties:
+        facing: { type: string, nullable: true, enum: [fore, starboard, aft, port] }
+    OverloadOrder:
+      type: object
+      required: [on]
+      properties:
+        on: { type: boolean }
+    ClockOrder:
+      type: object
+      properties:
+        paused: { type: boolean }
+        speed: { type: integer, description: Ticks per second — 1, 2 or 4 }
+    ResetOrder:
+      type: object
+      properties:
+        seed: { type: integer }

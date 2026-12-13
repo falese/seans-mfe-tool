@@ -1,0 +1,48 @@
+name: halcyon-helm
+version: 0.1.0
+type: remote
+language: typescript
+framework: solid
+bundler: rspack
+description: "Halcyon helm — heading, throttle and speed"
+owner: halcyon
+tags: [halcyon, helm, solid]
+category: game
+
+hosts:
+  - id: halcyon
+
+endpoint: http://localhost:5211
+remoteEntry: http://localhost:5211/remoteEntry.js
+discovery: http://localhost:5211/.well-known/mfe-manifest.yaml
+
+capabilities:
+  - HelmStation:
+      type: domain
+      description: "Course and throttle orders, the ship's heading and speed, the engines' limit"
+
+data:
+  sources:
+    - name: HalcyonSim
+      handler:
+        openapi:
+          source: ./specs/halcyon-sim.yaml
+          operationHeaders:
+            X-Request-ID: '{context.requestId}'
+  # ADR-132: each named query re-runs when the simulation reports its slice changed.
+  queries:
+    - name: helm
+      refetchOn: [halcyon.dirty.helm]
+  serve:
+    endpoint: /graphql
+    playground: true
+
+# Live state: every read must reach the simulation. The BFF's default
+# response cache (5 min) would answer an ADR-132 refetch with the old result.
+performance:
+  caching:
+    enabled: false
+
+dependencies:
+  runtime:
+    solid-js: ^1.9.0

@@ -1,0 +1,55 @@
+name: halcyon-tactical
+version: 0.1.0
+type: remote
+language: typescript
+framework: react
+bundler: rspack
+description: "Halcyon tactical — the 2D plot, target lock, beams, torpedoes and shield facings"
+owner: halcyon
+tags: [halcyon, tactical, react]
+category: game
+
+hosts:
+  - id: halcyon
+
+endpoint: http://localhost:5212
+remoteEntry: http://localhost:5212/remoteEntry.js
+discovery: http://localhost:5212/.well-known/mfe-manifest.yaml
+
+capabilities:
+  - TacticalStation:
+      type: domain
+      description: "The tactical plot, target lock, beams and torpedoes, and shield facings"
+
+data:
+  sources:
+    - name: HalcyonSim
+      handler:
+        openapi:
+          source: ./specs/halcyon-sim.yaml
+          operationHeaders:
+            X-Request-ID: '{context.requestId}'
+  # ADR-132: each named query re-runs when the simulation reports its slice changed.
+  queries:
+    - name: plot
+      refetchOn: [halcyon.dirty.contacts]
+    - name: weapons
+      refetchOn: [halcyon.dirty.weapons]
+    - name: shields
+      refetchOn: [halcyon.dirty.shields]
+  serve:
+    endpoint: /graphql
+    playground: true
+
+# Live state: every read must reach the simulation. The BFF's default
+# response cache (5 min) would answer an ADR-132 refetch with the old result.
+performance:
+  caching:
+    enabled: false
+
+dependencies:
+  runtime:
+    react: ^18.0.0
+    react-dom: ^18.0.0
+  design-system:
+    "@mui/material": ^5.14.0

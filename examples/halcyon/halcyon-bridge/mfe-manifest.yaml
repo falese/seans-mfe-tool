@@ -1,0 +1,61 @@
+name: halcyon-bridge
+version: 0.1.0
+type: remote
+language: typescript
+framework: react
+bundler: rspack
+description: "Halcyon's bridge — the captain's chair: alert, clock, ship's log, and the station panels around it"
+owner: halcyon
+tags: [halcyon, bridge, react]
+category: game
+
+hosts:
+  - id: halcyon
+
+endpoint: http://localhost:5210
+remoteEntry: http://localhost:5210/remoteEntry.js
+discovery: http://localhost:5210/.well-known/mfe-manifest.yaml
+
+capabilities:
+  - BridgeConsole:
+      type: domain
+      description: "The bridge: alert status, the clock, the ship's log, and one slot per station"
+
+providesSlots:
+  - id: helm
+    description: Helm station — course and throttle
+  - id: tactical
+    description: Tactical station — the plot, targeting and weapons
+  - id: engineering
+    description: Engineering station — reactor allocation, heat and damage
+
+data:
+  sources:
+    - name: HalcyonSim
+      handler:
+        openapi:
+          source: ./specs/halcyon-sim.yaml
+          operationHeaders:
+            X-Request-ID: '{context.requestId}'
+  # ADR-132: each named query re-runs when the simulation reports its slice changed.
+  queries:
+    - name: bridgeStatus
+      refetchOn: [halcyon.dirty.status]
+    - name: shipsLog
+      refetchOn: [halcyon.dirty.log]
+  serve:
+    endpoint: /graphql
+    playground: true
+
+# Live state: every read must reach the simulation. The BFF's default
+# response cache (5 min) would answer an ADR-132 refetch with the old result.
+performance:
+  caching:
+    enabled: false
+
+dependencies:
+  runtime:
+    react: ^18.0.0
+    react-dom: ^18.0.0
+  design-system:
+    "@mui/material": ^5.14.0

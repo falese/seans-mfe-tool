@@ -243,6 +243,19 @@ It reaches each MFE through its own BFF (§8). The control plane carries
 | **M2: a living galaxy** | `game-master` and `npc-captain`; science, comms, ops; deck damage and crew | A generated encounter that can be solved by talking instead of fighting |
 | **M3: a human crew** | Sign-in, seat claims, per-seat composition, `AuthorizeAccess` gating; two people on one bridge | Two signed-in players at different stations, each composed differently, with officers filling the rest |
 
+**M0 status: built.** The exit criterion holds in a browser.
+`e2e/engagement.js` plays the fight through the stations: with Battle stations
+power the ship wins, and with engineering left alone she is lost. Engineering
+is React for M0. The Rust/wasm build is M1 work, once the Rust lane can follow
+named queries (#484). Two findings from building M0:
+
+- The BFF's default response cache defeats ADR-132, because a refetch gets the
+  cached answer back. The stations opt out with `performance.caching`. The
+  platform-level fix is an open decision.
+- A Solid component runs inside the MFE's `render` capability, where `query`
+  is refused (INVALID_STATE). The helm's helper retries until render ends. The
+  Solid lane helper in #484 has to do the same.
+
 ## 11. Open questions
 
 1. **Model budget.** Which transport for which adaptor, and the token ceiling
