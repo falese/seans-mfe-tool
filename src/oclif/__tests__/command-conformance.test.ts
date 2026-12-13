@@ -53,8 +53,9 @@ function walk(dir: string, prefix = ''): string[] {
 }
 
 /** src/commands/remote/generate/capability.ts → remote:generate:capability */
+/** oclif's rule: `plugins/install.ts` is `plugins:install`, and `plugins/index.ts` is the topic's own command, `plugins`. */
 function toCommandId(relPath: string): string {
-  return relPath.replace(/\.ts$/, '').split('/').join(':');
+  return relPath.replace(/\.ts$/, '').replace(/(^|\/)index$/, '').split('/').join(':');
 }
 
 /** remote:generate:capability → schemas/remote-generate-capability.json */

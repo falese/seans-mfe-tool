@@ -202,10 +202,15 @@ targets will return as plugins (ADR-122).
 ### Plugins (`@seans-mfe/*` core, `@falese/*` third-party — ADR-021, ADR-022)
 
 ```bash
-seans-mfe-tool plugins                           # list installed
-seans-mfe-tool plugins install <package>         # a bare name resolves to the @seans-mfe scope
-seans-mfe-tool plugins uninstall <package>
+seans-mfe-tool plugins                           # list installed and linked
+seans-mfe-tool plugins:install <package>         # a bare name resolves to the @seans-mfe scope
+seans-mfe-tool plugins:link <dir>                # develop a plugin from a local checkout
+seans-mfe-tool plugins:uninstall <package>
 ```
+
+The installer is the CLI's own and uses your npm; it ships no bundled copy of
+npm (ADR-131). Installing runs the package's npm scripts, as any `npm install`
+does — install plugins you trust.
 
 `coder:compile` ships with the CLI (`@seans-mfe/plugin-coder`). It is the seam
 to a model; the model engine itself stays external (ADR-085).

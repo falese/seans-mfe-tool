@@ -2,6 +2,11 @@
   "name": "seans-mfe-tool",
   "version": "1.0.0",
   "packageManager": "npm@10.8.1",
+  "overrides": {
+    "@oclif/core": {
+      "minimatch": "^11.0.8"
+    }
+  },
   "engines": {
     "node": ">=20",
     "npm": ">=10"
@@ -98,7 +103,6 @@
     "scope": "@seans-mfe",
     "plugins": [
       "@oclif/plugin-help",
-      "@oclif/plugin-plugins",
       "@seans-mfe/plugin-bff",
       "@seans-mfe/plugin-api",
       "@seans-mfe/plugin-adr",
@@ -137,6 +141,9 @@
       },
       "test": {
         "description": "Generated tests — crawl a running MFE into a journey file, record it, and generate characterization, journey, visual and contract tests from what it did (PDR-014)"
+      },
+      "plugins": {
+        "description": "Install, link and remove the plugins that extend seans-mfe-tool (ADR-131)"
       }
     },
     "hooks": {
@@ -163,7 +170,6 @@
     "@seans-mfe/flow": "file:packages/flow",
     "@oclif/core": "^4.10.5",
     "@oclif/plugin-help": "^6.2.44",
-    "@oclif/plugin-plugins": "^5.4.61",
     "@seans-mfe/contracts": "file:packages/contracts",
     "@seans-mfe/oclif-base": "file:packages/oclif-base",
     "chalk": "^4.1.2",

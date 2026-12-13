@@ -1,5 +1,8 @@
 /**
- * Tests for A9: @oclif/plugin-plugins config and reserved topics
+ * Tests for A9: plugin config and reserved topics.
+ *
+ * The plugin installer is the CLI's own since ADR-131: @oclif/plugin-plugins
+ * bundled a copy of npm, and npm's advisories with it.
  */
 import { spawnSync } from 'child_process'
 import * as fs from 'fs'
@@ -12,9 +15,16 @@ const distExists = fs.existsSync(path.join(ROOT, 'dist'))
 const itWithDist = distExists ? it : it.skip
 
 describe('oclif plugin config (issue #98)', () => {
-  it('package.json oclif.plugins includes @oclif/plugin-plugins', () => {
+  it('does not ship @oclif/plugin-plugins or the npm it bundles (ADR-131)', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-    expect(pkg.oclif.plugins).toContain('@oclif/plugin-plugins')
+    expect(pkg.oclif.plugins).not.toContain('@oclif/plugin-plugins')
+    expect(pkg.dependencies['@oclif/plugin-plugins']).toBeUndefined()
+  })
+
+  it('has its own plugins commands in place of it', () => {
+    for (const cmd of ['index', 'install', 'link', 'uninstall']) {
+      expect(fs.existsSync(path.join(ROOT, 'src', 'commands', 'plugins', `${cmd}.ts`))).toBe(true)
+    }
   })
 
   it('package.json oclif.scope is @seans-mfe', () => {
@@ -34,7 +44,23 @@ describe('oclif plugin config (issue #98)', () => {
     expect(pkg.oclif.topics.coder.description).toContain('coder')
   })
 
-  itWithDist('node bin/run.js plugins --help shows install/uninstall/link/update subcommands', () => {
+  itWithDist('a linked plugin is listed by the built CLI, from the data dir oclif core reads', () => {
+    const dataDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'smt-data-'))
+    const env = { ...process.env, SEANS_MFE_TOOL_DATA_DIR: dataDir }
+    const skeleton = path.join(ROOT, 'examples', 'plugin-skeleton')
+    const link = spawnSync('node', ['bin/run.js', 'plugins:link', skeleton, '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 15000, env })
+    expect(link.status).toBe(0)
+    const list = spawnSync('node', ['bin/run.js', 'plugins', '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 15000, env })
+    expect(list.status).toBe(0)
+    const envelope = JSON.parse(list.stdout.trim().split('\n').pop() ?? '{}')
+    expect(envelope.data.plugins).toEqual([
+      expect.objectContaining({ name: '@falese/plugin-skeleton', type: 'link', root: skeleton }),
+    ])
+    const stored = JSON.parse(fs.readFileSync(path.join(dataDir, 'package.json'), 'utf8'))
+    expect(stored.oclif.plugins).toEqual([{ name: '@falese/plugin-skeleton', type: 'link', root: skeleton }])
+  })
+
+  itWithDist('node bin/run.js plugins --help shows install/uninstall/link subcommands', () => {
     const result = spawnSync('node', ['bin/run.js', 'plugins', '--help'], {
       cwd: ROOT,
       encoding: 'utf8',

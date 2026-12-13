@@ -94,6 +94,14 @@ const FIRST_PARTY = [/^seans-mfe-tool$/, /^@seans-mfe\//, /^@falese\//];
 export const CATALOG_EXCLUDED: Record<string, string> = {
   'mcp:serve': 'the MCP server itself — it would be advertising a tool that starts another copy of it',
   schemas: 'lists the tool catalog; agents get the same information from MCP tools/list',
+  // The plugin installer (ADR-131). Installing runs a package's npm scripts on
+  // the operator's machine — not something an agent acting on text it has read
+  // should be able to do. @oclif/plugin-plugins' commands were outside the
+  // catalog as third-party; these keep that position now the CLI owns them.
+  plugins: 'lists installed plugins: operator housekeeping, not an MFE capability',
+  'plugins:install': 'installs an npm package, running its install scripts, on the operator\'s machine',
+  'plugins:link': 'loads code from an arbitrary local directory into every later run of the CLI',
+  'plugins:uninstall': 'changes which code the CLI loads; operator housekeeping, not an MFE capability',
 };
 
 // ---------------------------------------------------------------------------

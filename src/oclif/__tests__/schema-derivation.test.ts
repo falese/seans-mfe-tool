@@ -163,6 +163,13 @@ describe('selectCatalogCommands', () => {
     expect(ids).toEqual([]);
   });
 
+  it('keeps the plugin installer out of the catalog: installing runs npm code (ADR-131)', () => {
+    const ids = selectCatalogCommands(
+      ['plugins', 'plugins:install', 'plugins:link', 'plugins:uninstall', 'remote:init'].map((id) => cmd({ id })),
+    ).map((c) => c.id);
+    expect(ids).toEqual(['remote:init']);
+  });
+
   it('gives a reason for every exclusion', () => {
     for (const reason of Object.values(CATALOG_EXCLUDED)) {
       expect(typeof reason).toBe('string');

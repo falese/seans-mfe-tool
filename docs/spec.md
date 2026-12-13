@@ -353,6 +353,7 @@ _Ratified decisions. These describe how the platform works today._
 | [ADR-128](./architecture-decisions/ADR-128-port-inlines-bff-reads-on-each-function.md) | A ported MFE runs either way: each of the monolith's data functions is rewritten in place to read through the MFE's BFF with the base class's query capability when a host has composed it, and to run the monolith's own code when it runs alone | Decomposition / port / data | Implemented |
 | [ADR-129](./architecture-decisions/ADR-129-tests-generated-from-observed-behavior.md) | test:generate writes an MFE's tests from an evidence bundle — each capability alone in jsdom on the recorded network, every journey in Playwright with a masked visual baseline per capability per step, and its BFF held to its specs and recorded traffic at the fixtures and through the connector — as developer-owned files a re-run never overwrites once changed | Testing / generation | Implemented |
 | [ADR-130](./architecture-decisions/ADR-130-solid-rspack-framework-lane.md) | Solid is a third built-in web framework — Solid 1.9 on rspack, compiled by babel-preset-solid, mounted by a SolidRemoteMFE that imports no Solid of its own | Codegen / framework / polyglot | Implemented |
+| [ADR-131](./architecture-decisions/ADR-131-own-plugin-installer.md) | The CLI installs its own plugins with the user's npm and ships no bundled copy of npm — @oclif/plugin-plugins is replaced by four small plugins commands over the same data-dir file | CLI / plugins / supply chain | Implemented |
 
 ### Proposed — filed, not ratified
 
