@@ -19,3 +19,8 @@
 
 export { RemoteMFE } from './remote-mfe';
 export type { ModuleFederationContainer } from './remote-mfe';
+
+// Named-query binding (ADR-132 §6): runs a declared query and re-renders on
+// every refetch a control-plane state key triggers.
+export { useMfeQuery } from './use-mfe-query';
+export type { MfeQueryRunner, MfeQueryState } from './use-mfe-query';
