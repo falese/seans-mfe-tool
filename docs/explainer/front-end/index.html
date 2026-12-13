@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the SMT front end works</title>
+<meta name="claude:search" content="A complete, recorded walkthrough of the seans-mfe-tool (SMT) micro-frontend front end: the shell and LayoutManager, the control plane (registry rules and daemon) over one WebSocket, how a click becomes a STATE_UPDATE and a placement, how a slot is mounted into the DOM, and how React, Angular, Solid, Qwik and Rust compiled to WebAssembly each render into it. Covers the boot sequence, the BaseMFE lifecycle and its ten capabilities, generated MFE files, the per-MFE GraphQL BFF, provided slots, the per-address and per-scope queues, teardown, failure fallback, shared dependencies and the public DOM contract. Built from a MutationObserver and WebSocket recording of the Meridian Station demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--mute:light-dark(#3d5a66,#9fc3d0);--card:light-dark(#ffffff,#0b3242);--line:light-dark(#a9cdd9,#1f4d5e);--pink:#ff2e7e;--pinkbg:light-dark(#ffe3ee,#4a1430);--grn:light-dark(#0b7a4b,#5fe0a6);--gold:light-dark(#8a5a00,#ffc857);
+--react:#1fa9d6;--angular:#e8365a;--solid:#3f7ae0;--qwik:#9b5ce6;--rust:#e88a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.4vw,60px);max-width:16ch}
+h2{font-size:clamp(26px,3.2vw,38px);margin-bottom:14px;max-width:28ch}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--pink)}
+code,.mono,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;font-variant-ligatures:none}
+.band{padding-block:clamp(30px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);margin-top:14px}
+.kick{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);margin-bottom:10px;display:block}
+.ink{background:var(--ink);color:var(--bg);--card:light-dark(#0b3242,#ffffff);--line:light-dark(#1f4d5e,#a9cdd9);--mute:light-dark(#9fc3d0,#3d5a66);--grn:light-dark(#5fe0a6,#0b7a4b);--gold:light-dark(#ffc857,#8a5a00)}
+.ink .m,.ink .lede{color:light-dark(#9fc3d0,#3d5a66)}
+.ink code{color:var(--pink)}
+.two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.card p{font-size:15px}
+.foot{font-size:14px;color:var(--mute)}
+.big{font:700 clamp(40px,6vw,72px)/1 "Space Grotesk",sans-serif;color:var(--pink)}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.ink figcaption{color:light-dark(#9fc3d0,#3d5a66)}
+.dia{overflow-x:auto}.dia svg{min-width:640px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}
+/* toc */
+.toc{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;padding:0;list-style:none;counter-reset:c}
+.toc li{counter-increment:c;font-size:15px}
+.toc li::before{content:counter(c,decimal-leading-zero) " ";color:var(--pink);font:600 13px "JetBrains Mono",monospace}
+.toc a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--pink)}
+/* hero shot */
+.shot{border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.25);background:#0b0e1a}
+.shot img{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+/* stats */
+.stats{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:24px}
+.stats div{border-top:3px solid currentColor;padding-top:10px}
+.stats b{display:block;font:700 34px/1.1 "Space Grotesk",sans-serif}
+.stats span{font-size:14px}
+/* system diagram */
+.box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.lbl{fill:currentColor;font:700 16px "Space Grotesk",sans-serif}
+.sub{fill:var(--mute);font:13px Inter,sans-serif}
+.mon{fill:currentColor;font:12px "JetBrains Mono",monospace}
+.arr{stroke:currentColor;stroke-width:2;fill:none}
+.arp{stroke:var(--pink);stroke-width:2.5;fill:none}
+.num{fill:var(--pink)}
+.numt{fill:#fff;font:700 13px Inter,sans-serif}
+/* numbered steps */
+.steps{counter-reset:s;display:grid;gap:14px;margin-top:18px;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font:700 17px "Space Grotesk",sans-serif}
+.steps p{margin:6px 0 0;font-size:15px}
+/* recorded timeline (boot) */
+.tl{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+@media(max-width:640px){.tl li{grid-template-columns:4.2em minmax(0,1fr)}.tl li .lane{grid-column:2}.tl li .what{grid-column:1/-1}}
+.tl .t{font:600 14px "JetBrains Mono",monospace;color:var(--pink)}
+.tl .lane{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.lane.dom{color:var(--grn)}.lane.sock{color:var(--gold)}.lane.net{color:var(--mute)}
+.tl .what{font-size:15px}
+.ink .tl li{border-color:light-dark(#1f4d5e,#a9cdd9)}
+/* message cards */
+pre.msg{margin:0;background:var(--card);border-radius:12px;padding:14px 16px;font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre}
+.ink pre.msg{background:light-dark(#0b3242,#ffffff);color:var(--bg)}
+.msg .k{color:var(--gold)}.msg .s{color:var(--grn)}.msg .h{color:var(--pink);font-weight:600}
+/* stepper (mount) */
+.stage{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.tree{background:var(--card);border-radius:14px;padding:16px 4px 16px 16px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;overflow-x:auto;white-space:pre;min-height:430px}
+.tree .ln{display:block;padding:0 12px 0 6px;border-left:3px solid transparent}
+.tree .new{background:var(--pinkbg);border-left-color:var(--pink)}
+.tree .gone{text-decoration:line-through;color:var(--mute);background:var(--pinkbg);border-left-color:var(--pink)}
+.tree .t{color:var(--mute)}.tree .a{color:var(--gold)}.tree .v{color:var(--grn)}.tree .hot{color:var(--pink);font-weight:600}
+.side{display:flex;flex-direction:column;gap:14px}
+.clock{display:flex;align-items:baseline;gap:12px}
+.clock b{font:700 clamp(36px,5vw,56px)/1 "Space Grotesk",sans-serif;color:var(--pink)}
+.clock span{color:var(--mute);font-size:14px}
+.side .card .fn{font:600 13px "JetBrains Mono",monospace;color:var(--pink);margin-bottom:8px;display:block}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.track{display:flex;gap:4px;margin-top:4px}
+.track i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.track i.on{background:var(--pink)}
+/* call chain */
+.chain{list-style:none;margin:20px 0 0;padding:0}
+.chain li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.chain li{grid-template-columns:minmax(0,1fr);gap:4px}}
+.chain .who{font:600 14px "JetBrains Mono",monospace;color:var(--pink);word-break:break-word}
+.chain .who small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.chain p{font-size:15px;margin:0}
+/* framework lab */
+.lab{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1080px){.lab{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.lane-chart{background:var(--card);border-radius:14px;padding:14px}
+.lane-chart svg text{font-family:Inter,sans-serif}
+.lane-chart{overflow-x:auto}.lane-chart svg{min-width:540px}
+.fwcard dl{margin:0;display:grid;grid-template-columns:minmax(0,5.5em) minmax(0,1fr);gap:8px 12px;font-size:14.5px}
+.fwcard dt{color:var(--mute)}.fwcard dd{margin:0}
+.fwcard h3 i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.skel{margin:0;background:var(--card);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre;max-height:320px}
+.sock{list-style:none;margin:8px 0 0;padding:0;font:12.5px "JetBrains Mono",monospace;display:grid;gap:4px}
+.sock li::before{display:inline-block;width:2.2em;font-weight:600}
+.sock li.up::before{content:"↑";color:var(--gold)}.sock li.down::before{content:"↓";color:var(--grn)}
+.note{font-size:14px;color:var(--mute)}
+/* lifecycle */
+.st{fill:var(--card);stroke:currentColor;stroke-width:1.5}
+.stt{fill:currentColor;font:600 14px "JetBrains Mono",monospace}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;align-items:center}
+.pipe span{background:var(--card);border-radius:8px;padding:8px 10px;font:600 13px "JetBrains Mono",monospace}
+.pipe span.main{background:var(--pink);color:#fff}
+.pipe b{color:var(--pink)}
+.caps{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:18px}
+.caps div{background:var(--card);border-radius:10px;padding:12px 14px}
+.caps code{color:var(--pink);font-weight:600}
+.caps p{font-size:14px;margin:4px 0 0}
+.files{list-style:none;margin:14px 0 0;padding:0;font:13px/1.9 "JetBrains Mono",monospace}
+.files li span{font:12px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.files .own{color:var(--pink)}
+.ink .files li span{color:light-dark(#9fc3d0,#3d5a66)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ink th{color:light-dark(#9fc3d0,#3d5a66)}.ink td,.ink th{border-color:light-dark(#1f4d5e,#a9cdd9)}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<!-- 00 HERO -->
+<section class="band">
+<div class="wrap">
+  <span class="kick">seans-mfe-tool · the front end, recorded</span>
+  <h1>How the SMT front end works</h1>
+  <p class="lede">One page, five web technologies: React, Angular, Solid, Qwik and Rust compiled to WebAssembly. None of them knows the others exist. This explainer follows the Meridian Station demo from a cold page load to a running console. It uses a MutationObserver and a WebSocket recording of the real thing, plus the code that produced each change.</p>
+  <div class="tabs" role="group" aria-label="Screenshot" id="shotTabs">
+    <button type="button" aria-pressed="true" data-shot="xray-crew.jpg">Crew view: React + Rust/wasm</button>
+    <button type="button" aria-pressed="false" data-shot="xray-operators.jpg">Operators view: Qwik</button>
+  </div>
+  <figure>
+    <div class="shot"><img id="shot" src="xray-crew.jpg" width="1280" height="904" alt="The Meridian console with every slot outlined and labelled: the root console in React, six berth tiles in Angular, the crew roster in React and the pay exceptions panel rendered by Rust compiled to WebAssembly"></div>
+    <figcaption>The live Meridian console with every mounted slot outlined. The outlines and labels were added for this screenshot from the slots' own <code>data-smt-*</code> attributes. Click a tile and the main and status slots change hands; the rest stays put.</figcaption>
+    <div class="legend"><span><i style="background:var(--react)"></i>React</span><span><i style="background:var(--angular)"></i>Angular</span><span><i style="background:var(--solid)"></i>Solid</span><span><i style="background:var(--qwik)"></i>Qwik</span><span><i style="background:var(--rust)"></i>Rust → WebAssembly</span></div>
+  </figure>
+  <ol class="toc">
+    <li><a href="#cast">What is running</a></li>
+    <li><a href="#boot">Boot, recorded</a></li>
+    <li><a href="#click">A click becomes a placement</a></li>
+    <li><a href="#mount">Mounting a slot, frame by frame</a></li>
+    <li><a href="#frameworks">Every framework, recorded</a></li>
+    <li><a href="#inside">Inside an MFE</a></li>
+    <li><a href="#talk">Talking back</a></li>
+    <li><a href="#data">Where data comes from</a></li>
+    <li><a href="#compose">Slots, queues, teardown, failure</a></li>
+    <li><a href="#isolation">Sharing and isolation</a></li>
+    <li><a href="#contract">The DOM contract</a></li>
+  </ol>
+</div>
+</section>
+
+<!-- 01 CAST -->
+<section class="band ink" id="cast">
+<div class="wrap">
+  <span class="kick">01 · What is running</span>
+  <h2>Three kinds of process, one socket</h2>
+  <p class="m">The browser loads a shell that knows nothing about the features it will show. The shell keeps one WebSocket to the control plane and loads each feature's code from that feature's own server.</p>
+  <figure style="margin-top:22px">
+    <div class="dia"><svg viewBox="0 0 1000 520" role="img" aria-label="Browser with shell, LayoutManager and slots; daemon and registry form the control plane; each MFE server hosts remoteEntry.js and a GraphQL BFF in front of upstream APIs">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff2e7e"/></marker></defs>
+      <!-- browser -->
+      <rect x="10" y="10" width="440" height="500" rx="14" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text class="lbl" x="30" y="40">Browser tab · shell :5000</text>
+      <text class="sub" x="30" y="60" style="fill:currentColor;opacity:.7">React app with no remotes configured</text>
+      <rect x="30" y="78" width="400" height="76" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+      <text class="mon" x="46" y="104">LayoutManager</text>
+      <text class="sub" x="46" y="124" style="fill:currentColor;opacity:.7">desired state · slots · adaptors · queues</text>
+      <text class="sub" x="46" y="142" style="fill:currentColor;opacity:.7">GraphQLTransportWsDaemonTransport (1 socket)</text>
+      <rect x="30" y="170" width="400" height="320" rx="10" fill="none" stroke="currentColor"/>
+      <text class="mon" x="46" y="194">section[data-layout-slot="root"]</text>
+      <rect x="46" y="206" width="368" height="268" rx="8" fill="var(--react)" opacity=".22"/>
+      <text class="mon" x="58" y="228">console MFE (React)</text>
+      <g><rect x="58" y="240" width="52" height="34" rx="5" fill="var(--angular)" opacity=".85"/><rect x="116" y="240" width="52" height="34" rx="5" fill="var(--angular)" opacity=".85"/><rect x="174" y="240" width="52" height="34" rx="5" fill="var(--angular)" opacity=".85"/><rect x="232" y="240" width="52" height="34" rx="5" fill="var(--angular)" opacity=".85"/><rect x="290" y="240" width="52" height="34" rx="5" fill="var(--angular)" opacity=".85"/><rect x="348" y="240" width="52" height="34" rx="5" fill="var(--angular)" opacity=".85"/></g>
+      <text x="62" y="262" style="fill:#fff;font:600 11px Inter,sans-serif">berth.b1</text>
+      <rect x="58" y="286" width="230" height="174" rx="6" fill="var(--react)" opacity=".75"/>
+      <text x="70" y="310" style="fill:#fff;font:600 12px 'JetBrains Mono',monospace">…/main</text>
+      <text x="70" y="330" style="fill:#fff;font:12px Inter,sans-serif">any MFE a rule places</text>
+      <rect x="298" y="286" width="102" height="174" rx="6" fill="var(--rust)" opacity=".85"/>
+      <text x="306" y="310" style="fill:#fff;font:600 12px 'JetBrains Mono',monospace">…/status</text>
+      <!-- control plane -->
+      <rect x="530" y="10" width="460" height="170" rx="14" class="box"/>
+      <text class="lbl" x="550" y="40">Control plane</text>
+      <rect x="550" y="56" width="200" height="104" rx="10" fill="none" stroke="currentColor"/>
+      <text class="mon" x="564" y="80">daemon :4504</text>
+      <text class="sub" x="564" y="100">GraphQL over WebSocket</text>
+      <text class="sub" x="564" y="118">echo · relay · resolve</text>
+      <text class="sub" x="564" y="136">per-session context</text>
+      <rect x="770" y="56" width="200" height="104" rx="10" fill="none" stroke="currentColor"/>
+      <text class="mon" x="784" y="80">registry :4500</text>
+      <text class="sub" x="784" y="100">registrations + routes</text>
+      <text class="sub" x="784" y="118">from rules.json</text>
+      <text class="sub" x="784" y="136">rule: stateKey → place</text>
+      <line class="arr" x1="750" y1="100" x2="768" y2="100" marker-end="url(#ah)" marker-start="url(#ah)"/>
+      <!-- MFE servers -->
+      <rect x="530" y="220" width="460" height="290" rx="14" class="box"/>
+      <text class="lbl" x="550" y="250">One server per MFE</text>
+      <text class="sub" x="550" y="270">e.g. meridian-ledger :5009 · server.ts</text>
+      <rect x="550" y="286" width="200" height="94" rx="10" fill="none" stroke="currentColor"/>
+      <text class="mon" x="564" y="310">/remoteEntry.js</text>
+      <text class="sub" x="564" y="330">the MFE's container +</text>
+      <text class="sub" x="564" y="348">chunks (static dist/)</text>
+      <text class="sub" x="564" y="366">/wasm/ for the Rust build</text>
+      <rect x="770" y="286" width="200" height="94" rx="10" fill="none" stroke="currentColor"/>
+      <text class="mon" x="784" y="310">/graphql</text>
+      <text class="sub" x="784" y="330">the MFE's own BFF</text>
+      <text class="sub" x="784" y="348">GraphQL Mesh over</text>
+      <text class="sub" x="784" y="366">OpenAPI sources</text>
+      <rect x="770" y="420" width="200" height="70" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+      <text class="mon" x="784" y="446">upstream APIs</text>
+      <text class="sub" x="784" y="466">harbormaster · ledger · OS</text>
+      <line class="arr" x1="870" y1="382" x2="870" y2="418" marker-end="url(#ah)"/>
+      <!-- arrows -->
+      <path class="arp" d="M430 116 C 480 116, 490 100, 548 100" marker-end="url(#ahp)" marker-start="url(#ahp)"/>
+      <circle class="num" cx="486" cy="104" r="12"/><text class="numt" x="482" y="109">1</text>
+      <path class="arr" d="M430 250 C 480 250, 500 330, 548 330" marker-end="url(#ah)"/>
+      <circle class="num" cx="490" cy="282" r="12"/><text class="numt" x="486" y="287">2</text>
+      <path class="arr" d="M400 470 C 560 500, 700 470, 840 384" marker-end="url(#ah)"/>
+      <circle class="num" cx="640" cy="472" r="12"/><text class="numt" x="636" y="477">3</text>
+    </svg></div>
+    <figcaption><b>1</b> One WebSocket: placements come down, actions go up. <b>2</b> The shell injects each MFE's <code>remoteEntry.js</code> the first time that MFE is placed. <b>3</b> A mounted feature fetches its own data from its own server's <code>/graphql</code>; the shell is not involved.</figcaption>
+  </figure>
+  <div class="stats">
+    <div><b>0</b><span class="m">MFEs named in the shell's code or bundler config. <code>remotes: {}</code></span></div>
+    <div><b>1</b><span class="m">WebSocket per tab, shared by every slot through per-slot channels</span></div>
+    <div><b>12</b><span class="m">MFEs registered in Meridian, each built and released on its own</span></div>
+    <div><b>5</b><span class="m">web technologies on one page, mounted by the same 444-line adaptor file</span></div>
+  </div>
+</div>
+</section>
+
+<!-- 02 BOOT -->
+<section class="band" id="boot">
+<div class="wrap">
+  <span class="kick">02 · Boot, recorded</span>
+  <h2>From an empty page to a console with six live tiles in 340 ms</h2>
+  <div class="two">
+    <div>
+      <p>The shell starts empty. Its <code>App.tsx</code> creates a transport and a <code>LayoutManager</code>, then calls <code>manager.start()</code>. The transport opens a <code>graphql-transport-ws</code> socket, sends <code>connection_init</code>, waits for <code>connection_ack</code>, and subscribes to <code>messages</code>. The header dot turns green. Until a placement arrives, the page shows "Awaiting Meridian Station control plane…".</p>
+      <p>Something then has to say what this tab is for. In the demo it's <code>console.sh</code>, which posts the <code>meridian.root</code> state. In a product it would be login or a deep link. The recording starts there. Times are milliseconds of DOM activity from the first change.</p>
+      <p class="foot">Socket messages are listed in order; their exact times come from the test driver and lag the page by a few ms, so they carry no stamp.</p>
+    </div>
+    <figure>
+      <div class="lane-chart"><svg id="bootChart" viewBox="0 0 600 300" role="img" aria-label="Boot timeline: root slot pending to ready, then six berth slots pending together and ready one after another"></svg></div>
+      <figcaption>The six berth tiles all go pending within 9 ms, but they become ready one at a time, 4 to 8 ms apart, because all six come from the same Angular MFE instance.</figcaption>
+    </figure>
+  </div>
+  <ol class="tl">
+    <li><span class="t">—</span><span class="lane sock">socket ↓</span><span class="what"><b>EXPERIENCE StationConsole → root.</b> The registry matched <code>when: meridian.root</code>. The daemon sent a placement carrying <code>remoteEntryUrl :5001</code>, <code>scope meridian_console</code>, and the props from the rule: six berth ids and nine domain tiles.</span></li>
+    <li><span class="t">0</span><span class="lane dom">DOM</span><span class="what"><code>&lt;section class="layout-slot" data-layout-slot="root" data-slot-state="pending"&gt;</code> is created in the shell's layout host and stamped <code>meridian-console / StationConsole</code>.</span></li>
+    <li><span class="t">+2</span><span class="lane dom">DOM</span><span class="what">Mount point <code>&lt;div id="layout-mfe-042f…"&gt;</code> is appended, and <code>&lt;script src=":5001/remoteEntry.js"&gt;</code> goes into <code>&lt;head&gt;</code>.</span></li>
+    <li><span class="t">+83</span><span class="lane net">network</span><span class="what">The console's container asks rspack for two chunks. Its script tags appear and then remove themselves once they've run.</span></li>
+    <li><span class="t">+107</span><span class="lane dom">DOM</span><span class="what"><code>root</code> becomes <code>ready</code>: React has rendered the console.</span></li>
+    <li><span class="t">+116</span><span class="lane dom">DOM</span><span class="what">Eight <code>&lt;div data-declared-slot&gt;</code> elements the console rendered are adopted: <code>berth.b1…b6</code>, <code>main</code> and <code>status</code> gain <code>data-layout-slot="meridian-console/…"</code>.</span></li>
+    <li><span class="t">—</span><span class="lane sock">socket ↑ ×8</span><span class="what"><b>SLOT_PROVIDED</b> for each, under <code>stateKey: slot.topology</code>. The control plane now knows those addresses exist.</span></li>
+    <li><span class="t">—</span><span class="lane sock">socket ↑ ×6</span><span class="what"><b>STATE_UPDATE meridian.berth.b1 … b6</b>, sent by the console itself through its slot's channel (<code>channel: root</code>). One action per berth it wants filled.</span></li>
+    <li><span class="t">—</span><span class="lane sock">socket ↓ ×6</span><span class="what"><b>EXPERIENCE BerthTile → berth.b1 … b6.</b> One <code>forEach</code> route in <code>control-plane.yaml</code>, compiled into six rules.</span></li>
+    <li><span class="t">+184</span><span class="lane dom">DOM</span><span class="what">All six berth slots go <code>pending</code> within 9 ms of each other. Only b1 gets a mount point and a <code>&lt;script src=":5002/remoteEntry.js"&gt;</code>; the other five wait in the per-scope queue.</span></li>
+    <li><span class="t">+214</span><span class="lane net">network</span><span class="what">Six webpack chunks for the Angular MFE: Angular itself, zone.js and the component code.</span></li>
+    <li><span class="t">+311</span><span class="lane dom">DOM</span><span class="what"><code>&lt;berthtile-component ng-version="19.2.25"&gt;</code> appears in b1, and b1 becomes <code>ready</code>. In the same millisecond, b2 gets its mount point.</span></li>
+    <li><span class="t">+339</span><span class="lane dom">DOM</span><span class="what">b2, b4, b3, b5, b6 are each bootstrapped and ready, one after another, 4 to 8 ms apart. They are in arrival order, not berth order: the queue is first-come, first-served.</span></li>
+  </ol>
+</div>
+</section>
+
+<!-- 03 CLICK -->
+<section class="band ink" id="click">
+<div class="wrap">
+  <span class="kick">03 · A click becomes a placement</span>
+  <h2>The shell never decides what goes where. A rule does.</h2>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><div><b>The console pushes state.</b><p class="m">Clicking "Docking Control" calls the console MFE's <code>updateControlPlaneState</code> capability with <code>stateKey: meridian.open.docking</code>. It travels as a <code>sendMessage</code> mutation on the shared socket, tagged with the slot it came from.</p></div></li>
+        <li><div><b>The daemon acknowledges and forwards.</b><p class="m">It records the session context, publishes an <code>ACTION_ECHO</code>, and forwards the action to the registry without waiting.</p></div></li>
+        <li><div><b>The registry matches routes.</b><p class="m">Each registered route is a rule: <code>when.stateKey === action.stateKey</code>. A match generates a <code>RESOLUTION {mfe, capability, props}</code>. The action's data is merged into the props.</p></div></li>
+        <li><div><b>The daemon turns a resolution into an experience.</b><p class="m">If the MFE is registered as <code>module-federation</code>, it builds a <code>RenderedExperience</code> from the registration and relays it straight away. The lifecycle then runs in the browser. Server-rendered MFEs go through <code>/authorize</code>, <code>/load</code> and <code>/render</code> over HTTP first, and arrive as <code>html</code> or <code>json</code> experiences.</p></div></li>
+        <li><div><b>The daemon publishes it to every connected shell.</b><p class="m">The LayoutManager checks its shape (<code>isRenderedExperience</code>) and records it as the desired occupant of <code>props.slot</code>. Mounting starts from there (chapter 04).</p></div></li>
+      </ol>
+    </div>
+    <div style="display:grid;gap:14px">
+<pre class="msg"><span class="h"># control-plane.yaml (source)</span>
+- <span class="k">when</span>: meridian.open.docking
+  <span class="k">place</span>:
+    - <span class="k">capability</span>: DockingBoard
+      <span class="k">into</span>: meridian-console/main
+    - <span class="k">capability</span>: TrafficLog
+      <span class="k">into</span>: meridian-console/status</pre>
+<pre class="msg"><span class="h">↑ up · recorded</span>
+{ <span class="k">"direction"</span>: <span class="s">"ACTION"</span>, <span class="k">"kind"</span>: <span class="s">"ACTION"</span>,
+  <span class="k">"payload"</span>: {
+    <span class="k">"componentId"</span>: <span class="s">"StationConsole"</span>,
+    <span class="k">"actionType"</span>: <span class="s">"STATE_UPDATE"</span>,
+    <span class="k">"stateKey"</span>: <span class="s">"meridian.open.docking"</span>, <span class="k">"data"</span>: {} },
+  <span class="k">"metadata"</span>: { <span class="k">"channel"</span>: <span class="s">"root"</span>, … } }</pre>
+<pre class="msg"><span class="h">↓ down · recorded</span>
+{ <span class="k">"kind"</span>: <span class="s">"COMPONENT_UPDATE"</span>,
+  <span class="k">"payload"</span>: { <span class="k">"type"</span>: <span class="s">"EXPERIENCE"</span>, <span class="k">"data"</span>: {
+    <span class="k">"mfe"</span>: <span class="s">"meridian-docking-control"</span>,
+    <span class="k">"capability"</span>: <span class="s">"DockingBoard"</span>,
+    <span class="k">"contentType"</span>: <span class="s">"module-federation"</span>,
+    <span class="k">"output"</span>: {
+      <span class="k">"remoteEntryUrl"</span>: <span class="s">"http://localhost:5002/remoteEntry.js"</span>,
+      <span class="k">"scope"</span>: <span class="s">"meridian_docking_control"</span>,
+      <span class="k">"module"</span>: <span class="s">"./App"</span>, <span class="k">"component"</span>: <span class="s">"DockingBoard"</span> },
+    <span class="k">"props"</span>: { <span class="k">"slot"</span>: <span class="s">"meridian-console/main"</span> } } } }</pre>
+      <p class="m" style="font-size:14px">That second message is everything the shell knows about the feature: where its code lives, which global it registers, which export to ask for, and where to put it. <code>compose:build</code> compiles the YAML into <code>rules.json</code>; <code>register-station.sh</code> posts each entry to the registry with its write token (ADR-083, ADR-124).</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 04 MOUNT -->
+<section class="band" id="mount">
+<div class="wrap">
+  <span class="kick">04 · Mounting a slot, frame by frame</span>
+  <h2>What one placement does to the DOM</h2>
+  <p>A step-by-step replay of opening Operators (Qwik) and then switching to Ledger (Solid), recorded in an earlier session. Pink rows changed at that step. Long ids are trimmed; the attributes are real.</p>
+  <div class="tabs" role="group" aria-label="Scenario" id="tabs">
+    <button type="button" aria-pressed="true" data-sc="mount">Mount: open Operators (Qwik)</button>
+    <button type="button" aria-pressed="false" data-sc="swap">Swap: switch to Ledger (Solid)</button>
+  </div>
+  <div class="stage">
+    <div class="tree" id="tree" aria-live="polite"></div>
+    <div class="side">
+      <div class="clock"><b id="ms">+0 ms</b><span id="stepn"></span></div>
+      <div class="track" id="track"></div>
+      <div class="card"><span class="fn" id="fn"></span><h3 id="st"></h3><p id="sd"></p></div>
+      <div class="ctl">
+        <button type="button" id="prev">← Back</button>
+        <button type="button" id="next">Next →</button>
+        <button type="button" id="play">Play</button>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:40px;font-size:24px">Three owners, three layers</h3>
+  <div class="two" style="margin-top:12px">
+    <div>
+      <p><b>The slot element</b> belongs to the <code>LayoutManager</code>. Only the LayoutManager writes its attributes and clears it. It is either a <code>&lt;section&gt;</code> the LayoutManager created or an element an MFE provided.</p>
+      <p><b>The mount point</b>, <code>&lt;div id="layout-mfe-{experience}"&gt;</code>, belongs to the adaptor. The adaptor creates it before fetching any code and never reuses it.</p>
+      <p><b>The subtree</b> belongs to the framework. React, Angular, Solid, Qwik and Rust render into the mount point and nowhere else. The shell never reads or patches what's inside.</p>
+    </div>
+    <ol class="chain" style="margin-top:0">
+      <li><div class="who">handleEnvelope → mountExperience<small>layout-manager.ts:196 · :219</small></div><p>Validate, record desired state (ADR-066), skip an identical replay, then enqueue on the address's queue.</p></li>
+      <li><div class="who">bindExperienceNow<small>layout-manager.ts:283</small></div><p><code>clearSlotNow</code>, <code>ensureSlot</code>, <code>pending</code>, stamps, build helpers, <code>adaptor.mount()</code>, <code>ready</code>.</p></li>
+      <li><div class="who">moduleFederationAdaptor<small>layout-adaptors.ts:266 · :290</small></div><p>Check the rule and the origin, join the per-scope queue, append the mount point, load the container, <code>get(module)</code>, merge props, <code>handle.mount()</code>.</p></li>
+      <li><div class="who">createImperativeHandle<small>imperative-handle.ts:54</small></div><p>Wait for <code>mfeReady</code>, call <code>mfe.render({containerId, component, props})</code>, return <code>unmount(containerId)</code>.</p></li>
+      <li><div class="who">doRender → mountComponent<small>base-remote-mfe.ts:313 · *-remote-mfe.ts</small></div><p>The capability pipeline, then the 157 to 221 lines of framework code per framework.</p></li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<!-- 05 FRAMEWORKS -->
+<section class="band ink" id="frameworks">
+<div class="wrap">
+  <span class="kick">05 · Every framework, recorded</span>
+  <h2>Same rule shape, same adaptor, five different renderers</h2>
+  <p class="m">Recorded in one session, each domain swapped in from the one before it. The chart shows the two slots the click targets: the faint bar is <code>pending</code>, the tick is the mount point being appended, and the dot is <code>ready</code>. Script tags are on the bottom row.</p>
+  <div class="tabs" role="group" aria-label="Framework" id="fwTabs"></div>
+  <div class="lab">
+    <div>
+      <div class="lane-chart"><svg id="fwChart" viewBox="0 0 640 210" role="img" aria-label="Timeline for the selected framework"></svg></div>
+      <h3 style="margin:18px 0 0;font-size:16px">On the socket, in order</h3>
+      <ul class="sock" id="fwSock"></ul>
+      <div class="card fwcard" style="margin-top:18px" id="fwCard"></div>
+    </div>
+    <div>
+      <h3 style="font-size:16px;margin-bottom:8px">What the framework left in <code>main</code></h3>
+      <pre class="skel" id="fwMain"></pre>
+      <h3 style="font-size:16px;margin:16px 0 8px">…and in <code>status</code></h3>
+      <pre class="skel" id="fwStatus"></pre>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 06 INSIDE -->
+<section class="band" id="inside">
+<div class="wrap">
+  <span class="kick">06 · Inside an MFE</span>
+  <h2>What the CLI generates, and the contract it implements</h2>
+  <div class="two">
+    <div>
+      <p>Every web MFE is generated from its <code>mfe-manifest.yaml</code>. Here is <code>meridian-ledger</code> (Solid). Pink files are generator-owned: they are rewritten on every regeneration and checked for drift in CI. The rest belong to the developer.</p>
+      <ul class="files">
+        <li>mfe-manifest.yaml <span>name, framework, capabilities, lifecycle hooks, data sources</span></li>
+        <li>rspack.config.js <span>exposes <code>./App</code> → <code>src/remote.tsx</code>, name <code>meridian_ledger</code></span></li>
+        <li>src/remote.tsx <span>exports the handle the adaptor consumes</span></li>
+        <li class="own">src/platform/base-mfe/bootstrap.ts <span>creates <code>mfe</code>; <code>mfeReady = mfe.load()</code></span></li>
+        <li class="own">src/platform/base-mfe/mfe.ts <span><code>class … extends SolidRemoteMFE</code> + <code>loadDomainComponent</code></span></li>
+        <li class="own">src/platform/bff/bff.ts <span>typed <code>query()</code> pointed at the absolute BFF URL</span></li>
+        <li>src/features/TariffLedger/… <span>the actual Solid components</span></li>
+        <li>server.ts <span>static <code>dist/</code> + Mesh <code>/graphql</code> + health</span></li>
+      </ul>
+<pre class="msg" style="margin-top:16px"><span class="h">// src/remote.tsx: what the shell receives from container.get('./App')</span>
+export const handles = {
+  imperative: createImperativeHandle(mfe, {
+    framework: <span class="s">'solid'</span>, mfeReady,
+    defaultCapability: <span class="s">'TariffLedger'</span>,
+  }),
+};
+export { mfe, mfeReady };</pre>
+      <p class="foot" style="margin-top:10px">The Rust build has no <code>BaseMFE</code> class. Its generated crate implements the same lifecycle natively, and a hand-written-style <code>remoteEntry.js</code> loads the wasm and exposes the same <code>handles.imperative</code> and <code>mfe</code> shape (ADR-099, ADR-100). Qwik's entry is also generated by hand rather than by a bundler plugin.</p>
+    </div>
+    <div>
+      <h3>One state machine for every MFE</h3>
+      <figure><svg viewBox="0 0 560 230" role="img" aria-label="Lifecycle states: uninitialized to loading to ready; ready to rendering and back; loading and rendering to error; error to loading; ready and error to destroyed">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect class="st" x="2" y="30" width="136" height="40" rx="20"/><text class="stt" x="14" y="55">uninitialized</text>
+        <rect class="st" x="170" y="30" width="96" height="40" rx="20"/><text class="stt" x="188" y="55">loading</text>
+        <rect class="st" x="310" y="30" width="80" height="40" rx="20" style="stroke:var(--grn);stroke-width:3"/><text class="stt" x="330" y="55">ready</text>
+        <rect class="st" x="436" y="30" width="112" height="40" rx="20" style="stroke:var(--pink);stroke-width:3"/><text class="stt" x="451" y="55">rendering</text>
+        <rect class="st" x="230" y="160" width="80" height="40" rx="20"/><text class="stt" x="250" y="185">error</text>
+        <rect class="st" x="410" y="160" width="112" height="40" rx="20"/><text class="stt" x="426" y="185">destroyed</text>
+        <line class="arr" x1="138" y1="50" x2="168" y2="50" marker-end="url(#ah2)"/>
+        <line class="arr" x1="266" y1="50" x2="308" y2="50" marker-end="url(#ah2)"/>
+        <path class="arr" d="M390 42 L434 42" marker-end="url(#ah2)"/>
+        <path class="arr" d="M436 60 L392 60" marker-end="url(#ah2)"/>
+        <path class="arr" d="M220 72 L258 158" marker-end="url(#ah2)"/>
+        <path class="arr" d="M480 72 L300 160" marker-end="url(#ah2)"/>
+        <path class="arr" d="M250 158 L206 74" marker-end="url(#ah2)"/>
+        <path class="arr" d="M360 72 L440 158" marker-end="url(#ah2)"/>
+        <path class="arr" d="M310 186 L408 186" marker-end="url(#ah2)"/>
+        <path class="arr" d="M330 30 C 300 0, 250 0, 230 28" marker-end="url(#ah2)"/>
+        <text class="sub" x="290" y="12">reload</text>
+      </svg>
+      <figcaption>The transition table is defined once, in <code>@seans-mfe/contracts</code> (ADR-080). This is why the adaptor needs the per-scope queue: <code>render</code> is only legal from <code>ready</code>, and one instance serves every slot it is placed in.</figcaption></figure>
+      <h3 style="margin-top:24px">Every capability runs the same pipeline</h3>
+      <div class="pipe"><span>stateGuard</span><b>→</b><span>enter state</span><b>→</b><span>errorBoundary</span><b>→</b><span>before hooks</span><b>→</b><span>main hooks</span><b>→</b><span class="main">do{Capability}()</span><b>→</b><span>after hooks</span><b>→</b><span>exit state</span></div>
+      <p style="margin-top:12px;font-size:15px">Hooks come from the manifest: <code>Render.lifecycle.before: [onRenderBegin]</code>. A failure, thrown or reported as <code>{status:'error'}</code>, runs the error hooks and skips the after hooks (ADR-042). <code>contained: true</code> keeps a failing hook from failing the capability.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:30px;font-size:22px">The ten platform capabilities</h3>
+  <div class="caps">
+    <div><code>load</code><p>Bootstrap. Called once by <code>bootstrap.ts</code> as <code>mfeReady</code>; lists available components.</p></div>
+    <div><code>render</code><p>Mount a capability into a container id. What every placement ends in.</p></div>
+    <div><code>refresh</code><p>Re-render in place. Used by the daemon for server-rendered MFEs.</p></div>
+    <div><code>authorizeAccess</code><p>Session/JWT gate the daemon calls before a server render.</p></div>
+    <div><code>health</code><p>Liveness and readiness for the MFE.</p></div>
+    <div><code>describe</code><p>Name, version, capabilities, manifest.</p></div>
+    <div><code>schema</code><p>The manifest as JSON.</p></div>
+    <div><code>query</code><p>POST a GraphQL document to this MFE's BFF; errors come back in the result, never thrown.</p></div>
+    <div><code>emit</code><p>Hand a telemetry event to the injected sink.</p></div>
+    <div><code>updateControlPlaneState</code><p>Send a <code>STATE_UPDATE</code> up the socket so rules can fire.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- 07 TALK -->
+<section class="band ink" id="talk">
+<div class="wrap two">
+  <div>
+    <span class="kick">07 · Talking back</span>
+    <h2>Every slot gets a channel on the one socket</h2>
+    <p class="m">When the adaptor mounts an MFE, it calls <code>mfe.attachControlPlane(helpers.channel)</code>. The channel is a <code>DaemonChannel</code> named after the slot address. It looks like a WebSocket client to the MFE, with <code>connected</code> and <code>mutation()</code>, but it writes through the shell's transport and stamps <code>metadata.channel</code> on every envelope (ADR-057).</p>
+    <p class="m">So the console's tile click doesn't open a connection, and doesn't know the daemon's URL. It calls <code>updateControlPlaneState</code>, and the envelope reaches the daemon tagged <code>channel: "root"</code>.</p>
+    <p class="m">The LayoutManager sends its own actions the same way: <code>SLOT_PROVIDED</code> and <code>SLOT_RELEASED</code> under <code>slot.topology</code>, and <code>SLOT_ERROR</code> under <code>slot.error</code>. Each carries the tab's <code>SessionContext</code>. The daemon keeps that context so it can call server-side MFEs on the user's behalf.</p>
+  </div>
+  <div>
+<pre class="msg"><span class="h">// the transport, layout-transport.ts</span>
+socket = new WebSocket(url, <span class="s">'graphql-transport-ws'</span>)
+→ { type: <span class="s">'connection_init'</span> }
+← { type: <span class="s">'connection_ack'</span> }
+→ { id: <span class="s">'layout-sub'</span>, type: <span class="s">'subscribe'</span>,
+    query: <span class="s">'subscription { messages { … } }'</span> }
+← { type: <span class="s">'next'</span>, payload: { data: { messages } } }  <span class="h">×n</span>
+← { type: <span class="s">'ping'</span> }  → { type: <span class="s">'pong'</span> }
+
+<span class="h">// upward: one sendMessage per action</span>
+→ { type: <span class="s">'subscribe'</span>,
+    query: <span class="s">'mutation($message: String!) { sendMessage(message: $message) }'</span> }
+
+<span class="h">// on close: reconnect with backoff</span>
+delay = min(5000, 400 × 1.6^attempt)</pre>
+  </div>
+</div>
+</section>
+
+<!-- 08 DATA -->
+<section class="band" id="data">
+<div class="wrap two">
+  <div>
+    <span class="kick">08 · Where data comes from</span>
+    <h2>Each MFE brings its own backend-for-frontend</h2>
+    <p>An MFE with a <code>data:</code> section gets a GraphQL BFF generated from its OpenAPI sources with GraphQL Mesh. It's served by the same <code>server.ts</code>, on the same origin, as its <code>remoteEntry.js</code>. The shell never sees a byte of it.</p>
+    <ol class="steps">
+      <li><div><b>A component asks.</b><p><code>createResource(() =&gt; query(LEDGER_QUERY))</code> in Solid, <code>useResource$</code> in Qwik, a hook or service in React and Angular. They all import the same generated <code>platform/bff/bff.ts</code>.</p></div></li>
+      <li><div><b>The connector posts to an absolute URL.</b><p>The URL is baked from <code>manifest.endpoint</code> plus <code>data.serve.endpoint</code>, so it still points home after the MFE is mounted into a shell on another origin (#278).</p></div></li>
+      <li><div><b>Mesh resolves it.</b><p><code>/graphql</code> calls the upstream REST API with the operation headers the manifest declares, such as <code>Authorization: Bearer {context.jwt}</code> and <code>X-Request-ID</code>. Transforms like <code>hoistField</code> reshape the response.</p></div></li>
+    </ol>
+  </div>
+  <div class="card" style="margin-top:8px">
+    <h3>Two doors to the same BFF</h3>
+    <p><b><code>import { query } from './platform/bff/bff'</code></b> is what feature code uses. It throws on a non-2xx or on GraphQL errors, which suits a UI.</p>
+    <p><b><code>mfe.query(context)</code></b> is the platform capability, which a host or another runtime can drive. It runs through the lifecycle pipeline and resolves the URL in a fixed order: input → injected → <code>BFF_URL</code> → manifest. Failures come back in <code>errors[]</code>, typed so a caller can decide whether to retry (ADR-053, ADR-106).</p>
+    <p><b>Rust</b> takes the second door from inside the wasm. <code>crew::query()</code> calls the native MFE's <code>query</code> capability, which posts through a <code>FetchTransport</code> to the same <code>/graphql</code>. The React roster and the Rust pay panel in the screenshot share one BFF.</p>
+    <p class="foot">An MFE with no <code>data:</code> section has no BFF, and <code>query()</code> returns <code>{data: null}</code> rather than dialling a URL that doesn't exist (ADR-070).</p>
+  </div>
+</div>
+</section>
+
+<!-- 09 COMPOSE -->
+<section class="band ink" id="compose">
+<div class="wrap">
+  <span class="kick">09 · Slots, queues, teardown, failure</span>
+  <h2>The rules that keep a page of strangers stable</h2>
+  <div class="two">
+    <div>
+      <h3>Slots inside slots</h3>
+      <p class="m">The console declares <code>providesSlots</code> in its manifest and renders <code>&lt;DeclaredSlot id="main"/&gt;</code>. That checks the id is declared and renders <code>&lt;div data-declared-slot="main"&gt;</code>. A ref callback calls the <code>provideSlot</code> prop the adaptor passed in. The LayoutManager registers the element as <code>meridian-console/main</code> and binds whatever is desired there. A placement that arrives early simply waits in desired state. Angular has a <code>[smtDeclaredSlot]</code> directive; Qwik uses <code>useVisibleTask$</code>.</p>
+      <h3 style="margin-top:22px">Two queues</h3>
+      <p class="m"><b>Per address:</b> bind, clear, release and late errors on one address run in order, so a teardown never interleaves with a mount. <b>Per remote scope:</b> one MFE instance mounts one slot at a time, because <code>render</code> is only legal from <code>ready</code>. The boot recording shows six Angular tiles queueing. The crew recording shows the other side: React (<code>meridian_crew_services</code>) and Rust (<code>meridian_crew_services_wasm</code>) are different scopes, so they mounted in parallel, and the Rust panel was ready 83 ms before the React roster.</p>
+    </div>
+    <div>
+      <h3>Teardown, in order</h3>
+      <ol class="steps">
+        <li><div><b>Release provided slots</b><p class="m">first, so nothing gets routed into elements about to vanish. Their desired state is kept.</p></div></li>
+        <li><div><b>Call the stored unmount</b><p class="m">→ <code>mfe.unmount(containerId)</code> → <code>root.unmount()</code> · <code>appRef.destroy()</code> · <code>dispose()</code> · Qwik <code>cleanup()</code> · Rust removes its children.</p></div></li>
+        <li><div><b>Clear the stamps</b><p class="m">A stamp must never outlive its occupant (#408).</p></div></li>
+        <li><div><b><code>innerHTML = ''</code></b><p class="m">The mount point goes. Script tags and container globals stay, so the next visit skips the network.</p></div></li>
+      </ol>
+      <h3 style="margin-top:22px">When a mount fails</h3>
+      <p class="m"><code>handleSlotError</code> unmounts only that slot and writes <code>&lt;div role="alert" class="layout-slot__error"&gt;This experience is temporarily unavailable.&lt;/div&gt;</code> into it. It sets <code>data-slot-state="error"</code> and sends <code>SLOT_ERROR</code> up the socket so the registry can place an alternative MFE. Escalations are capped per slot. The siblings keep running.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 10 ISOLATION -->
+<section class="band" id="isolation">
+<div class="wrap two">
+  <div>
+    <span class="kick">10 · Sharing and isolation</span>
+    <h2>What is shared, what never is</h2>
+    <p><b>Libraries, when the bundler can share them.</b> The shell's Module Federation config declares React, ReactDOM, MUI and Emotion as eager singletons, and the Angular packages as lazy singletons. Angular only loads when an Angular MFE is placed. <code>container.init(shareScope)</code> lets React, Angular and Solid remotes negotiate one copy. Qwik and Rust containers accept the share scope and ignore it: they bring their own runtime.</p>
+    <p><b>Globals, one per remote.</b> At the end of the recorded session the page had exactly seven: <code>meridian_console</code>, <code>meridian_docking_control</code>, <code>meridian_arrivals</code>, <code>meridian_crew_services</code>, <code>meridian_crew_services_wasm</code>, <code>meridian_ledger</code> and <code>meridian_operators</code>. There were seven <code>remoteEntry.js</code> tags in <code>&lt;head&gt;</code>, each injected once.</p>
+    <p><b>DOM, never.</b> Each framework writes only under its mount point. Each MFE's errors are caught in its slot, and the host's context (theme, locale, auth) crosses as plain values in <code>hostContext</code>, not as framework context objects (ADR-060).</p>
+  </div>
+  <div class="card">
+    <h3>Who may load code into the page</h3>
+    <p>A placement decides what JavaScript runs in the tab, so both ends are guarded (ADR-124).</p>
+    <p><b>The registry</b> accepts registrations only with its write token. Reads stay open.</p>
+    <p><b>The shell</b> can pass <code>allowedRemoteOrigins</code> to the LayoutManager. The adaptor then refuses any <code>remoteEntryUrl</code> whose parsed origin (scheme, host and port) isn't the page's own or on the list. A <code>SecurityError</code> lands in the slot's fallback, not in the page.</p>
+    <p><b>A rule missing</b> <code>remoteEntryUrl</code>, <code>scope</code> or <code>module</code> is rejected with <code>INCOMPLETE_PLACEMENT_RULE</code>, rather than becoming <code>&lt;script src="undefined"&gt;</code>.</p>
+  </div>
+</div>
+</section>
+
+<!-- 11 CONTRACT -->
+<section class="band ink" id="contract">
+<div class="wrap">
+  <span class="kick">11 · The DOM contract</span>
+  <h2>Attributes tests and tools can rely on</h2>
+  <p class="m">Only the LayoutManager writes these attributes. Tests, design capture, error attribution and the x-ray screenshot above all select on them, so renaming one is a breaking change.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Attribute</th><th>On</th><th>Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>data-layout-slot</code></td><td>slot element</td><td>The address: <code>root</code>, or <code>{mfe}/{id}</code> for a provided slot.</td></tr>
+      <tr><td><code>data-slot-state</code></td><td>slot element</td><td><code>pending</code> → <code>ready</code> | <code>error</code>. Host chrome can show a skeleton while pending (ADR-060).</td></tr>
+      <tr><td><code>data-smt-mfe</code> · <code>-capability</code> · <code>-experience</code> · <code>-content-type</code></td><td>slot element</td><td>Who occupies the slot now (#408). Set on bind, cleared on teardown.</td></tr>
+      <tr><td><code>id="layout-mfe-{experience}"</code></td><td>mount point</td><td>Where the framework renders. One per placement.</td></tr>
+      <tr><td><code>data-declared-slot</code></td><td>provided element</td><td>Written by the providing MFE. The LayoutManager adds <code>data-layout-slot</code> when it adopts the element.</td></tr>
+      <tr><td><code>&lt;script src=…/remoteEntry.js&gt;</code></td><td><code>&lt;head&gt;</code></td><td>One per remote scope for the life of the page.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:34px;font-size:22px">Where the code lives</h3>
+  <div class="tw"><table>
+    <tbody>
+      <tr><td><code>examples/meridian-station/shell/src/App.tsx</code></td><td>The whole shell: a transport, a LayoutManager and a div (126 lines)</td></tr>
+      <tr><td><code>packages/runtime/src/layout-manager.ts</code></td><td>Desired state, slots, queues, teardown, fallback, actions</td></tr>
+      <tr><td><code>packages/runtime/src/layout-adaptors.ts</code></td><td>html · json · module-federation adaptors, origin check, scope queue</td></tr>
+      <tr><td><code>packages/runtime/src/layout-transport.ts</code> · <code>daemon-channel.ts</code></td><td>The socket and the per-slot channels</td></tr>
+      <tr><td><code>packages/runtime/src/base-mfe.ts</code> · <code>base-remote-mfe.ts</code></td><td>Lifecycle, capability pipeline, <code>doQuery</code>, <code>doRender</code>, control-plane state</td></tr>
+      <tr><td><code>packages/runtime/src/{remote,angular-remote,solid-remote,qwik-remote}-mfe.ts</code></td><td>The per-framework <code>mountComponent</code> / <code>unmount</code></td></tr>
+      <tr><td><code>packages/framework-rust/templates/web/</code></td><td>The Rust browser build: remote entry, wasm-bindgen glue, renderers</td></tr>
+      <tr><td><code>packages/control-plane/{daemon,registry}/</code></td><td>The control plane: resolution pipeline and rule engine</td></tr>
+      <tr><td><code>examples/meridian-station/control-plane/control-plane.yaml</code></td><td>Every placement in Meridian, compiled to <code>rules.json</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="m" style="margin-top:24px;font-size:14px">Recorded from <code>examples/meridian-station</code> (shell :5000, registry :4500, daemon :4504, ten MFE servers) in Chromium via Playwright, with a MutationObserver on <code>document</code> and the page's WebSocket frames. Code references are to branch <code>claude/epic-newton-2matd1</code>. The overview: <a href="../any-framework.html">One contract, any framework</a>.</p>
+</div>
+</section>
+
+<script>
+const DATA = {"boot":{"dom":[[169,"mount","root section created"],[169,"slot","root pending"],[171,"mount","root + mount point"],[171,"script","+ :5001/remoteEntry.js"],[252,"script","+ :5001/559.67f2691c28424154.js"],[252,"script","+ :5001/353.07795585c10aab41.js"],[263,"script","− :5001/353.07795585c10aab41.js"],[276,"slot","root ready"],[276,"script","− :5001/559.67f2691c28424154.js"],[285,"slot","berth.b1 adopted"],[285,"slot","berth.b2 adopted"],[285,"slot","berth.b3 adopted"],[285,"slot","berth.b4 adopted"],[285,"slot","berth.b5 adopted"],[285,"slot","berth.b6 adopted"],[285,"slot","main adopted"],[285,"slot","status adopted"],[353,"slot","berth.b1 pending"],[353,"mount","berth.b1 + mount point"],[353,"script","+ :5002/remoteEntry.js"],[357,"slot","berth.b2 pending"],[357,"slot","berth.b4 pending"],[361,"slot","berth.b3 pending"],[362,"slot","berth.b5 pending"],[362,"slot","berth.b6 pending"],[383,"script","+ :5002/981.js"],[383,"script","+ :5002/89.js"],[383,"script","+ :5002/31.js"],[383,"script","+ :5002/614.js"],[383,"script","+ :5002/701.js"],[383,"script","+ :5002/409.js"],[395,"script","− :5002/981.js"],[395,"script","− :5002/89.js"],[399,"script","− :5002/614.js"],[401,"script","− :5002/701.js"],[403,"script","− :5002/409.js"],[480,"fw"," <berthtile-component>"],[480,"slot","berth.b1 ready"],[480,"mount","berth.b2 + mount point"],[487,"fw"," <berthtile-component>"],[488,"slot","berth.b2 ready"],[488,"mount","berth.b4 + mount point"],[493,"fw"," <berthtile-component>"],[493,"slot","berth.b4 ready"],[493,"mount","berth.b3 + mount point"],[500,"fw"," <berthtile-component>"],[500,"slot","berth.b3 ready"],[500,"mount","berth.b5 + mount point"],[503,"fw"," <berthtile-component>"],[504,"slot","berth.b5 ready"],[504,"mount","berth.b6 + mount point"],[508,"fw"," <berthtile-component>"],[508,"slot","berth.b6 ready"],[508,"script","− :5002/31.js"]],"sock":[["down","EXPERIENCE StationConsole → root"],["up","SLOT_PROVIDED berth.b1"],["up","SLOT_PROVIDED berth.b2"],["up","SLOT_PROVIDED berth.b3"],["up","SLOT_PROVIDED berth.b4"],["up","SLOT_PROVIDED berth.b5"],["up","SLOT_PROVIDED berth.b6"],["up","SLOT_PROVIDED main"],["up","SLOT_PROVIDED status"],["up","STATE_UPDATE meridian.berth.b1"],["up","STATE_UPDATE meridian.berth.b2"],["up","STATE_UPDATE meridian.berth.b3"],["up","STATE_UPDATE meridian.berth.b4"],["up","STATE_UPDATE meridian.berth.b5"],["up","STATE_UPDATE meridian.berth.b6"],["down","EXPERIENCE BerthTile → berth.b1"],["down","EXPERIENCE BerthTile → berth.b2"],["down","EXPERIENCE BerthTile → berth.b4"],["down","EXPERIENCE BerthTile → berth.b3"],["down","EXPERIENCE BerthTile → berth.b5"],["down","EXPERIENCE BerthTile → berth.b6"]],"skel":{"root":"<section data-layout-slot=\"root\" data-smt-capability=\"StationConsole\">\n  <div id=\"layout-mfe-042f7ae8…\">\n    <div>\n      <section>\n        <h2>\n        <div>\n      <nav>\n        <header>\n        <div role=\"list\">\n      <div data-declared-slot=\"main\" data-layout-slot=\"meridian-console/main\">\n      <div data-declared-slot=\"status\" data-layout-slot=\"meridian-console/status\">","berth":"<div data-declared-slot=\"berth.b1\" data-layout-slot=\"meridian-console/berth.b1\" data-smt-capability=\"BerthTile\">\n  <div id=\"layout-mfe-6bd34542…\">\n    <berthtile-component ng-version=\"19.2.25\" _ngcontent>\n      <div _ngcontent>\n        <div _ngcontent>\n        <span _ngcontent>\n        <!---->\n        <!---->\n        <span _ngcontent>\n        <!---->\n        <!---->"}},"DockingBoard":{"dom":[[39,"slot","main pending"],[39,"mount","main + mount point"],[45,"fw"," <dockingboard-component>"],[45,"slot","main ready"],[46,"slot","status pending"],[46,"mount","status + mount point"],[51,"fw"," <trafficlog-component>"],[51,"slot","status ready"]],"sock":[["up","STATE_UPDATE meridian.open.docking"],["down","EXPERIENCE DockingBoard → main"],["down","EXPERIENCE TrafficLog → status"]],"skel":{"main":"<div data-declared-slot=\"main\" data-layout-slot=\"meridian-console/main\" data-smt-capability=\"DockingBoard\">\n  <div id=\"layout-mfe-f793356b…\">\n    <dockingboard-component ng-version=\"19.2.25\" _ngcontent>\n      <section _ngcontent>\n        <h2 _ngcontent>\n        <p _ngcontent>\n        <!---->\n        <table _ngcontent>\n        <!---->","status":"<div data-declared-slot=\"status\" data-layout-slot=\"meridian-console/status\" data-smt-capability=\"TrafficLog\">\n  <div id=\"layout-mfe-52f9afa6…\">\n    <trafficlog-component ng-version=\"19.2.25\" _ngcontent>\n      <section _ngcontent>\n        <h2 _ngcontent>\n        <!---->\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>\n        <div _ngcontent>"}},"VesselRegistry":{"dom":[[42,"mount","main − mount point"],[42,"slot","main pending"],[43,"mount","main + mount point"],[43,"script","+ :5008/remoteEntry.js"],[44,"mount","status − mount point"],[44,"slot","status pending"],[82,"script","+ :5008/35.86539639c695e5c8.js"],[82,"script","+ :5008/275.ea875a80172c64b9.js"],[90,"script","− :5008/35.86539639c695e5c8.js"],[110,"mount","status + mount point"],[110,"slot","main ready"],[114,"slot","status ready"],[114,"script","− :5008/275.ea875a80172c64b9.js"]],"sock":[["up","STATE_UPDATE meridian.open.arrivals"],["down","EXPERIENCE VesselRegistry → main"],["down","EXPERIENCE PassengerManifest → status"]],"skel":{"main":"<div data-declared-slot=\"main\" data-layout-slot=\"meridian-console/main\" data-smt-capability=\"VesselRegistry\">\n  <div id=\"layout-mfe-47f297b8…\">\n    <section>\n      <h2>\n        \"🛳️ Vessel Registry\"\n      <p>\n        \"8 vessels · 2 with a delinquen\"\n      <table>\n        <thead>\n        <tbody>","status":"<div data-declared-slot=\"status\" data-layout-slot=\"meridian-console/status\" data-smt-capability=\"PassengerManifest\">\n  <div id=\"layout-mfe-6f9b54bb…\">\n    <div>\n      <h2>\n        \"🧳 Passenger Manifest\"\n      <p>\n        \"StationOS passengers · Harborm\"\n      <div>\n        <input type=\"search\" aria-label=\"Search passengers\" placeholder=\"Search by name\" value=\"\">\n        <label>\n      <section data-docking=\"4025\">\n        <div>\n        <div>\n        <ul>\n      <section data-docking=\"4030\">\n        <div>\n        <div>"}},"CrewRoster":{"dom":[[42,"mount","main − mount point"],[42,"slot","main pending"],[43,"mount","main + mount point"],[43,"script","+ :5005/remoteEntry.js"],[43,"mount","status − mount point"],[44,"slot","status pending"],[44,"mount","status + mount point"],[44,"script","+ :5005/wasm/remoteEntry.js"],[91,"slot","status ready"],[103,"script","+ :5005/35.8f331bbbba153ccc.js"],[103,"script","+ :5005/275.7d12d49c12400e13.js"],[153,"script","− :5005/35.8f331bbbba153ccc.js"],[174,"slot","main ready"],[174,"script","− :5005/275.7d12d49c12400e13.js"]],"sock":[["up","STATE_UPDATE meridian.open.crew"],["down","EXPERIENCE CrewRoster → main"],["down","EXPERIENCE PayStatus → status"]],"skel":{"main":"<div data-declared-slot=\"main\" data-layout-slot=\"meridian-console/main\" data-smt-capability=\"CrewRoster\">\n  <div id=\"layout-mfe-9a6a7dda…\">\n    <section>\n      <h2>\n        \"🧑‍🚀 Crew Roster\"\n      <p>\n        \"StationOS roster & certificati\"\n      <table>\n        <thead>\n        <tbody>","status":"<div data-declared-slot=\"status\" data-layout-slot=\"meridian-console/status\" data-smt-capability=\"PayStatus\">\n  <div id=\"layout-mfe-636dc1b8…\">\n    <section data-capability=\"PayStatus\" data-rendered-by=\"rust-wasm\">\n      <h3>\n        \"💸 Pay Exceptions\"\n      <div data-state=\"ready\">\n        <div data-payroll-id=\"PAY-80415\">\n        <div data-payroll-id=\"PAY-80417\">"}},"TariffLedger":{"dom":[[31,"mount","main − mount point"],[31,"slot","main pending"],[32,"mount","main + mount point"],[32,"script","+ :5009/remoteEntry.js"],[33,"mount","status − mount point"],[33,"slot","status pending"],[54,"script","+ :5009/615.69f06ab78c7f4318.js"],[54,"script","+ :5009/35.426f30aa6e1c4f88.js"],[61,"script","− :5009/615.69f06ab78c7f4318.js"],[73,"mount","status + mount point"],[73,"slot","main ready"],[75,"slot","status ready"],[75,"script","− :5009/35.426f30aa6e1c4f88.js"]],"sock":[["up","STATE_UPDATE meridian.open.ledger"],["down","EXPERIENCE TariffLedger → main"],["down","EXPERIENCE ReceivablesSummary → status"]],"skel":{"main":"<div data-declared-slot=\"main\" data-layout-slot=\"meridian-console/main\" data-smt-capability=\"TariffLedger\">\n  <div id=\"layout-mfe-b026b192…\">\n    <div>\n      <div>\n        <div>\n        <label>\n      <section data-account=\"ACC-7002\">\n        <div>\n        <ul>\n      <section data-account=\"ACC-7001\">\n        <div>\n        <ul>\n      <section data-account=\"ACC-7003\">\n        <div>\n        <ul>\n      <section data-account=\"ACC-7004\">\n        <div>","status":"<div data-declared-slot=\"status\" data-layout-slot=\"meridian-console/status\" data-smt-capability=\"ReceivablesSummary\">\n  <div id=\"layout-mfe-794b80a9…\">\n    <div>\n      <h3>\n        \"Receivables\"\n      <p>\n        <strong>\n        <span>\n      <div>\n        <span title=\"CR 24,150.00\">\n        <span title=\"CR 1,500.00\">\n        <span title=\"CR 13,900.00\">\n      <p>\n        \"Not in good standing\"\n      <ul>\n        <li>\n        <li>"}},"OperatorDirectory":{"dom":[[33,"mount","main − mount point"],[33,"slot","main pending"],[33,"mount","main + mount point"],[33,"script","+ :5010/remoteEntry.js"],[34,"mount","status − mount point"],[34,"slot","status pending"],[112,"mount","status + mount point"],[112,"slot","main ready"],[122,"slot","status ready"]],"sock":[["up","STATE_UPDATE meridian.open.operators"],["down","EXPERIENCE OperatorDirectory → main"],["down","EXPERIENCE OperatorFleet → status"]],"skel":{"main":"<div data-declared-slot=\"main\" data-layout-slot=\"meridian-console/main\" data-smt-capability=\"OperatorDirectory\">\n  <div id=\"layout-mfe-6b434e05…\" q:container=\"resumed\" q:render=\"dom\">\n    <!--qv-->\n    <!--qv-->\n    <div>\n      <!--qv-->\n      <div>\n        <div>\n        <label>\n      <section data-operator=\"Helios Cargo Lines\">\n        <div>\n        <ul>\n      <section data-operator=\"Vulcan Bulk Haulage\">\n        <div>\n        <ul>\n      <section data-operator=\"Meridian Transit\">\n        <div>","status":"<div data-declared-slot=\"status\" data-layout-slot=\"meridian-console/status\" data-smt-capability=\"OperatorFleet\">\n  <div id=\"layout-mfe-72c861eb…\" q:container=\"resumed\" q:render=\"dom\">\n    <!--qv-->\n    <!--qv-->\n    <div>\n      <h3>\n        \"🛰️ Operator Fleets\"\n      <!--qv-->\n      <p data-total=\"\">\n        \"8 vessels · 2,610 t · 4 alongs\"\n      <ul>\n        <li data-operator=\"Vulcan Bulk Haulage\">\n        <li data-operator=\"Helios Cargo Lines\">\n        <li data-operator=\"Quickstep Couriers\">\n        <li data-operator=\"Meridian Transit\">\n      <!--/qv-->\n    <!--/qv-->"}}};
+
+const E = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// Tree line: [depth, html-ish text]. Build from state.
+function tag(name, attrs, extra, depth) {
+  // Many attributes: one per line, so the stamps that change are never off-screen.
+  const sep = attrs.length > 3 && depth !== undefined ? '\n' + '  '.repeat(depth) + ' '.repeat(name.length + 1) : '';
+  const a = attrs.map(([k, v, hot], n) => `${n && sep ? sep : ' '}<span class="a">${k}</span>=<span class="${hot ? 'hot' : 'v'}">"${E(v)}"</span>`).join('');
+  return `<span class="t">&lt;${name}</span>${a}<span class="t">&gt;</span>${extra || ''}`;
+}
+function slotLine(id, s, prev, depth) {
+  const ch = (k) => !prev || prev[k] !== s[k];
+  const at = [['data-declared-slot', id], ['data-layout-slot', 'meridian-console/' + id]];
+  if (s.state) at.push(['data-slot-state', s.state, ch('state')]);
+  if (s.mfe) {
+    const c = ch('cap');
+    at.push(['data-smt-mfe', s.mfe, c], ['data-smt-capability', s.cap, c], ['data-smt-experience', s.exp, c], ['data-smt-content-type', 'module-federation', c]);
+  } else if (prev && prev.mfe) {
+    at.push(['data-smt-*', '', true]);
+  }
+  return tag('div', at, '', depth);
+}
+const CONTENT = {
+  OperatorDirectory: [['div', [['id', 'layout-mfe-4eea4a17…'], ['q:container', 'resumed'], ['q:render', 'dom']]], ['!--qv--'], ['div'], ['section', [['data-operator', 'Helios Cargo Lines']]], ['section', [['data-operator', 'Vulcan Bulk Haulage']]], ['section', [['data-operator', '…two more']]]],
+  OperatorFleet: [['div', [['id', 'layout-mfe-57fba46f…'], ['q:container', 'resumed']]], ['div', [], '  fleet capacity summary']],
+  TariffLedger: [['div', [['id', 'layout-mfe-4a09bb38…']]], ['div'], ['section', [['data-account', 'ACC-7002']]], ['section', [['data-account', 'ACC-7001']]], ['section', [['data-account', '…two more']]]],
+  ReceivablesSummary: [['div', [['id', 'layout-mfe-5cfeb6d0…']]], ['div', [], '  receivables summary']],
+};
+const MP = { OperatorDirectory: 'layout-mfe-4eea4a17…', OperatorFleet: 'layout-mfe-57fba46f…', TariffLedger: 'layout-mfe-4a09bb38…', ReceivablesSummary: 'layout-mfe-5cfeb6d0…' };
+const OPS = { mfe: 'meridian-operators' }, LED = { mfe: 'meridian-ledger' };
+const S = (o) => Object.assign({ state: '', mfe: '', cap: '', exp: '', mount: '', content: false }, o);
+const opMain = (x) => S(Object.assign({ mfe: OPS.mfe, cap: 'OperatorDirectory', exp: '4eea4a17…' }, x));
+const opStat = (x) => S(Object.assign({ mfe: OPS.mfe, cap: 'OperatorFleet', exp: '57fba46f…' }, x));
+const ldMain = (x) => S(Object.assign({ mfe: LED.mfe, cap: 'TariffLedger', exp: '4a09bb38…' }, x));
+const ldStat = (x) => S(Object.assign({ mfe: LED.mfe, cap: 'ReceivablesSummary', exp: '5cfeb6d0…' }, x));
+const BASE_SCRIPTS = [':5000/main.6a8abc9d.js', ':5001/remoteEntry.js', ':5002/remoteEntry.js'];
+const SC = {
+  mount: [
+    { t: null, fn: 'console → control plane', title: 'The tile is clicked; no DOM changes yet', d: 'The console MFE sends STATE_UPDATE meridian.open.operators over its slot channel. The registry matches the rule and the daemon pushes two EXPERIENCE envelopes: OperatorDirectory → meridian-console/main and OperatorFleet → meridian-console/status. Both slots already exist because the console provided them.', main: S({ state: 'ready' }), stat: S({ state: 'ready' }), scripts: BASE_SCRIPTS },
+    { t: 0, fn: 'bindExperienceNow · layout-manager.ts:283', title: 'main: pending, and stamped', d: 'clearSlotNow finds nothing to tear down. The slot moves to pending and gets its four boundary stamps, all in the same millisecond before any code is fetched. A host skeleton can key off data-slot-state="pending" right now.', main: opMain({ state: 'pending' }), stat: S({ state: 'ready' }), scripts: BASE_SCRIPTS },
+    { t: 1, fn: 'mountModuleFederation · layout-adaptors.ts:290', title: 'Mount point first, then the script', d: 'The adaptor appends <div id="layout-mfe-4eea…"> to the slot before it has any code. Then loadRemoteContainer sees that globalThis.meridian_operators doesn\'t exist and appends <script src=":5010/remoteEntry.js" async> to <head>.', main: opMain({ state: 'pending', mount: 'OperatorDirectory' }), stat: S({ state: 'ready' }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js']) },
+    { t: 2, fn: 'per-address queue · layout-manager.ts:535', title: 'status starts in parallel', d: 'The status address has its own queue, so it binds right away: pending and stamped. Its mount point is missing because it is waiting in the per-scope queue for meridian_operators, behind main.', main: opMain({ state: 'pending', mount: 'OperatorDirectory' }), stat: opStat({ state: 'pending' }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js']) },
+    { t: 68, fn: 'container.get → handle.mount → mfe.render → mountComponent', title: 'Qwik renders; main is ready', d: 'The script runs and defines globalThis.meridian_operators. Then container.init and get(\'./App\') load remote.js. The imperative handle calls render(), and QwikRemoteMFE hands the element to the MFE\'s compiled mountQwik. Qwik marks the mount point q:container and fills it. bindExperienceNow stores the unmount function and sets ready.', main: opMain({ state: 'ready', mount: 'OperatorDirectory', content: true }), stat: opStat({ state: 'pending', mount: 'OperatorFleet' }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js']) },
+    { t: 87, fn: 'enqueueScopeMount · layout-adaptors.ts:258', title: 'status gets its turn', d: 'In the same millisecond main finished, the scope queue released and status appended its mount point. This time there was no script tag, because the container was already loaded. Same MFE instance, a different containerId. 19 ms later it\'s ready.', main: opMain({ state: 'ready', mount: 'OperatorDirectory', content: true }), stat: opStat({ state: 'ready', mount: 'OperatorFleet', content: true }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js']) },
+  ],
+  swap: [
+    { t: null, fn: 'console → control plane', title: 'Operators is showing; Ledger is clicked', d: 'Two new EXPERIENCE envelopes target the same two addresses. mountExperience records them as desired state, and the occupants differ, so each address enqueues a reconcile.', main: opMain({ state: 'ready', mount: 'OperatorDirectory', content: true }), stat: opStat({ state: 'ready', mount: 'OperatorFleet', content: true }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js']) },
+    { t: 0, fn: 'clearSlotNow · layout-manager.ts:579', title: 'main: unmount, unstamp, wipe', d: 'The stored unmount runs: imperative handle → mfe.unmount(containerId) → Qwik cleanup(). Then the stamps are cleared and innerHTML is set to \'\'. The trace logs remove <div id="layout-mfe-4eea…">. data-slot-state still says ready for this instant; the next write sets it to pending.', main: S({ state: 'ready', gone: 'OperatorDirectory' }), stat: opStat({ state: 'ready', mount: 'OperatorFleet', content: true }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js']) },
+    { t: 1, fn: 'bindExperienceNow → mountModuleFederation', title: 'main: the Ledger moves in', d: 'Pending, ledger stamps and a new mount point, then a script tag for :5009. The meridian_operators script stays in <head> and stays registered for next time.', main: ldMain({ state: 'pending', mount: 'TariffLedger' }), stat: opStat({ state: 'ready', mount: 'OperatorFleet', content: true }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js', ':5009/remoteEntry.js']) },
+    { t: 2, fn: 'per-address queue', title: 'status: the same teardown, on its own queue', d: 'OperatorFleet is unmounted and wiped, and ReceivablesSummary is stamped pending. Its mount point waits, this time for the meridian_ledger scope.', main: ldMain({ state: 'pending', mount: 'TariffLedger' }), stat: ldStat({ state: 'pending', gone: 'OperatorFleet' }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js', ':5009/remoteEntry.js']) },
+    { t: 32, fn: 'container.init(shareScope)', title: 'rspack fetches shared chunks', d: 'Unlike Qwik\'s hand-written entry, the Solid remote is a real Module Federation container. init() negotiates the share scope and rspack adds chunk scripts (615, 35) to <head>, then removes them once they have run.', main: ldMain({ state: 'pending', mount: 'TariffLedger' }), stat: ldStat({ state: 'pending' }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js', ':5009/remoteEntry.js', ':5009/615.69f06ab7.js', ':5009/35.426f30aa.js']) },
+    { t: 49, fn: 'SolidRemoteMFE.mountComponent', title: 'Solid renders; status gets the scope', d: 'createStore(props) and render(() => <TariffLedger/>, el). main is ready, and in the same millisecond status appends its mount point.', main: ldMain({ state: 'ready', mount: 'TariffLedger', content: true }), stat: ldStat({ state: 'pending', mount: 'ReceivablesSummary' }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js', ':5009/remoteEntry.js', ':5009/615.69f06ab7.js']) },
+    { t: 52, fn: 'bindExperienceNow', title: 'Swap complete in 52 ms', d: 'Both addresses are ready with new occupants. The console around them never re-rendered: its React root didn\'t notice that a Qwik island became a Solid one.', main: ldMain({ state: 'ready', mount: 'TariffLedger', content: true }), stat: ldStat({ state: 'ready', mount: 'ReceivablesSummary', content: true }), scripts: BASE_SCRIPTS.concat([':5010/remoteEntry.js', ':5009/remoteEntry.js']) },
+  ],
+};
+let sc = 'mount', i = 0, timer = null;
+function line(depth, html, cls) { return `<span class="ln ${cls || ''}">${'  '.repeat(depth)}${html}</span>`; }
+function contentLines(cap, depth, cls) {
+  return CONTENT[cap].slice(1).map(([n, at, extra], k) => n.startsWith('!') ? line(depth + (k ? 1 : 0), `<span class="t">&lt;${n}&gt;</span>`, cls) : line(depth + (k ? 1 : 0), tag(n, at || []) + (extra ? `<span class="t">${E(extra)}</span>` : ''), cls));
+}
+function slotBlock(id, s, p, depth) {
+  const out = [];
+  const changed = !p || p.state !== s.state || p.cap !== s.cap;
+  out.push(line(depth, slotLine(id, s, p, depth), changed ? 'new' : ''));
+  if (s.gone) {
+    out.push(line(depth + 1, tag('div', [['id', MP[s.gone]]]), 'gone'));
+  }
+  if (s.mount) {
+    const first = CONTENT[s.mount][0];
+    const isNew = !p || p.mount !== s.mount;
+    const cNew = !p || !p.content || p.mount !== s.mount;
+    out.push(line(depth + 1, tag('div', s.content ? first[1] : [['id', MP[s.mount]]]), isNew || (s.content && cNew) ? 'new' : ''));
+    if (s.content) out.push(...contentLines(s.mount, depth + 2, cNew ? 'new' : ''));
+  }
+  return out;
+}
+function render() {
+  const steps = SC[sc], s = steps[i], p = steps[i - 1];
+  const L = [];
+  L.push(line(0, '<span class="t">&lt;head&gt;</span>'));
+  s.scripts.forEach((src) => L.push(line(1, tag('script', [['src', src]]), p && !p.scripts.includes(src) ? 'new' : '')));
+  if (p) p.scripts.filter((x) => !s.scripts.includes(x)).forEach((src) => L.push(line(1, tag('script', [['src', src]]), 'gone')));
+  L.push(line(0, '<span class="t">&lt;body&gt;</span>'));
+  L.push(line(1, tag('section', [['data-layout-slot', 'root'], ['data-slot-state', 'ready'], ['data-smt-capability', 'StationConsole']])));
+  L.push(line(2, tag('div', [['id', 'layout-mfe-66c10c77…']]) + '<span class="t">  React root</span>'));
+  L.push(line(3, '<span class="t">&lt;section&gt; &lt;nav&gt;  console chrome + tiles</span>'));
+  L.push(...slotBlock('main', s.main, p && p.main, 3));
+  L.push(...slotBlock('status', s.stat, p && p.stat, 3));
+  document.getElementById('tree').innerHTML = L.join('');
+  document.getElementById('ms').textContent = s.t === null ? 'click' : `+${s.t} ms`;
+  document.getElementById('stepn').textContent = `step ${i + 1} of ${steps.length}`;
+  document.getElementById('fn').textContent = s.fn;
+  document.getElementById('st').textContent = s.title;
+  document.getElementById('sd').textContent = s.d;
+  document.getElementById('track').innerHTML = steps.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = i === steps.length - 1;
+}
+function stop() { clearInterval(timer); timer = null; document.getElementById('play').textContent = 'Play'; }
+document.getElementById('prev').onclick = () => { stop(); if (i > 0) { i--; render(); } };
+document.getElementById('next').onclick = () => { stop(); if (i < SC[sc].length - 1) { i++; render(); } };
+document.getElementById('play').onclick = () => {
+  if (timer) return stop();
+  if (i === SC[sc].length - 1) { i = 0; render(); }
+  document.getElementById('play').textContent = 'Pause';
+  timer = setInterval(() => { if (i >= SC[sc].length - 1) return stop(); i++; render(); }, 2600);
+};
+document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => {
+  stop(); sc = b.dataset.sc; i = 0;
+  document.querySelectorAll('#tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+});
+render();
+
+// ── hero screenshot switch
+document.querySelectorAll('#shotTabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('#shotTabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.getElementById('shot').src = b.dataset.shot;
+});
+// ── lane charts from the recording
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+function laneChart(svg, events, rows, color, opts) {
+  svg.innerHTML = '';
+  const W = 640, left = opts.left || 92, right = 16, rowH = opts.rowH || 34, top = 18;
+  const H = top + rows.length * rowH + 52;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const t0 = opts.t0 ?? Math.min(...events.map((e) => e[0]));
+  const tMax = Math.max(...events.map((e) => e[0])) - t0;
+  const span = Math.max(20, Math.ceil((tMax + 8) / 20) * 20);
+  const x = (t) => left + ((t - t0) / span) * (W - left - right);
+  const ink = getComputedStyle(svg).color;
+  // axis
+  for (let k = 0; k <= 4; k++) {
+    const tt = (span / 4) * k, xx = x(t0 + tt);
+    svg.appendChild(el('line', { x1: xx, x2: xx, y1: top - 6, y2: top + rows.length * rowH + 4, stroke: 'currentColor', 'stroke-opacity': .12 }));
+    svg.appendChild(el('text', { x: xx, y: top + rows.length * rowH + 20, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor', 'fill-opacity': .6 }, `${Math.round(tt)} ms`));
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    svg.appendChild(el('text', { x: 0, y: y + 4, 'font-size': 12, 'font-weight': 600, fill: 'currentColor' }, r.label));
+    if (r.kind === 'scripts') {
+      events.filter((e) => e[1] === 'script' && e[2].startsWith('+')).forEach((e) => {
+        const isEntry = /remoteEntry/.test(e[2]);
+        svg.appendChild(el('rect', { x: x(e[0]) - (isEntry ? 3 : 2), y: y - (isEntry ? 9 : 6), width: isEntry ? 6 : 4, height: isEntry ? 18 : 12, rx: 1, fill: isEntry ? '#ff2e7e' : 'currentColor', 'fill-opacity': isEntry ? 1 : .45 }));
+      });
+      return;
+    }
+    const mine = events.filter((e) => e[2].split(' ')[0] === r.id);
+    const pend = mine.find((e) => e[1] === 'slot' && / pending$/.test(e[2]));
+    const rdy = mine.find((e) => e[1] === 'slot' && / ready$/.test(e[2]));
+    const tear = mine.find((e) => e[1] === 'mount' && /− mount point/.test(e[2]));
+    const mp = mine.find((e) => e[1] === 'mount' && /\+ mount point/.test(e[2]));
+    svg.appendChild(el('line', { x1: left, x2: W - right, y1: y, y2: y, stroke: 'currentColor', 'stroke-opacity': .15 }));
+    if (pend && rdy) svg.appendChild(el('rect', { x: x(pend[0]), y: y - 8, width: Math.max(2, x(rdy[0]) - x(pend[0])), height: 16, rx: 3, fill: color(r), 'fill-opacity': .35 }));
+    if (tear) svg.appendChild(el('text', { x: x(tear[0]), y: y + 4, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#ff2e7e' }, '×'));
+    if (mp) svg.appendChild(el('rect', { x: x(mp[0]) - 1.5, y: y - 11, width: 3, height: 22, fill: color(r) }));
+    if (rdy) {
+      svg.appendChild(el('circle', { cx: x(rdy[0]), cy: y, r: 6, fill: color(r), stroke: 'var(--card)', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: x(rdy[0]) + 10, y: y + 4, 'font-size': 11, fill: 'currentColor', 'fill-opacity': .75 }, `+${rdy[0] - t0}`));
+    }
+  });
+  const ly = top + rows.length * rowH + 40;
+  const lg = [['× teardown', '#ff2e7e'], ['| mount point', 'currentColor'], ['● ready', 'currentColor'], ['▮ remoteEntry.js', '#ff2e7e'], ['▮ chunk', 'currentColor']];
+  let lx = left; lg.forEach(([t, c]) => { svg.appendChild(el('text', { x: lx, y: ly, 'font-size': 11, fill: c, 'fill-opacity': c === 'currentColor' ? .7 : 1 }, t)); lx += t.length * 6.4 + 18; });
+}
+const FWC = { React: 'var(--react)', Angular: 'var(--angular)', Solid: 'var(--solid)', Qwik: 'var(--qwik)', Rust: 'var(--rust)' };
+// boot chart
+(() => {
+  const d = DATA.boot.dom; const t0 = d[0][0];
+  const rows = [{ id: 'root', label: 'root', fw: 'React' }].concat(['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].map((b) => ({ id: 'berth.' + b, label: 'berth.' + b, fw: 'Angular' }))).concat([{ kind: 'scripts', label: '<head>' }]);
+  laneChart(document.getElementById('bootChart'), d, rows, (r) => FWC[r.fw], { t0, rowH: 30 });
+})();
+// framework lab
+const FW = [
+  { key: 'DockingBoard', name: 'Angular', mfe: 'meridian-docking-control', fw: ['Angular', 'Angular'], caps: ['DockingBoard', 'TrafficLog'],
+    note: 'Angular was already loaded: the berth tiles brought it in at boot. No script tag, no chunk, and the main slot (empty until now) was ready 6 ms after pending.',
+    how: { mount: 'Creates the component\'s selector element, appends it, then <code>createApplication()</code> and <code>zone.run(() =&gt; appRef.bootstrap(C, host))</code>. Each slot is its own Angular application, bound to that exact node.', update: 'A re-render destroys the previous application and bootstraps again. Props go in through <code>ComponentRef.setInput()</code> (falling back to assignment), then <code>appRef.tick()</code>.', unmount: '<code>appRef.destroy()</code>', why: 'zone.js is loaded eagerly because bootstrap depends on it. Props such as <code>provideSlot</code> aren\'t declared inputs, so <code>setInput</code> rejects them and they are assigned directly.' } },
+  { key: 'VesselRegistry', name: 'React', mfe: 'meridian-arrivals', fw: ['React', 'React'], caps: ['VesselRegistry', 'PassengerManifest'],
+    note: 'Docking\'s Angular islands are torn down (×) within 2 ms. Arrivals has never loaded, so its remoteEntry.js and two shared chunks are fetched; status waits for main in the scope queue.',
+    how: { mount: '<code>createRoot(el)</code>, then <code>root.render(&lt;ErrorBoundary&gt;&lt;C {...props}/&gt;&lt;/ErrorBoundary&gt;)</code>. The boundary is the remote\'s own <code>./ErrorBoundary</code> if it exposes one.', update: 'Re-render on the root kept for that container id. The root is replaced if the id now names a different element.', unmount: '<code>root.unmount()</code>', why: 'React and ReactDOM come from the shell\'s share scope as eager singletons, so the console and every React MFE run on one copy.' } },
+  { key: 'CrewRoster', name: 'React + Rust/wasm', mfe: 'meridian-crew-services · meridian-crew-services-wasm', fw: ['React', 'Rust'], caps: ['CrewRoster', 'PayStatus'],
+    note: 'Two scopes, two scripts in the same millisecond, no queueing between them. The Rust panel was ready at +49; the React roster (two chunks to fetch) at +132.',
+    how: { mount: 'The generated <code>remoteEntry.js</code> imports <code>pkg/mfe.js</code>, initialises <code>mfe_bg.wasm</code> once, then calls <code>mount(element, capability, propsJson)</code> in Rust. That runs the native lifecycle (<code>load</code> if needed, then <code>render</code>) and draws with <code>web-sys</code>.', update: 'A new placement remounts; there is no prop diffing.', unmount: 'Rust removes the element\'s children, then records the unmount on the native MFE.', why: 'Same placement rule, same adaptor, same imperative handle. The rule chooses it with <code>from: meridian-crew-services-wasm</code>; delete that line and the React <code>PayStatus</code> comes back (ADR-103).' } },
+  { key: 'TariffLedger', name: 'Solid', mfe: 'meridian-ledger', fw: ['Solid', 'Solid'], caps: ['TariffLedger', 'ReceivablesSummary'],
+    note: 'Same shape as React: remoteEntry.js, rspack chunks, status queued behind main, both ready by +44.',
+    how: { mount: '<code>createStore({...props})</code>, then <code>render(() =&gt; &lt;ErrorBoundary&gt;&lt;C {...state}/&gt;&lt;/ErrorBoundary&gt;, el)</code>, which returns <code>dispose</code>.', update: 'For the same component in the same element: <code>setState(reconcile(next))</code>. Signals update the DOM nodes that read them, with no re-render.', unmount: '<code>dispose()</code>', why: 'Solid compiles JSX to real DOM operations, so its subtree has no wrapper elements of its own.' } },
+  { key: 'OperatorDirectory', name: 'Qwik', mfe: 'meridian-operators', fw: ['Qwik', 'Qwik'], caps: ['OperatorDirectory', 'OperatorFleet'],
+    note: 'No chunk tags: the Qwik entry uses a dynamic import() rather than script tags. The mount point itself becomes the Qwik container (q:container="resumed").',
+    how: { mount: 'The runtime can\'t run Qwik\'s optimizer, so the MFE supplies its own compiled <code>mountQwik</code>. It loads qwikloader, then renders a host <code>component$</code> into the element. Functions in props are wrapped with <code>noSerialize</code>.', update: 'For the same component and element: new props are assigned to the host\'s <code>useStore</code>.', unmount: '<code>cleanup()</code>, then <code>innerHTML = \'\'</code>.', why: 'qwikloader delegates events from the document, so <code>onClick$</code> handlers work inside the shell like they would on a Qwik page.' } },
+];
+let fwIdx = 0;
+function showFw(i) {
+  fwIdx = i; const f = FW[i]; const d = DATA[f.key];
+  document.querySelectorAll('#fwTabs button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  const t0 = Math.min(...d.dom.map((e) => e[0]));
+  laneChart(document.getElementById('fwChart'), d.dom, [{ id: 'main', label: 'main', fw: f.fw[0] }, { id: 'status', label: 'status', fw: f.fw[1] }, { kind: 'scripts', label: '<head>' }], (r) => FWC[r.fw], { t0, rowH: 38, left: 64 });
+  document.getElementById('fwSock').innerHTML = d.sock.map(([dir, l]) => `<li class="${dir}">${E(l)}</li>`).join('');
+  const dot = f.fw.map((x) => `<i style="background:${FWC[x]}"></i>`).filter((v, k, a) => a.indexOf(v) === k).join('');
+  document.getElementById('fwCard').innerHTML = `<h3>${dot}${E(f.name)} <span class="note" style="font-weight:400">· ${E(f.mfe)}</span></h3><p class="note">${f.note}</p><dl><dt>mount</dt><dd>${f.how.mount}</dd><dt>update</dt><dd>${f.how.update}</dd><dt>unmount</dt><dd>${f.how.unmount}</dd><dt>note</dt><dd>${f.how.why}</dd></dl>`;
+  document.getElementById('fwMain').textContent = d.skel.main;
+  document.getElementById('fwStatus').textContent = d.skel.status;
+}
+document.getElementById('fwTabs').innerHTML = FW.map((f, i) => `<button type="button" aria-pressed="false">${E(f.name)}</button>`).join('');
+document.querySelectorAll('#fwTabs button').forEach((b, i) => b.onclick = () => showFw(i));
+showFw(0);
+</script>
+</body>
+</html>
