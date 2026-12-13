@@ -30,4 +30,15 @@ export interface DaemonWebSocketClient {
     variables: Record<string, unknown>,
     timeoutMs?: number,
   ): Promise<boolean>;
+
+  /**
+   * Listen for control-plane state keys delivered down this connection
+   * (ADR-132 §3). Optional: only a host's per-slot channel delivers keys; a
+   * client with no receiving half simply never calls the listener. Returns an
+   * unsubscribe function.
+   */
+  onStateKey?(listener: StateKeyListener): () => void;
 }
+
+/** Receives a control-plane state key and the data it was sent with (ADR-132). */
+export type StateKeyListener = (stateKey: string, stateData: Record<string, unknown>) => void;

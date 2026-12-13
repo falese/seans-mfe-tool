@@ -8,4 +8,4 @@
 
 > **Hosts** = `z.infer`\<*typeof* [`HostsSchema`](../variables/HostsSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:250](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L250)
+Defined in: [packages/dsl/src/schema.ts:255](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L255)

@@ -8,4 +8,4 @@
 
 > **FilterSchemaConfig** = `z.infer`\<*typeof* [`FilterSchemaConfigSchema`](../variables/FilterSchemaConfigSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:570](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L570)
+Defined in: [packages/dsl/src/schema.ts:619](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L619)

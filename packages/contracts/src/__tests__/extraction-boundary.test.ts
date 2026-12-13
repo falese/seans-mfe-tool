@@ -32,6 +32,7 @@ const ALLOWED = [
   'error-classifier', // re-exported through errors/
   'platform-contract', // PLATFORM_CAPABILITIES and friends (ADR-080)
   'slot-grammar', // slot id grammar (ADR-069)
+  'state-key-grammar', // refetchOn state-key patterns (ADR-132)
   'slot-contract', // createSlotAddressRegistry — slot-validation AND composition
   'mesh-catalog', // Mesh plugin/transform classification (ADR-092)
 ] as const;

@@ -34,7 +34,7 @@ The framework name a manifest asks for, before any plugin is consulted.
 
 #### data?
 
-\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
+\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `queries?`: `object`[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
 
 #### data.generatedFrom?
 
@@ -51,6 +51,12 @@ The framework name a manifest asks for, before any plugin is consulted.
 #### data.plugins?
 
 `Record`\<`string`, `unknown`\>[] = `...`
+
+#### data.queries?
+
+`object`[] = `...`
+
+Named queries and the state keys that refetch them (ADR-132).
 
 #### data.serve?
 

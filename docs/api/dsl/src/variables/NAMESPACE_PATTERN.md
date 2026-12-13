@@ -8,7 +8,7 @@
 
 > `const` **NAMESPACE\_PATTERN**: `RegExp`
 
-Defined in: [packages/dsl/src/schema.ts:213](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L213)
+Defined in: [packages/dsl/src/schema.ts:218](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L218)
 
 A control-plane namespace: letters, digits, `-` and `_`, starting with a
 letter. The single definition — `control-plane.yaml`'s `namespace` (ADR-083

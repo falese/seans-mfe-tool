@@ -6,7 +6,7 @@
 
 # Interface: ValidationError
 
-Defined in: [packages/dsl/src/schema.ts:754](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L754)
+Defined in: [packages/dsl/src/schema.ts:803](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L803)
 
 Validation error
 
@@ -16,7 +16,7 @@ Validation error
 
 > `optional` **code**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:757](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L757)
+Defined in: [packages/dsl/src/schema.ts:806](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L806)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/dsl/src/schema.ts:757](https://github.com/falese/seans-mfe
 
 > **message**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:756](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L756)
+Defined in: [packages/dsl/src/schema.ts:805](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L805)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [packages/dsl/src/schema.ts:756](https://github.com/falese/seans-mfe
 
 > **path**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:755](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L755)
+Defined in: [packages/dsl/src/schema.ts:804](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L804)

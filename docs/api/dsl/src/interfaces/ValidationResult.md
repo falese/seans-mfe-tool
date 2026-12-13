@@ -6,7 +6,7 @@
 
 # Interface: ValidationResult
 
-Defined in: [packages/dsl/src/schema.ts:761](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L761)
+Defined in: [packages/dsl/src/schema.ts:810](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L810)
 
 Validation result
 
@@ -16,7 +16,7 @@ Validation result
 
 > **errors**: [`ValidationError`](ValidationError.md)[]
 
-Defined in: [packages/dsl/src/schema.ts:763](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L763)
+Defined in: [packages/dsl/src/schema.ts:812](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L812)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/dsl/src/schema.ts:763](https://github.com/falese/seans-mfe
 
 > `optional` **manifest**: `object`
 
-Defined in: [packages/dsl/src/schema.ts:764](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L764)
+Defined in: [packages/dsl/src/schema.ts:813](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L813)
 
 #### authorization?
 
@@ -61,6 +61,12 @@ Defined in: [packages/dsl/src/schema.ts:764](https://github.com/falese/seans-mfe
 ##### data.plugins?
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
+
+##### data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
 
 ##### data.serve?
 
@@ -312,4 +318,4 @@ Defined in: [packages/dsl/src/schema.ts:764](https://github.com/falese/seans-mfe
 
 > **valid**: `boolean`
 
-Defined in: [packages/dsl/src/schema.ts:762](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L762)
+Defined in: [packages/dsl/src/schema.ts:811](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L811)

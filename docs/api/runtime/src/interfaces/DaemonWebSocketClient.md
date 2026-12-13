@@ -61,3 +61,30 @@ Resolves with the Boolean result of the mutation
 #### Throws
 
 Error on timeout or GraphQL-level errors
+
+***
+
+### onStateKey()?
+
+> `optional` **onStateKey**(`listener`): () => `void`
+
+Defined in: [packages/runtime/src/graphql-ws-client.ts:40](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/graphql-ws-client.ts#L40)
+
+Listen for control-plane state keys delivered down this connection
+(ADR-132 §3). Optional: only a host's per-slot channel delivers keys; a
+client with no receiving half simply never calls the listener. Returns an
+unsubscribe function.
+
+#### Parameters
+
+##### listener
+
+[`StateKeyListener`](../type-aliases/StateKeyListener.md)
+
+#### Returns
+
+> (): `void`
+
+##### Returns
+
+`void`

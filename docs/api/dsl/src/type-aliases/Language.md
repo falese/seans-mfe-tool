@@ -8,4 +8,4 @@
 
 > **Language** = `z.infer`\<*typeof* [`LanguageSchema`](../variables/LanguageSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:43](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L43)
+Defined in: [packages/dsl/src/schema.ts:48](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L48)

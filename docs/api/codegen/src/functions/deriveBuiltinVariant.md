@@ -38,7 +38,7 @@ runnable/testable without importing the framework loader (ADR-036, ADR-061).
 
 #### data?
 
-\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
+\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `queries?`: `object`[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
 
 #### data.generatedFrom?
 
@@ -55,6 +55,12 @@ runnable/testable without importing the framework loader (ADR-036, ADR-061).
 #### data.plugins?
 
 `Record`\<`string`, `unknown`\>[] = `...`
+
+#### data.queries?
+
+`object`[] = `...`
+
+Named queries and the state keys that refetch them (ADR-132).
 
 #### data.serve?
 

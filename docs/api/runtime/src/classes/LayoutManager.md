@@ -6,7 +6,7 @@
 
 # Class: LayoutManager
 
-Defined in: [packages/runtime/src/layout-manager.ts:122](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L122)
+Defined in: [packages/runtime/src/layout-manager.ts:125](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L125)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/runtime/src/layout-manager.ts:122](https://github.com/fale
 
 > **new LayoutManager**(`config`): `LayoutManager`
 
-Defined in: [packages/runtime/src/layout-manager.ts:149](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L149)
+Defined in: [packages/runtime/src/layout-manager.ts:152](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L152)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/runtime/src/layout-manager.ts:149](https://github.com/fale
 
 > **get** **activeSlots**(): `string`[]
 
-Defined in: [packages/runtime/src/layout-manager.ts:192](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L192)
+Defined in: [packages/runtime/src/layout-manager.ts:195](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L195)
 
 Slot ids currently mounted (mainly for tests and shell debugging).
 
@@ -48,7 +48,7 @@ Slot ids currently mounted (mainly for tests and shell debugging).
 
 > **sendAction**(`componentId`, `actionType`, `data`): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/layout-manager.ts:413](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L413)
+Defined in: [packages/runtime/src/layout-manager.ts:437](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L437)
 
 Send an action up the control plane, carrying the session context.
 
@@ -76,7 +76,7 @@ Send an action up the control plane, carrying the session context.
 
 > **start**(): `void`
 
-Defined in: [packages/runtime/src/layout-manager.ts:157](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L157)
+Defined in: [packages/runtime/src/layout-manager.ts:160](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L160)
 
 Connect to the daemon. The layout stays empty until experiences arrive.
 
@@ -90,7 +90,7 @@ Connect to the daemon. The layout stays empty until experiences arrive.
 
 > **stop**(): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/layout-manager.ts:174](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L174)
+Defined in: [packages/runtime/src/layout-manager.ts:177](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/layout-manager.ts#L177)
 
 #### Returns
 

@@ -50,6 +50,8 @@
 ## Type Aliases
 
 - [MFEState](type-aliases/MFEState.md)
+- [QueryResultListener](type-aliases/QueryResultListener.md)
+- [StateKeyListener](type-aliases/StateKeyListener.md)
 - [TransportStatus](type-aliases/TransportStatus.md)
 - [UnmountFn](type-aliases/UnmountFn.md)
 

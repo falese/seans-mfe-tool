@@ -35,7 +35,7 @@ Angular entry needs the counterpart.
 
 > **new RemoteMFE**(`manifest`, `deps`): `RemoteMFE`
 
-Defined in: [packages/runtime/src/base-mfe.ts:116](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L116)
+Defined in: [packages/runtime/src/base-mfe.ts:136](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L136)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: [packages/runtime/src/base-mfe.ts:116](https://github.com/falese/sea
 
 ###### data?
 
-\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
+\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `queries?`: `object`[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
 
 ###### data.generatedFrom?
 
@@ -76,6 +76,12 @@ Defined in: [packages/runtime/src/base-mfe.ts:116](https://github.com/falese/sea
 ###### data.plugins?
 
 `Record`\<`string`, `unknown`\>[] = `...`
+
+###### data.queries?
+
+`object`[] = `...`
+
+Named queries and the state keys that refetch them (ADR-132).
 
 ###### data.serve?
 
@@ -373,7 +379,7 @@ ID of the currently mounted component; used as actionRecord.componentId
 
 > `protected` `readonly` **deps**: `BaseMFEDependencies`
 
-Defined in: [packages/runtime/src/base-mfe.ts:103](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L103)
+Defined in: [packages/runtime/src/base-mfe.ts:107](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L107)
 
 DI dependencies
 
@@ -387,7 +393,7 @@ DI dependencies
 
 > `protected` `readonly` **manifest**: `object`
 
-Defined in: [packages/runtime/src/base-mfe.ts:100](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L100)
+Defined in: [packages/runtime/src/base-mfe.ts:104](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L104)
 
 DSL manifest for this MFE
 
@@ -426,6 +432,12 @@ DSL manifest for this MFE
 ##### data.plugins?
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
+
+##### data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
 
 ##### data.serve?
 
@@ -693,7 +705,7 @@ Defined in: [packages/runtime/src/base-remote-mfe.ts:118](https://github.com/fal
 
 > `protected` **state**: `"error"` \| `"uninitialized"` \| `"loading"` \| `"ready"` \| `"rendering"` \| `"destroyed"` = `MFE_LIFECYCLE_INITIAL_STATE`
 
-Defined in: [packages/runtime/src/base-mfe.ts:106](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L106)
+Defined in: [packages/runtime/src/base-mfe.ts:110](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L110)
 
 Current lifecycle state
 
@@ -707,7 +719,7 @@ Current lifecycle state
 
 > `protected` **stateHistory**: `object`[] = `[]`
 
-Defined in: [packages/runtime/src/base-mfe.ts:109](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L109)
+Defined in: [packages/runtime/src/base-mfe.ts:113](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L113)
 
 State transition history (for debugging)
 
@@ -733,7 +745,7 @@ State transition history (for debugging)
 
 > `protected` **assertState**(...`expectedStates`): `void`
 
-Defined in: [packages/runtime/src/base-mfe.ts:159](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L159)
+Defined in: [packages/runtime/src/base-mfe.ts:183](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L183)
 
 Assert that current state matches expected state
 
@@ -761,7 +773,7 @@ Error if state doesn't match
 
 > **attachControlPlane**(`wsClient`): `void`
 
-Defined in: [packages/runtime/src/base-mfe.ts:130](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L130)
+Defined in: [packages/runtime/src/base-mfe.ts:150](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L150)
 
 Attach a daemon control-plane socket after construction (ADR-057).
 
@@ -791,7 +803,7 @@ it. Idempotent: re-attaching replaces the channel.
 
 > **authorizeAccess**(`context`): `Promise`\<`boolean`\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:677](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L677)
+Defined in: [packages/runtime/src/base-mfe.ts:701](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L701)
 
 AuthorizeAccess capability: Check authorization
 
@@ -815,7 +827,7 @@ AuthorizeAccess capability: Check authorization
 
 > **describe**(`context`): `Promise`\<[`DescribeResult`](../../interfaces/DescribeResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:691](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L691)
+Defined in: [packages/runtime/src/base-mfe.ts:715](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L715)
 
 Describe capability: Return MFE metadata
 
@@ -964,7 +976,7 @@ REQ-RUNTIME-001: Atomic operation with three phases:
 
 > `protected` **doQuery**(`context`): `Promise`\<[`QueryResult`](../../interfaces/QueryResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:809](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L809)
+Defined in: [packages/runtime/src/base-mfe.ts:937](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L937)
 
 Execute a GraphQL query against this MFE's BFF endpoint.
 
@@ -1121,7 +1133,7 @@ Subscription.messages channel the Renderer is already subscribed to.
 
 > **emit**(`context`): `Promise`\<[`EmitResult`](../../interfaces/EmitResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:712](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L712)
+Defined in: [packages/runtime/src/base-mfe.ts:840](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L840)
 
 Emit capability: Emit telemetry/events
 
@@ -1194,7 +1206,7 @@ No-ops when no telemetry service is injected.
 
 > `protected` **executeLifecycle**(`capability`, `phase`, `context`): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:215](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L215)
+Defined in: [packages/runtime/src/base-mfe.ts:239](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L239)
 
 Execute lifecycle hooks for a capability phase
 
@@ -1319,7 +1331,7 @@ Get shared dependencies for Module Federation
 
 > **getState**(): `"error"` \| `"uninitialized"` \| `"loading"` \| `"ready"` \| `"rendering"` \| `"destroyed"`
 
-Defined in: [packages/runtime/src/base-mfe.ts:151](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L151)
+Defined in: [packages/runtime/src/base-mfe.ts:175](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L175)
 
 Get current state
 
@@ -1337,7 +1349,7 @@ Get current state
 
 > **health**(`context`): `Promise`\<[`HealthResult`](../../interfaces/HealthResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:684](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L684)
+Defined in: [packages/runtime/src/base-mfe.ts:708](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L708)
 
 Health capability: Check MFE health status
 
@@ -1361,7 +1373,7 @@ Health capability: Check MFE health status
 
 > **inControlPlane**(): `boolean`
 
-Defined in: [packages/runtime/src/base-mfe.ts:140](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L140)
+Defined in: [packages/runtime/src/base-mfe.ts:164](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L164)
 
 Whether a host has composed this MFE: the LayoutManager attaches its
 control plane to every MFE it mounts (ADR-057), and nothing else does. A
@@ -1382,7 +1394,7 @@ and run the monolith's own code when it is not (ADR-128 §1).
 
 > `protected` **invokeCustomHandler**(`name`, `context`): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:449](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L449)
+Defined in: [packages/runtime/src/base-mfe.ts:473](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L473)
 
 Invoke a custom handler from developer implementation
 
@@ -1414,7 +1426,7 @@ Error if custom handler not found
 
 > `protected` **invokeHandler**(`handlerName`, `context`): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:391](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L391)
+Defined in: [packages/runtime/src/base-mfe.ts:415](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L415)
 
 Invoke a handler by name (platform.* or custom.*)
 
@@ -1455,7 +1467,7 @@ replacing the engine — so a new injection point that can bypass
 
 > `protected` **invokePlatformHandler**(`name`, `context`): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:434](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L434)
+Defined in: [packages/runtime/src/base-mfe.ts:458](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L458)
 
 Invoke a platform handler from the standard library — a flat, statically
 built map (PLATFORM_HANDLER_LIBRARY), so resolution is a single lookup.
@@ -1496,7 +1508,7 @@ Error if platform handler not found
 
 > **load**(`context`): `Promise`\<[`LoadResult`](../../interfaces/LoadResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:656](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L656)
+Defined in: [packages/runtime/src/base-mfe.ts:680](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L680)
 
 Load capability: Initialize and prepare MFE for use
 
@@ -1574,11 +1586,45 @@ Reuses an existing root for the containerId when re-rendering.
 
 ***
 
+### onQueryResult()
+
+> **onQueryResult**(`name`, `listener`): () => `void`
+
+Defined in: [packages/runtime/src/base-mfe.ts:747](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L747)
+
+Listen for every result of a named query — the first fetch and each
+refetch (ADR-132 §2). The name must be declared in `data.queries`.
+Returns an unsubscribe function.
+
+#### Parameters
+
+##### name
+
+`string`
+
+##### listener
+
+[`QueryResultListener`](../../type-aliases/QueryResultListener.md)
+
+#### Returns
+
+> (): `void`
+
+##### Returns
+
+`void`
+
+#### Inherited from
+
+[`BaseRemoteMFE`](../../base-remote-mfe/classes/BaseRemoteMFE.md).[`onQueryResult`](../../base-remote-mfe/classes/BaseRemoteMFE.md#onqueryresult)
+
+***
+
 ### query()
 
 > **query**(`context`): `Promise`\<[`QueryResult`](../../interfaces/QueryResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:705](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L705)
+Defined in: [packages/runtime/src/base-mfe.ts:729](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L729)
 
 Query capability: Execute data query
 
@@ -1602,7 +1648,7 @@ Query capability: Execute data query
 
 > **refresh**(`context`): `Promise`\<`void`\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:670](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L670)
+Defined in: [packages/runtime/src/base-mfe.ts:694](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L694)
 
 Refresh capability: Refresh MFE data/state
 
@@ -1626,7 +1672,7 @@ Refresh capability: Refresh MFE data/state
 
 > **render**(`context`): `Promise`\<[`RenderResult`](../../interfaces/RenderResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:663](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L663)
+Defined in: [packages/runtime/src/base-mfe.ts:687](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L687)
 
 Render capability: Render MFE UI into target container
 
@@ -1650,7 +1696,7 @@ Render capability: Render MFE UI into target container
 
 > **schema**(`context`): `Promise`\<[`SchemaResult`](../../interfaces/SchemaResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:698](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L698)
+Defined in: [packages/runtime/src/base-mfe.ts:722](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L722)
 
 Schema capability: Return GraphQL/JSON schema
 
@@ -1674,7 +1720,7 @@ Schema capability: Return GraphQL/JSON schema
 
 > `protected` **transitionState**(`newState`): `void`
 
-Defined in: [packages/runtime/src/base-mfe.ts:176](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L176)
+Defined in: [packages/runtime/src/base-mfe.ts:200](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L200)
 
 Transition to a new state
 
@@ -1727,7 +1773,7 @@ Call from the shell's useEffect cleanup to avoid memory leaks.
 
 > **updateControlPlaneState**(`context`): `Promise`\<[`ControlPlaneStateResult`](../../interfaces/ControlPlaneStateResult.md)\>
 
-Defined in: [packages/runtime/src/base-mfe.ts:737](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L737)
+Defined in: [packages/runtime/src/base-mfe.ts:865](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/base-mfe.ts#L865)
 
 UpdateControlPlaneState capability: Push domain state to the daemon so the
 Registry can re-evaluate what should be shown.

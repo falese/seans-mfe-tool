@@ -62,6 +62,12 @@ Defined in: [packages/runtime/src/capability-results.ts:80](https://github.com/f
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
 
+##### data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
+
 ##### data.serve?
 
 > `optional` **serve**: `object`

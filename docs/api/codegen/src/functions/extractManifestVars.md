@@ -32,7 +32,7 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 
 #### data?
 
-\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
+\{ `generatedFrom?`: `object`[]; `mockSwitch?`: \{ `enabled`: `boolean`; \}; `plugins?`: `Record`\<`string`, `unknown`\>[]; `queries?`: `object`[]; `serve?`: \{ `endpoint`: `string`; `playground`: `boolean`; \}; `sources`: `object`[]; `transforms?`: `Record`\<`string`, `unknown`\>[]; \} = `...`
 
 #### data.generatedFrom?
 
@@ -49,6 +49,12 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 #### data.plugins?
 
 `Record`\<`string`, `unknown`\>[] = `...`
+
+#### data.queries?
+
+`object`[] = `...`
+
+Named queries and the state keys that refetch them (ADR-132).
 
 #### data.serve?
 
@@ -761,6 +767,12 @@ Defined in: [packages/codegen/src/render-model.ts:82](https://github.com/falese/
 #### manifest.data.plugins?
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
+
+#### manifest.data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
 
 #### manifest.data.serve?
 

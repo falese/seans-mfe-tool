@@ -82,6 +82,12 @@ Defined in: [packages/codegen/src/validate.ts:39](https://github.com/falese/sean
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
 
+##### data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
+
 ##### data.serve?
 
 > `optional` **serve**: `object`

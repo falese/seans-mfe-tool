@@ -8,7 +8,7 @@
 
 > `const` **WebTargetSchema**: `ZodObject`\<\{ `bundler`: `ZodOptional`\<`ZodString`\>; `framework`: `ZodOptional`\<`ZodString`\>; \}, `$strip`\>
 
-Defined in: [packages/dsl/src/schema.ts:168](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L168)
+Defined in: [packages/dsl/src/schema.ts:173](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L173)
 
 The web target — the Module Federation remote.
 

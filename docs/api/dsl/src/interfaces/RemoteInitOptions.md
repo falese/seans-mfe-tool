@@ -6,7 +6,7 @@
 
 # Interface: RemoteInitOptions
 
-Defined in: [packages/dsl/src/schema.ts:797](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L797)
+Defined in: [packages/dsl/src/schema.ts:846](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L846)
 
 remote:init command options
 
@@ -16,7 +16,7 @@ remote:init command options
 
 > `optional` **force**: `boolean`
 
-Defined in: [packages/dsl/src/schema.ts:801](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L801)
+Defined in: [packages/dsl/src/schema.ts:850](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L850)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/dsl/src/schema.ts:801](https://github.com/falese/seans-mfe
 
 > `optional` **port**: `number`
 
-Defined in: [packages/dsl/src/schema.ts:798](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L798)
+Defined in: [packages/dsl/src/schema.ts:847](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L847)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [packages/dsl/src/schema.ts:798](https://github.com/falese/seans-mfe
 
 > `optional` **skipInstall**: `boolean`
 
-Defined in: [packages/dsl/src/schema.ts:800](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L800)
+Defined in: [packages/dsl/src/schema.ts:849](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L849)
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [packages/dsl/src/schema.ts:800](https://github.com/falese/seans-mfe
 
 > `optional` **template**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:799](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L799)
+Defined in: [packages/dsl/src/schema.ts:848](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L848)

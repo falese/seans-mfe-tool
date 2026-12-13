@@ -8,4 +8,4 @@
 
 > **CapabilityConfig** = `z.infer`\<*typeof* [`CapabilityConfigSchema`](../variables/CapabilityConfigSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:386](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L386)
+Defined in: [packages/dsl/src/schema.ts:391](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L391)

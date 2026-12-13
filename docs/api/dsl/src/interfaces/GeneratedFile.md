@@ -6,7 +6,7 @@
 
 # Interface: GeneratedFile
 
-Defined in: [packages/dsl/src/schema.ts:772](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L772)
+Defined in: [packages/dsl/src/schema.ts:821](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L821)
 
 File to generate
 
@@ -16,7 +16,7 @@ File to generate
 
 > **content**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:774](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L774)
+Defined in: [packages/dsl/src/schema.ts:823](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L823)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/dsl/src/schema.ts:774](https://github.com/falese/seans-mfe
 
 > **overwrite**: `boolean`
 
-Defined in: [packages/dsl/src/schema.ts:775](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L775)
+Defined in: [packages/dsl/src/schema.ts:824](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L824)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [packages/dsl/src/schema.ts:775](https://github.com/falese/seans-mfe
 
 > **path**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:773](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L773)
+Defined in: [packages/dsl/src/schema.ts:822](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L822)

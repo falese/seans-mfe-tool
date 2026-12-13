@@ -8,4 +8,4 @@
 
 > **DSLInput** = `z.infer`\<*typeof* [`DSLInputSchema`](../variables/DSLInputSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:277](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L277)
+Defined in: [packages/dsl/src/schema.ts:282](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L282)

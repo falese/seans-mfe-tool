@@ -68,3 +68,70 @@ describe('DaemonChannel', () => {
     expect(transport.sent).toHaveLength(0);
   });
 });
+
+/**
+ * The receiving half (ADR-132 §3): the host delivers control-plane state keys
+ * down a channel; listeners on that channel — and on its nested children —
+ * receive them. Refs #484.
+ */
+describe('DaemonChannel — receiving state keys (ADR-132)', () => {
+  it('delivers a key and its data to every listener', () => {
+    const channel = new DaemonChannel(fakeTransport(), 'main', () => true);
+    const a = jest.fn();
+    const b = jest.fn();
+    channel.onStateKey(a);
+    channel.onStateKey(b);
+
+    channel.deliver('halcyon.dirty.shields', { tick: 42 });
+
+    expect(a).toHaveBeenCalledWith('halcyon.dirty.shields', { tick: 42 });
+    expect(b).toHaveBeenCalledWith('halcyon.dirty.shields', { tick: 42 });
+  });
+
+  it('stops delivering to a listener once it unsubscribes', () => {
+    const channel = new DaemonChannel(fakeTransport(), 'main', () => true);
+    const listener = jest.fn();
+    const off = channel.onStateKey(listener);
+    off();
+    channel.deliver('halcyon.dirty.shields', {});
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('cascades to nested channels, so an MFE composed inside another still hears keys', () => {
+    const parent = new DaemonChannel(fakeTransport(), 'main', () => true);
+    const child = parent.child('quiz');
+    const grandchild = child.child('round');
+    const heard = jest.fn();
+    grandchild.onStateKey(heard);
+
+    parent.deliver('abc.play.flappy', {});
+
+    expect(heard).toHaveBeenCalledWith('abc.play.flappy', {});
+  });
+
+  it('isolates a throwing listener from the rest', () => {
+    const channel = new DaemonChannel(fakeTransport(), 'main', () => true);
+    const after = jest.fn();
+    channel.onStateKey(() => {
+      throw new Error('boom');
+    });
+    channel.onStateKey(after);
+
+    expect(() => channel.deliver('halcyon.dirty.shields', {})).not.toThrow();
+    expect(after).toHaveBeenCalled();
+  });
+});
+
+describe('DaemonChannel.close (ADR-132)', () => {
+  it('stops delivery to a closed channel and detaches it from its parent', () => {
+    const parent = new DaemonChannel(fakeTransport(), 'main', () => true);
+    const child = parent.child('quiz');
+    const heard = jest.fn();
+    child.onStateKey(heard);
+
+    child.close();
+    parent.deliver('abc.play.flappy', {});
+
+    expect(heard).not.toHaveBeenCalled();
+  });
+});

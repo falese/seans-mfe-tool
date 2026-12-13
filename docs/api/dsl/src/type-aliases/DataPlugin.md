@@ -8,4 +8,4 @@
 
 > **DataPlugin** = `z.infer`\<*typeof* [`DataPluginSchema`](../variables/DataPluginSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:460](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L460)
+Defined in: [packages/dsl/src/schema.ts:465](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L465)

@@ -84,6 +84,12 @@ Defined in: [packages/codegen/src/variants/types.ts:29](https://github.com/fales
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
 
+##### data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
+
 ##### data.serve?
 
 > `optional` **serve**: `object`

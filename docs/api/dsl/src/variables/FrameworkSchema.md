@@ -8,6 +8,6 @@
 
 > `const` **FrameworkSchema**: `ZodString`
 
-Defined in: [packages/dsl/src/schema.ts:52](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L52)
+Defined in: [packages/dsl/src/schema.ts:57](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L57)
 
 UI framework — open string so third-party plugins can register new values (ADR-036, #181).

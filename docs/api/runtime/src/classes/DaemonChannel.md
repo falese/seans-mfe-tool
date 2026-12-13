@@ -19,9 +19,9 @@ Keeps the abstract base class decoupled from the concrete implementation.
 
 ### Constructor
 
-> **new DaemonChannel**(`transport`, `channelId`, `isConnected`): `DaemonChannel`
+> **new DaemonChannel**(`transport`, `channelId`, `isConnected`, `parent?`): `DaemonChannel`
 
-Defined in: [packages/runtime/src/daemon-channel.ts:33](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L33)
+Defined in: [packages/runtime/src/daemon-channel.ts:38](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L38)
 
 #### Parameters
 
@@ -37,6 +37,10 @@ Defined in: [packages/runtime/src/daemon-channel.ts:33](https://github.com/fales
 
 () => `boolean`
 
+##### parent?
+
+`DaemonChannel`
+
 #### Returns
 
 `DaemonChannel`
@@ -49,7 +53,7 @@ Defined in: [packages/runtime/src/daemon-channel.ts:33](https://github.com/fales
 
 > **get** **connected**(): `boolean`
 
-Defined in: [packages/runtime/src/daemon-channel.ts:40](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L40)
+Defined in: [packages/runtime/src/daemon-channel.ts:46](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L46)
 
 True when the host's single physical socket is open.
 
@@ -71,7 +75,7 @@ True when the underlying socket is open and ready to send frames.
 
 > **get** **id**(): `string`
 
-Defined in: [packages/runtime/src/daemon-channel.ts:45](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L45)
+Defined in: [packages/runtime/src/daemon-channel.ts:51](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L51)
 
 The channel's address (slot id, or nested path for recursive hosts).
 
@@ -85,7 +89,7 @@ The channel's address (slot id, or nested path for recursive hosts).
 
 > **child**(`subId`): `DaemonChannel`
 
-Defined in: [packages/runtime/src/daemon-channel.ts:53](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L53)
+Defined in: [packages/runtime/src/daemon-channel.ts:59](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L59)
 
 Open a nested channel for an MFE composed inside this one. The id composes
 into a path so the control plane reasons about nested slots uniformly.
@@ -102,11 +106,54 @@ into a path so the control plane reasons about nested slots uniformly.
 
 ***
 
+### close()
+
+> **close**(): `void`
+
+Defined in: [packages/runtime/src/daemon-channel.ts:78](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L78)
+
+Retire this channel when its MFE is unmounted: drop its listeners and
+nested channels, and detach it from its parent so keys stop reaching an
+MFE that is no longer on screen.
+
+#### Returns
+
+`void`
+
+***
+
+### deliver()
+
+> **deliver**(`stateKey`, `stateData`): `void`
+
+Defined in: [packages/runtime/src/daemon-channel.ts:90](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L90)
+
+Host-side: deliver a control-plane state key to this channel's listeners
+and every nested channel's (ADR-132 §4). The channel does no matching —
+each MFE decides whether the key concerns it. A throwing listener cannot
+stop delivery to the others.
+
+#### Parameters
+
+##### stateKey
+
+`string`
+
+##### stateData
+
+`Record`\<`string`, `unknown`\>
+
+#### Returns
+
+`void`
+
+***
+
 ### mutation()
 
 > **mutation**(`_query`, `variables`, `_timeoutMs?`): `Promise`\<`boolean`\>
 
-Defined in: [packages/runtime/src/daemon-channel.ts:63](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L63)
+Defined in: [packages/runtime/src/daemon-channel.ts:107](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L107)
 
 `updateControlPlaneState` sends `sendMessage($m)` with `m` = a JSON-encoded
 action envelope. Decode it, stamp the channel id for per-slot attribution,
@@ -134,3 +181,31 @@ Returns true once the envelope is handed to the transport.
 #### Implementation of
 
 [`DaemonWebSocketClient`](../interfaces/DaemonWebSocketClient.md).[`mutation`](../interfaces/DaemonWebSocketClient.md#mutation)
+
+***
+
+### onStateKey()
+
+> **onStateKey**(`listener`): () => `void`
+
+Defined in: [packages/runtime/src/daemon-channel.ts:66](https://github.com/falese/seans-mfe-tool/blob/main/packages/runtime/src/daemon-channel.ts#L66)
+
+Listen for state keys the host delivers down this channel (ADR-132 §3).
+
+#### Parameters
+
+##### listener
+
+[`StateKeyListener`](../type-aliases/StateKeyListener.md)
+
+#### Returns
+
+> (): `void`
+
+##### Returns
+
+`void`
+
+#### Implementation of
+
+[`DaemonWebSocketClient`](../interfaces/DaemonWebSocketClient.md).[`onStateKey`](../interfaces/DaemonWebSocketClient.md#onstatekey)

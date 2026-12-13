@@ -8,4 +8,4 @@
 
 > **DataServe** = `z.infer`\<*typeof* [`DataServeSchema`](../variables/DataServeSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:467](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L467)
+Defined in: [packages/dsl/src/schema.ts:472](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L472)

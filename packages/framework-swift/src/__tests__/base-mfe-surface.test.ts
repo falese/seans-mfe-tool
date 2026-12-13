@@ -84,6 +84,20 @@ const ABSENT: Record<string, string> = {
   manifest: 'replaced by MFEIdentity + ManifestMetadata, regenerated at swift build time',
   attachControlPlane: 'no native analogue of DaemonWebSocketClient (ADR-096 Boundaries)',
   inControlPlane: 'reads whether a host attached its DaemonWebSocketClient, which has no native analogue (ADR-096 Boundaries); a ported web monolith uses it (ADR-128)',
+  // Named-query refetch (ADR-132) rides the state keys a host delivers down
+  // its DaemonWebSocketClient — absent natively for the same reason as
+  // attachControlPlane. A native host would add it with that client.
+  namedQueries: 'ADR-132 refetch memory; keys arrive on the DaemonWebSocketClient, which has no native analogue',
+  queryListeners: 'ADR-132 result listeners; native views read query results directly',
+  refetchInFlight: 'ADR-132 refetch coalescing; no native refetch path',
+  refetchPending: 'ADR-132 refetch coalescing; no native refetch path',
+  onQueryResult: 'ADR-132 named-query listener; no native refetch path',
+  declaredQueryName: 'ADR-132 named-query validation; no native refetch path',
+  declaredQueries: 'ADR-132 reads manifest data.queries; ManifestMetadata does not carry them',
+  notifyQueryListeners: 'ADR-132 listener fan-out; no native refetch path',
+  onStateKeyDelivered: 'ADR-132 key handler; keys arrive on the DaemonWebSocketClient, absent natively',
+  scheduleRefetch: 'ADR-132 coalescing; no native refetch path',
+  runRefetch: 'ADR-132 re-run through query(); no native refetch path',
   assertCapabilityImplemented:
     'Swift uses fatalError in the open func default — a crash, not a typed error',
   constructor: 'MFEBase.init(identity:deps:) takes no manifest — ManifestMetadata replaces it',

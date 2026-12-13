@@ -8,6 +8,6 @@
 
 > `const` **DataLineageSchema**: `ZodObject`\<\{ `openapi`: `ZodOptional`\<`ZodString`\>; `service`: `ZodOptional`\<`ZodString`\>; `version`: `ZodOptional`\<`ZodString`\>; \}, `$strip`\>
 
-Defined in: [packages/dsl/src/schema.ts:470](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L470)
+Defined in: [packages/dsl/src/schema.ts:475](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L475)
 
 Data lineage tracking

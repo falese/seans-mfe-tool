@@ -100,6 +100,9 @@
 - [SLOT\_LITERAL\_SEGMENT\_SOURCE](variables/SLOT_LITERAL_SEGMENT_SOURCE.md)
 - [SLOT\_PARAM\_SEGMENT\_SOURCE](variables/SLOT_PARAM_SEGMENT_SOURCE.md)
 - [SLOT\_PARAM\_VALUE\_SOURCE](variables/SLOT_PARAM_VALUE_SOURCE.md)
+- [STATE\_KEY](variables/STATE_KEY.md)
+- [STATE\_KEY\_PATTERN](variables/STATE_KEY_PATTERN.md)
+- [STATE\_KEY\_SEGMENT\_SOURCE](variables/STATE_KEY_SEGMENT_SOURCE.md)
 
 ## Functions
 
@@ -129,6 +132,7 @@
 - [isRenderedExperience](functions/isRenderedExperience.md)
 - [isResolution](functions/isResolution.md)
 - [isSlotParamSegment](functions/isSlotParamSegment.md)
+- [isStateKeyPattern](functions/isStateKeyPattern.md)
 - [isValidLifecycleTransition](functions/isValidLifecycleTransition.md)
 - [logEvent](functions/logEvent.md)
 - [newSpanId](functions/newSpanId.md)
@@ -137,5 +141,6 @@
 - [parseTraceparent](functions/parseTraceparent.md)
 - [selectHandle](functions/selectHandle.md)
 - [startSpan](functions/startSpan.md)
+- [stateKeyMatches](functions/stateKeyMatches.md)
 - [toProvidedSlotAddress](functions/toProvidedSlotAddress.md)
 - [traceContextFromEnv](functions/traceContextFromEnv.md)

@@ -6,7 +6,7 @@
 
 # Interface: CapabilityScaffold
 
-Defined in: [packages/dsl/src/schema.ts:786](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L786)
+Defined in: [packages/dsl/src/schema.ts:835](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L835)
 
 Capability scaffold request
 
@@ -16,7 +16,7 @@ Capability scaffold request
 
 > **basePath**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:789](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L789)
+Defined in: [packages/dsl/src/schema.ts:838](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L838)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/dsl/src/schema.ts:789](https://github.com/falese/seans-mfe
 
 > **config**: `object`
 
-Defined in: [packages/dsl/src/schema.ts:788](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L788)
+Defined in: [packages/dsl/src/schema.ts:837](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L837)
 
 #### authorization?
 
@@ -76,4 +76,4 @@ Defined in: [packages/dsl/src/schema.ts:788](https://github.com/falese/seans-mfe
 
 > **name**: `string`
 
-Defined in: [packages/dsl/src/schema.ts:787](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L787)
+Defined in: [packages/dsl/src/schema.ts:836](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L836)

@@ -28,7 +28,7 @@ export { ContextFactory } from './context';
 
 // BaseMFE and result types (REQ-RUNTIME-001)
 export { BaseMFE, VALID_TRANSITIONS } from './base-mfe';
-export type { LoadResult, RenderResult, HealthResult, DescribeResult, SchemaResult, QueryResult, QueryError, EmitResult, ControlPlaneStateResult, MFEState } from './base-mfe';
+export type { LoadResult, RenderResult, HealthResult, DescribeResult, SchemaResult, QueryResult, QueryError, QueryResultListener, EmitResult, ControlPlaneStateResult, MFEState } from './base-mfe';
 
 // Sugar over the inherited updateControlPlaneState capability — fills in the
 // Context boilerplate every real call site otherwise hand-rolls.
@@ -50,7 +50,7 @@ export type { ControlPlaneStatePusher, PushControlPlaneStateOptions } from './co
 // reachability test in `__tests__/boundary.test.ts`.
 
 // Daemon WebSocket client contract (implemented by DaemonChannel, ADR-057)
-export type { DaemonWebSocketClient } from './graphql-ws-client';
+export type { DaemonWebSocketClient, StateKeyListener } from './graphql-ws-client';
 
 // Platform handlers (REQ-RUNTIME-005 through REQ-RUNTIME-010)
 export * from './handlers';

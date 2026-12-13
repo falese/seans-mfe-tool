@@ -8,4 +8,4 @@
 
 > **OpenAPIHandler** = `z.infer`\<*typeof* [`OpenAPIHandlerSchema`](../variables/OpenAPIHandlerSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:417](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L417)
+Defined in: [packages/dsl/src/schema.ts:422](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L422)

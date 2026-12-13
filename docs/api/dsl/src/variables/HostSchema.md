@@ -8,7 +8,7 @@
 
 > `const` **HostSchema**: `ZodObject`\<\{ `id`: `ZodString`; \}, `$strict`\>
 
-Defined in: [packages/dsl/src/schema.ts:223](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L223)
+Defined in: [packages/dsl/src/schema.ts:228](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L228)
 
 One shell this MFE declares it works in, named by that project's
 control-plane `namespace` (ADR-107 §1).

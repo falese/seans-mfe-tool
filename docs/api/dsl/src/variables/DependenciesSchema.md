@@ -8,7 +8,7 @@
 
 > `const` **DependenciesSchema**: `ZodObject`\<\{ `design-system`: `ZodOptional`\<`ZodRecord`\<`ZodString`, `ZodString`\>\>; `mfes`: `ZodOptional`\<`ZodRecord`\<`ZodString`, `ZodString`\>\>; `runtime`: `ZodOptional`\<`ZodRecord`\<`ZodString`, `ZodString`\>\>; \}, `$strict`\>
 
-Defined in: [packages/dsl/src/schema.ts:597](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L597)
+Defined in: [packages/dsl/src/schema.ts:646](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L646)
 
 Dependencies section.
 

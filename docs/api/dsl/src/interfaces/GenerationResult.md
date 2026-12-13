@@ -6,7 +6,7 @@
 
 # Interface: GenerationResult
 
-Defined in: [packages/dsl/src/schema.ts:779](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L779)
+Defined in: [packages/dsl/src/schema.ts:828](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L828)
 
 Generation result
 
@@ -16,7 +16,7 @@ Generation result
 
 > **errors**: `string`[]
 
-Defined in: [packages/dsl/src/schema.ts:782](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L782)
+Defined in: [packages/dsl/src/schema.ts:831](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L831)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/dsl/src/schema.ts:782](https://github.com/falese/seans-mfe
 
 > **files**: [`GeneratedFile`](GeneratedFile.md)[]
 
-Defined in: [packages/dsl/src/schema.ts:780](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L780)
+Defined in: [packages/dsl/src/schema.ts:829](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L829)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [packages/dsl/src/schema.ts:780](https://github.com/falese/seans-mfe
 
 > **skipped**: `string`[]
 
-Defined in: [packages/dsl/src/schema.ts:781](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L781)
+Defined in: [packages/dsl/src/schema.ts:830](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L830)

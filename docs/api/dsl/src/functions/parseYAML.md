@@ -62,6 +62,12 @@ Parsed DSL manifest (unvalidated)
 
 > `optional` **plugins**: `Record`\<`string`, `unknown`\>[]
 
+#### data.queries?
+
+> `optional` **queries**: `object`[]
+
+Named queries and the state keys that refetch them (ADR-132).
+
 #### data.serve?
 
 > `optional` **serve**: `object`

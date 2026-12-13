@@ -10,7 +10,7 @@
  */
 
 import type { DSLManifest, LifecycleHook, LifecycleHookEntry } from '@seans-mfe/dsl';
-import { Context, UserContext, TelemetryEvent } from './context';
+import { Context, ContextFactory, UserContext, TelemetryEvent } from './context';
 import type { QueryInput } from './context';
 import type { DaemonWebSocketClient } from './graphql-ws-client';
 import {
@@ -22,6 +22,7 @@ import {
   isValidLifecycleTransition,
   PLATFORM_CAPABILITY_SPECS,
   classifyHttpOutcome,
+  stateKeyMatches,
 } from '@seans-mfe/contracts';
 import type { Resolution, MfeLifecycleState, PlatformCapabilitySpec } from '@seans-mfe/contracts';
 import * as platformHandlerLibrary from './handlers';
@@ -45,6 +46,9 @@ import type {
   QueryResult, EmitResult, ControlPlaneStateResult,
 } from './capability-results';
 import { runPipeline, CAPABILITY_DESCRIPTORS, PLATFORM_HANDLER_LIBRARY } from './capability-pipeline';
+
+/** Receives each result of a named query: its first fetch and every refetch (ADR-132 §2). */
+export type QueryResultListener = (result: QueryResult) => void;
 import type { Middleware } from './capability-pipeline';
 
 
@@ -113,6 +117,22 @@ export abstract class BaseMFE {
    */
   private _lifecycleStack: Array<{capability: string, phase: string}> = [];
 
+  /**
+   * Named queries (ADR-132 §2): the last inputs, jwt and user each declared
+   * query ran with, so a delivered state key can re-run it.
+   */
+  private readonly namedQueries = new Map<
+    string,
+    { inputs: Record<string, unknown>; jwt?: string; user?: UserContext }
+  >();
+  /** Listeners for each named query's results (ADR-132 §2). */
+  private readonly queryListeners = new Map<string, Set<QueryResultListener>>();
+  /** Refetch coalescing (ADR-132 §5): at most one run in flight per query, plus one pending. */
+  private readonly refetchInFlight = new Set<string>();
+  private readonly refetchPending = new Set<string>();
+  /** Unsubscribes from the current channel's state keys; replaced on re-attach. */
+  private stopStateKeys?: () => void;
+
   constructor(manifest: DSLManifest, deps: BaseMFEDependencies = {}) {
     this.manifest = manifest;
     this.deps = deps;
@@ -129,6 +149,10 @@ export abstract class BaseMFE {
    */
   public attachControlPlane(wsClient: DaemonWebSocketClient): void {
     this.deps.wsClient = wsClient;
+    // Listen for state keys on the newest channel only (ADR-132 §3): a
+    // re-attached MFE must not keep hearing its previous slot.
+    this.stopStateKeys?.();
+    this.stopStateKeys = wsClient.onStateKey?.((stateKey) => this.onStateKeyDelivered(stateKey));
   }
 
   /**
@@ -703,7 +727,111 @@ export abstract class BaseMFE {
    * Query capability: Execute data query
    */
   public async query(context: Context): Promise<QueryResult> {
-    return this.executeCapability('query', (ctx) => this.doQuery(ctx), context);
+    const name = this.declaredQueryName(context.inputs?.name);
+    if (name === undefined) {
+      return this.executeCapability('query', (ctx) => this.doQuery(ctx), context);
+    }
+    // Remembered before it runs, so a query whose first fetch fails is still
+    // re-run when its data changes (ADR-132 §2).
+    this.namedQueries.set(name, { inputs: { ...(context.inputs ?? {}) }, jwt: context.jwt, user: context.user });
+    const result = await this.executeCapability('query', (ctx) => this.doQuery(ctx), context);
+    this.notifyQueryListeners(name, result);
+    return result;
+  }
+
+  /**
+   * Listen for every result of a named query — the first fetch and each
+   * refetch (ADR-132 §2). The name must be declared in `data.queries`.
+   * Returns an unsubscribe function.
+   */
+  public onQueryResult(name: string, listener: QueryResultListener): () => void {
+    const declared = this.declaredQueryName(name) as string;
+    let listeners = this.queryListeners.get(declared);
+    if (!listeners) {
+      listeners = new Set();
+      this.queryListeners.set(declared, listeners);
+    }
+    listeners.add(listener);
+    return () => {
+      listeners?.delete(listener);
+    };
+  }
+
+  /**
+   * The declared query a `name` input refers to, or undefined when there is
+   * no name. An undeclared name is a typed ValidationError (ADR-132 §2).
+   */
+  private declaredQueryName(name: unknown): string | undefined {
+    if (name === undefined) return undefined;
+    if (typeof name !== 'string' || !this.declaredQueries().some((q) => q.name === name)) {
+      throw new RuntimeValidationError(
+        `query "${String(name)}" is not declared in data.queries of ${this.manifest.name}`,
+        'context.inputs.name',
+        'declared'
+      );
+    }
+    return name;
+  }
+
+  private declaredQueries(): ReadonlyArray<{ name: string; refetchOn: readonly string[] }> {
+    return this.manifest.data?.queries ?? [];
+  }
+
+  private notifyQueryListeners(name: string, result: QueryResult): void {
+    for (const listener of Array.from(this.queryListeners.get(name) ?? [])) {
+      try {
+        listener(result);
+      } catch {
+        /* a listener's failure is its own; the others still hear the result */
+      }
+    }
+  }
+
+  /**
+   * A state key arrived down this MFE's channel (ADR-132 §5): re-run every
+   * named query that has run before and lists a matching key in `refetchOn`.
+   */
+  private onStateKeyDelivered(stateKey: string): void {
+    for (const query of this.declaredQueries()) {
+      if (!this.namedQueries.has(query.name)) continue;
+      if (query.refetchOn.some((pattern) => stateKeyMatches(pattern, stateKey))) {
+        this.scheduleRefetch(query.name, stateKey);
+      }
+    }
+  }
+
+  /** At most one refetch in flight per query; a key arriving mid-fetch queues exactly one more. */
+  private scheduleRefetch(name: string, stateKey: string): void {
+    if (this.refetchInFlight.has(name)) {
+      this.refetchPending.add(name);
+      return;
+    }
+    void this.runRefetch(name, stateKey);
+  }
+
+  private async runRefetch(name: string, stateKey: string): Promise<void> {
+    const last = this.namedQueries.get(name);
+    if (!last) return;
+    this.refetchInFlight.add(name);
+    this.deps.telemetry?.emit({
+      name: 'query-refetch',
+      capability: 'query',
+      phase: 'refetch',
+      status: 'start',
+      metadata: { mfe: this.manifest.name, query: name, stateKey },
+      timestamp: new Date(),
+    });
+    try {
+      await this.query(
+        ContextFactory.create({ capability: 'query', inputs: last.inputs, jwt: last.jwt, user: last.user })
+      );
+    } catch {
+      // The query's own error path has run (executeCapability); the last good
+      // result stays with its listeners, and the next key tries again.
+    } finally {
+      this.refetchInFlight.delete(name);
+      if (this.refetchPending.delete(name)) void this.runRefetch(name, stateKey);
+    }
   }
 
   /**

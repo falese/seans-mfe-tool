@@ -22,7 +22,7 @@
  * Framework-neutral and DOM-free: it depends only on the neutral transport
  * `send()` and the `DaemonWebSocketClient` port (ADR-056 boundary).
  */
-import type { DaemonWebSocketClient } from './graphql-ws-client';
+import type { DaemonWebSocketClient, StateKeyListener } from './graphql-ws-client';
 
 /** The neutral slice of the host transport a channel rides — just `send`. */
 export interface ChannelTransport {
@@ -30,10 +30,16 @@ export interface ChannelTransport {
 }
 
 export class DaemonChannel implements DaemonWebSocketClient {
+  /** Listeners for state keys delivered down this channel (ADR-132 §3). */
+  private readonly listeners = new Set<StateKeyListener>();
+  /** Nested channels; a delivered key cascades to them. */
+  private readonly children = new Set<DaemonChannel>();
+
   constructor(
     private readonly transport: ChannelTransport,
     private readonly channelId: string,
-    private readonly isConnected: () => boolean
+    private readonly isConnected: () => boolean,
+    private readonly parent?: DaemonChannel
   ) {}
 
   /** True when the host's single physical socket is open. */
@@ -51,7 +57,45 @@ export class DaemonChannel implements DaemonWebSocketClient {
    * into a path so the control plane reasons about nested slots uniformly.
    */
   child(subId: string): DaemonChannel {
-    return new DaemonChannel(this.transport, `${this.channelId}/${subId}`, this.isConnected);
+    const nested = new DaemonChannel(this.transport, `${this.channelId}/${subId}`, this.isConnected, this);
+    this.children.add(nested);
+    return nested;
+  }
+
+  /** Listen for state keys the host delivers down this channel (ADR-132 §3). */
+  onStateKey(listener: StateKeyListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /**
+   * Retire this channel when its MFE is unmounted: drop its listeners and
+   * nested channels, and detach it from its parent so keys stop reaching an
+   * MFE that is no longer on screen.
+   */
+  close(): void {
+    this.listeners.clear();
+    for (const nested of Array.from(this.children)) nested.close();
+    this.parent?.children.delete(this);
+  }
+
+  /**
+   * Host-side: deliver a control-plane state key to this channel's listeners
+   * and every nested channel's (ADR-132 §4). The channel does no matching —
+   * each MFE decides whether the key concerns it. A throwing listener cannot
+   * stop delivery to the others.
+   */
+  deliver(stateKey: string, stateData: Record<string, unknown>): void {
+    for (const listener of Array.from(this.listeners)) {
+      try {
+        listener(stateKey, stateData);
+      } catch {
+        /* a listener's failure is its own; delivery continues */
+      }
+    }
+    for (const nested of this.children) nested.deliver(stateKey, stateData);
   }
 
   /**

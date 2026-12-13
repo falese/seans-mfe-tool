@@ -391,6 +391,31 @@
                     },
                     "additionalProperties": false
                   },
+                  "queries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "refetchOn"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "The name feature code passes to `query()`; an identifier, unique per manifest."
+                        },
+                        "refetchOn": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "State keys that make this query stale: exact keys, or a prefix ending in\none `.*` segment (`halcyon.alert.*`). Grammar single-sourced in\n`@seans-mfe/contracts` (state-key-grammar)."
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "description": "Named queries and the state keys that refetch them (ADR-132)."
+                  },
                   "generatedFrom": {
                     "type": "array",
                     "items": {

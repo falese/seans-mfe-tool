@@ -114,6 +114,9 @@ interface ActiveSlot {
   /** Consecutive unrecovered failures escalated to the control plane (ADR-060).
    *  Reset to 0 on a successful mount; capped to avoid re-resolution storms. */
   escalations?: number;
+  /** The per-slot control-plane channel handed to the occupant (ADR-057);
+   *  state keys are delivered down it (ADR-132 §4). Closed when the slot clears. */
+  channel?: DaemonChannel;
 }
 
 /** Cap on consecutive control-plane re-resolution signals per slot (ADR-060). */
@@ -194,6 +197,10 @@ export class LayoutManager {
   }
 
   private async handleEnvelope(envelope: DaemonEnvelope): Promise<void> {
+    if (envelope.kind === 'ACTION_ECHO') {
+      this.routeStateKey(envelope.payload);
+      return;
+    }
     if (envelope.kind !== 'COMPONENT_UPDATE' || !envelope.payload) return;
     const component = envelope.payload;
 
@@ -294,6 +301,14 @@ export class LayoutManager {
     // path mounts (ADR-108), so every mounted slot carries them.
     stampSlot(slot.element, experience);
 
+    // Kept on the slot so state keys can be delivered to the occupant (ADR-132 §4).
+    const channel = new DaemonChannel(
+      this.config.transport,
+      slotId,
+      () => this.currentStatus === 'connected'
+    );
+    slot.channel = channel;
+
     const helpers: AdaptorHelpers = {
       session: this.config.session,
       hostFramework: this.config.hostFramework,
@@ -310,11 +325,7 @@ export class LayoutManager {
           this.handleSlotError(slotId, experience, error, info?.phase)
         ),
       // One virtual channel per slot over the host's single socket (ADR-057).
-      channel: new DaemonChannel(
-        this.config.transport,
-        slotId,
-        () => this.currentStatus === 'connected'
-      ),
+      channel,
       // The MFE may contribute named slots to the host layout (ADR-058); track
       // them on this slot so they are released when this experience clears.
       provideSlot: (childId, element) => {
@@ -397,6 +408,19 @@ export class LayoutManager {
     if ((slot.escalations ?? 0) <= MAX_SLOT_ESCALATIONS) {
       await this.signalSlotError(experience.id, info);
     }
+  }
+
+  /**
+   * Deliver an echoed STATE_UPDATE's key down every mounted slot's channel
+   * (ADR-132 §4). The daemon echoes every state update to every shell; the
+   * manager does no matching — each MFE checks its own `refetchOn`.
+   */
+  private routeStateKey(payload: DaemonEnvelope['payload']): void {
+    if (!payload || payload.actionType !== 'STATE_UPDATE') return;
+    const { stateKey, data } = payload;
+    if (typeof stateKey !== 'string' || stateKey.length === 0) return;
+    const stateData = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
+    for (const slot of this.slots.values()) slot.channel?.deliver(stateKey, stateData);
   }
 
   /** Emit a SLOT_ERROR action up the control plane for re-resolution (ADR-060). */
@@ -579,6 +603,10 @@ export class LayoutManager {
   private async clearSlotNow(slotId: string): Promise<void> {
     const slot = this.slots.get(slotId);
     if (!slot) return;
+
+    // The outgoing occupant stops hearing state keys before it is torn down (ADR-132 §4).
+    slot.channel?.close();
+    slot.channel = undefined;
 
     // Release any slots this experience contributed (ADR-058) before tearing it
     // down, so the host stops routing into elements that are about to vanish.

@@ -8,4 +8,4 @@
 
 > **PrometheusConfig** = `z.infer`\<*typeof* [`PrometheusConfigSchema`](../variables/PrometheusConfigSchema.md)\>
 
-Defined in: [packages/dsl/src/schema.ts:519](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L519)
+Defined in: [packages/dsl/src/schema.ts:568](https://github.com/falese/seans-mfe-tool/blob/main/packages/dsl/src/schema.ts#L568)
